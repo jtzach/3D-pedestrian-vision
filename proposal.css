@@ -77,6 +77,19 @@ figcaption{font-size:13px;margin-top:8px;color:var(--sub)}
 .steps p,.studylist p{margin:6px 0;font-size:16px}
 h3{font-size:19px;font-weight:650;letter-spacing:-.02em}
 .read{background:#eff4fa;padding:14px 18px;border-radius:10px}
+.audit,.frames{display:flex;align-items:center;gap:22px}
+.audit{margin:18px 0}
+.frames{gap:10px}
+.frames button{background:white;border:1px solid #b5c8db;border-radius:10px;padding:12px 19px;text-align:left;white-space:nowrap;line-height:1.55}
+.frames button:hover{border-color:var(--blue)}
+.frames span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--sub)}
+.frames strong{display:block;color:#076653}
+.frames .closed strong{color:#a63c17}
+.frames button[aria-pressed=false]{background:transparent;border-style:dashed;border-color:#778da3}
+.frames button[aria-pressed=false] strong{color:var(--sub)}
+.audit #proof{font-size:16px;margin:0;max-width:620px}
+#proof b{display:block;color:var(--ink)}
+.read .note{border-top:1px solid #d5dfe6;padding-top:12px;font-size:14px}
 .studylist>div{border-left:2px solid #8daeee;padding-left:17px;margin-bottom:20px}
 .studylist>div:last-child{margin-bottom:0}
 .prior p{max-width:880px}
@@ -92,6 +105,7 @@ footer{padding:23px 0 34px;border-top:1px solid var(--line);font-size:14px;justi
  .demobottom{padding:12px 19px}#verdict{margin:8px 1px 4px}.chapter{padding:42px 0}
 }
 @media(max-width:949px){
+  .audit{flex-direction:column;align-items:flex-start;gap:14px}
   .uni{display:none}.brand{margin-right:auto}.hero{grid-template-columns:1fr;gap:26px;padding:34px 0}
   .wrap{max-width:720px}.lead{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;align-items:start}
   .lead h1,.lead .eyebrow{grid-column:1/-1}.scores{margin:0;padding:0;border:0}
@@ -99,6 +113,9 @@ footer{padding:23px 0 34px;border-top:1px solid var(--line);font-size:14px;justi
   .chapter{padding:36px 0}figure{max-width:100%}.score{grid-template-columns:110px 1fr 53px;font-size:13px}
 }
 @media(max-width:660px){
+  .frames{width:100%;flex-wrap:wrap}
+  .frames button{flex:1;padding:9px}
+  .frames span{font-size:12px}
   nav{height:60px}.jump{display:none}.code{padding:6px 11px}.brand{font-size:17px;gap:7px}.brand img{width:29px}
   .lead{display:block}h1{font-size:clamp(39px,10.8vw,54px);margin:12px 0 13px}.hero{padding:27px 0;gap:23px}
   .eyebrow,.kicker{font-size:10px}.scores{margin-top:16px}.score{margin-top:7px}

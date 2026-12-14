@@ -77,9 +77,20 @@
       <div class="steps">
         <div><h3>Reconstruct the walkthrough</h3><p>Use <a href="https://wildgs-slam.github.io/">WildGS-SLAM</a> by Zheng, Armeni and colleagues on continuous, calibrated shots. Estimate camera poses and link observations of doorways and stairs. Retain competing matches when the view is ambiguous.</p></div>
         <div><h3>Follow the traveller</h3><p>Start from the instructed position and heading. Search the possible turns, then work backwards from the destination. For each blank, find the first instruction that rules out every competing action.</p></div>
-        <div><h3>Check the evidence</h3><p>Rank complete sequences using visible connections and landmark matches. Save supporting frame IDs. Keep unseen links distinct from closed doors. If tracking fails, use the direct video answer and count the fallback.</p></div>
+        <div><h3>Check the evidence</h3><p>Require a confirmed route from every plausible starting pose. All routes must agree on the turns even if unseen passages are open. Otherwise, use the direct video answer and record the fallback.</p></div>
       </div>
-      <details class="read"><summary>What the code does today</summary><p>The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#when-is-each-turn-determined">Python solver</a> takes a supplied map. In the station, both turns become certain only at step 6, when the route must reach the platform. The search agrees with exhaustive enumeration on 360 synthetic cases. That checks the algorithm. Extracting a reliable map from video and measuring benchmark accuracy are still research goals.</p></details>
+      <details class="read">
+        <summary>Hide one frame. Is the first turn still certain?</summary>
+        <p>In this simulation, either station gate could open independently. Select a frame to hide or restore its evidence.</p>
+        <div class="audit">
+          <div class="frames" role="group" aria-label="Visible gate observations">
+            <button type="button" id="lower" aria-pressed="true"><span>Frame 07 · Lower</span><strong></strong></button>
+            <button type="button" id="upper" aria-pressed="true"><span>Frame 12 · Upper</span><strong></strong></button>
+          </div>
+          <p id="proof" role="status"></p>
+        </div>
+        <p class="note">The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#what-can-the-observations-establish">Python prototype</a> uses supplied observations. Its route search agrees with exhaustive enumeration on 360 synthetic cases. Extracting the map from video and measuring accuracy on Spatial4D-Bench remain research goals.</p>
+      </details>
     </section>
     <section class="chapter" id="study">
       <div class="kicker"><span>03</span> A two-to-four-week study</div>

@@ -29,12 +29,49 @@
     const rank=rows.filter(v=>greedy||v.valid).sort((a,b)=>b.score-a.score);
     return {selected:rank[0],rows,total:choices.length**2,surviving};
   }
-  if(typeof module!=="undefined"){module.exports=decode;return;}
+  // Both branches reach a gate. An unseen gate may be open or closed.
+  function checkFrames(rows,lower,upper){
+    const seen=v=>v.sign===1?upper:lower;
+    const possible=rows.filter(v=>!seen(v)||v.valid);
+    const confirmed=rows.filter(v=>seen(v)&&v.valid);
+    const status=possible.length>1?"ambiguous":!possible.length?"unsupported":
+      confirmed.length===0?"insufficient":"supported";
+    return {status,possible,confirmed};
+  }
+  if(typeof module!=="undefined"){module.exports=decode;decode.checkFrames=checkFrames;return;}
   const $=id=>document.getElementById(id);
   const c=$("scene").getContext("2d"),reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
   let greedy=false,side=1,raf;
+  const visible={lower:true,upper:true};
+  function audit(rows){
+    for(const v of rows){
+      const key=v.sign===1?"upper":"lower",btn=$(key);
+      btn.setAttribute("aria-pressed",visible[key]);
+      btn.classList.toggle("closed",visible[key]&&!v.valid);
+      btn.querySelector("strong").textContent=visible[key]?(v.valid?"Open":"Closed"):"Hidden";
+    }
+    const {status,possible,confirmed}=checkFrames(rows,visible.lower,visible.upper);
+    const title=document.createElement("b");
+    const turns=v=>v.pair.join(" → ");
+    let reason;
+    if(status==="supported"){
+      title.textContent="Only "+turns(confirmed[0])+" is supported.";
+      reason="One frame shows a way through. The other rules out the rival route. Try hiding the closed gate.";
+    }else if(status==="insufficient"){
+      title.textContent="One possibility, no confirmed crossing.";
+      reason="Only "+turns(possible[0])+" could work. The camera never shows whether that gate opens.";
+    }else{
+      title.textContent="Two possible turn sequences.";
+      reason=confirmed.length?"We can verify "+turns(confirmed[0])+", but the unseen gate could also be open. The answer is no longer unique.":"Neither crossing is visible. The bench scores favour right → left, but they cannot tell us whether either gate opens.";
+    }
+    $("proof").replaceChildren(title,reason);
+  }
+  for(const key of Object.keys(visible))$(key).onclick=()=>{
+    visible[key]=!visible[key];audit(decode(side,greedy).rows);
+  };
   function show(animate=true){
     const {selected,rows,total,surviving}=decode(side,greedy);
+    audit(rows);
     const {pair,valid,sign}=selected;
     $("a").textContent=pair[0];$("b").textContent=pair[1];
     $("greedy").setAttribute("aria-pressed",greedy);

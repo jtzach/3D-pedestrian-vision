@@ -15,6 +15,7 @@ cd solver
 python route_solver.py example.json
 python route_solver.py lower.json
 python compact.py
+python evidence.py --audit
 python -m unittest -v
 ```
 
@@ -26,6 +27,8 @@ At the clock, two paths lead to visually similar benches. The match scores 0.65 
 | Lower gate open | Right, left | Right, left | Both reach the platform |
 
 The [decoder](solver/README.md) retains the best supporting path per landmark instance, floor, heading and answer prefix. It handles repeated labels and stairs. The browser independently enumerates all 25 turn pairs. The [compact search](solver/README.md#when-is-each-turn-determined) also identifies when each turn becomes unavoidable. In this example both turns remain open until instruction 6. The code assumes a supplied graph and cannot certify walkability from pixels.
+
+**Which observation settles the answer?** The [frame audit](solver/README.md#what-can-the-observations-establish) tests 12 simulated observations one frame at a time. Hide frame 7, which shows the lower gate closed. The upper route is still visible, yet both turn sequences are now possible. Hide frame 12 instead. Only the upper route remains possible, but there is no evidence it reaches the platform. This distinction motivates an experiment on what video coverage the model needs.
 
 ## Experiment
 
@@ -40,16 +43,18 @@ The [decoder](solver/README.md) retains the best supporting path per landmark in
 1. Start with one available video-language model. Use the same ordered 64 frames following the reference runner for the matched comparison. Record decoding settings, seeds, token budget, calls and runtime. A second pass over a denser video is a separate condition.
 2. Within continuous shots, estimate camera motion and candidate doorway locations. Use [WildGS-SLAM](https://wildgs-slam.github.io/) on suitable calibrated sequences. Record cuts, missing intrinsics and tracking failures. Where tracking requires extra frames, report this outside the matched 64-frame comparison. Test a lightweight graph from room tags and frame-level landmark predictions first.
 3. Link detections to possible instances and retain the evidence frame IDs. Keep uncertain headings and floor transitions. Do not equate missing video coverage with a closed door. In a separate audit, compare human-checked and predicted connections on exactly the same questions.
-4. Parse fixed clauses, start orientation, named destination and per-blank actions. Validate these against the supplied choices, preserving their order and repetitions. Advance the traveller on the graph independently of the camera path. Keep more than one candidate when observations admit different placements. Score each complete sequence by the strongest supporting path, counting repeated detections of one event only once. The present code assumes supplied per-edge scores.
-5. Produce exactly one ordered action sequence mapped back to the question’s option letters. For the proposed video system, precompute the direct answer on every item and use it on an unsupported or tied graph result. The standalone command-line example instead exposes an explicit deterministic guess for inspecting failures. Include all fallbacks in the denominator.
+4. Parse fixed clauses, start orientation, named destination and allowed actions. Advance the traveller independently of the camera path. Rank complete sequences by the strongest supporting path. The current code uses supplied link scores and preserves source frame IDs. Keep this ranking as an ablation, since a strong visual match can still have a viable rival.
+5. Precompute the direct answer on every item. The conservative rule in `evidence.py` requires a confirmed path for each plausible starting pose and a single common sequence across all paths when unknown links are admitted. Otherwise use the direct answer. Map turns to that question's option letters, preserving order and repetitions. Score all items and report overrides, fallbacks and errors relative to direct answers. The basic `route_solver.py` demo also exposes a deterministic guess for inspecting failures.
 
-**Comparisons.** Run text only, direct video, a compute-matched direct retry, one best local interpretation, and full search with the same graph as the local condition. Include a whole-route reranker given a fixed list of candidate paths. Track whether the correct route is absent from that list. Human annotations measure diagnostic headroom, never the main result.
+**Comparisons.** First compare direct video with full search under the conservative rule. Then isolate search by comparing ranked full search and one best local interpretation on identical estimated maps. In this second comparison both use the same direct fallback on a tie or no completion, with no evidence filter. Report fallback rates by condition. Include text only, a compute-matched direct retry and a whole-route reranker given a fixed list of candidate paths. Track whether the correct route is absent from that list. Human annotations measure diagnostic headroom, never the main result.
 
 **Measurement.** Score with the [official ordered Route Plan rule](https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189). Predeclare the two comparisons above, count wins and losses on paired questions, and report a 95% paired bootstrap interval resampling homes. With too few independent homes, show raw paired counts per home and treat them as exploratory. Also report first incorrect blank, graph coverage, fallback rate and error types. Publish negative results.
 
 **Controls.** Keep video and text fixed when comparing graph decoders. Use a separate diagnostic inspired by [Real-3DQA](https://real-3dqa.github.io/) to test a different camera view with unchanged traveller heading, a changed final doorway that reverses an earlier turn, and two interpretations with identical answers. Because Spatial4D-Bench tags rooms, first measure how often ambiguities actually occur. A deliberately ambiguous station is a mechanism test, not a diagnosis of the benchmark.
 
 **When would full search help?** Before looking at model outputs, have annotators who cannot see the answer key mark possible links on a held-out sample. Check map disagreements and missing coverage. For each turn fixed by these maps, count the instructions between the blank and the first clause that forces the action. Compare the gain from full search on questions settled at the next landmark versus those requiring later clues. Report cases with multiple or no supported answers separately. Preserve all questions in the main score. Only use hand-checked maps for diagnosis.
+
+**Which frames matter?** On a separate diagnostic sample, hide the views of a doorway that rule out a competing route. Compare with hiding the same number of nearby views unrelated to the route. Recompute the visual predictions in both cases. Record whether the predicted sequence changes and whether confidence falls even when the answer stays correct. The station exercise only removes link observations on a fixed map. Rerunning the visual model tests whether its behaviour actually depends on seeing that doorway.
 
 The [paired analysis script](solver/README.md#paired-error-analysis) joins completed predictions by question ID and resamples entire homes. It checks ordered answers and counts missing predictions as failures. It does not call an external model.
 

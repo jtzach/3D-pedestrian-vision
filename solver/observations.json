@@ -1,0 +1,34 @@
+{
+  "id": "station-01",
+  "source": "synthetic",
+  "poses": [{"start": "Door 1", "heading": "E"}],
+  "goal": "platform",
+  "options": {"A": "R", "B": "up", "C": "L", "D": "down", "E": "U"},
+  "nodes": {
+    "Door 1": {"x": 0, "y": 0, "floor": 0},
+    "Hub":    {"x": 3, "y": 0, "floor": 0, "aliases": ["clock"]},
+    "North":  {"x": 3, "y": 3, "floor": 0, "aliases": ["bench"]},
+    "South":  {"x": 3, "y": -3, "floor": 0, "aliases": ["bench"]},
+    "EastN":  {"x": 7, "y": 3, "floor": 0, "aliases": ["gate"]},
+    "EastS":  {"x": 7, "y": -3, "floor": 0, "aliases": ["gate"]},
+    "Upper":  {"x": 10, "y": 3, "floor": 0, "aliases": ["platform"]},
+    "Lower":  {"x": 10, "y": -3, "floor": 0, "aliases": ["platform"]}
+  },
+  "links": [
+    {"from": "Door 1", "to": "Hub", "confidence": 1, "open": [1, 2], "blocked": []},
+    {"from": "Hub", "to": "North", "confidence": 0.65, "open": [8, 9], "blocked": []},
+    {"from": "Hub", "to": "South", "confidence": 0.95, "open": [3, 4], "blocked": []},
+    {"from": "North", "to": "EastN", "confidence": 1, "open": [10, 11], "blocked": []},
+    {"from": "South", "to": "EastS", "confidence": 1, "open": [5, 6], "blocked": []},
+    {"from": "EastN", "to": "Upper", "confidence": 1, "open": [12], "blocked": []},
+    {"from": "EastS", "to": "Lower", "confidence": 1, "open": [], "blocked": [7]}
+  ],
+  "instructions": [
+    {"move": "clock"},
+    {"slot": ["L", "R", "U", "up", "down"]},
+    {"move": "bench"},
+    {"slot": ["L", "R", "U", "up", "down"]},
+    {"move": "gate"},
+    {"move": "platform"}
+  ]
+}

@@ -11,6 +11,7 @@ python route_solver.py
 python route_solver.py lower.json
 python route_solver.py example.json --json
 python compact.py example.json
+python evidence.py --audit
 python -m unittest -v
 ```
 
@@ -55,6 +56,37 @@ The backward pass uses **all** reachable transitions, including those with lower
 | None | 141 | No complete answer is supported by the graph |
 
 The suite also checks reflected and rotated station layouts, removed links, a destination-only constraint and a 64-blank case with 2⁶⁴ turn strings. The long case tests the compact search alone.
+
+## What can the observations establish?
+
+Run `python evidence.py --audit` on [the synthetic station observations](observations.json). The solver knows the two gates exist. It receives no constraint on how many are open. Frames 1–12 are invented IDs for testing. They have no connection to the timestamps of the real walkthrough on the project page.
+
+| What the solver sees | Confirmed paths | Possible paths | Result |
+| --- | --- | --- | --- |
+| Both gate observations | Upper | Upper | Left, right |
+| `--hide 7` removes the view of the closed lower gate | Upper | Either | Ambiguous |
+| `--hide 12` removes the view of the open upper gate | None | Upper | Insufficient evidence |
+| `--hide 7 12` removes both views | None | Either | Ambiguous |
+
+Omitting any other single frame leaves the result unchanged. Repeat observations support those links. In this example the option mapping is deliberately shuffled, so left then right must produce **C, A**. The frame audit removes link observations only. It holds geometry, candidate links, scores and poses fixed. It cannot establish the effect of deleting pixels on a visual model.
+
+`test_evidence.py` checks all 4,096 subsets of the twelve frames in each gate layout against an independent calculation using the two physical paths. Across these 8,192 software checks, 864 subsets support one answer, 3,232 leave just one possible route without enough evidence to confirm it and 4,096 leave both routes possible. These counts describe the fixture design.
+
+### Input and evidence rule
+
+Start from the [graph format below](#input). Replace `start` and `heading` with a nonempty `poses` array of paired start IDs and headings. Add a string `id` and an `options` object mapping the item's uppercase letters to distinct actions. Each slot must contain exactly those actions. Supply no answer key. Treat `source` as a declaration of where the observations came from.
+
+List **all candidate directed links** for the question, even across a camera cut. Include a positive weight and two arrays per link, `open` and `blocked`, containing frame IDs with evidence of a passage or obstruction. A frame ID is a nonnegative integer local to the item. Merge repeated observations of a directed link before input. Use a single pair of stair headings per directed link. An observation in the opposite direction does not confirm the requested direction.
+
+* The confirmed graph contains every link with open evidence and no blocked evidence.
+* The possible graph adds links with neither observation and those with conflicting observations. A link seen only as blocked is excluded from both graphs.
+* Run the compact search on both graphs for every paired start and heading. Each traversal of a confirmed witness lists the supporting frames. In-place turns use no link. `preferred` is the highest-ranked sequence on the possible graph if there is a unique winner. A low-scoring rival still counts as possible.
+
+The result is `supported` only if every supplied pose has a confirmed route and all possible routes agree on the entire sequence. Two viable sequences give `ambiguous`. No possible completion at any pose gives `unsupported`. A single possible sequence with a missing confirmed route at one or more poses gives `insufficient`. This is a conservative test on a static graph. An omitted candidate or a mistaken observation can create false certainty. Mutually exclusive uncertain links treated as jointly possible can trigger unnecessary fallbacks.
+
+### Fallback and scoring
+
+Use `python evidence.py --hide 7 --direct direct-item.json` to supply a prediction made independently on the same item. An example file is `{"id":"station-01","answer":["A","C"]}`. The example prediction is intentionally wrong. Use null for an unparseable direct answer. Each report contains one `prediction` object. Collect these in an array for [paired analysis](#paired-error-analysis). If evidence is inconclusive, the program uses the direct prediction and marks `fallback` true. With no direct file it returns a null answer in that case, which counts as an error. The adapter takes normalized data and never calls a model.
 
 ## Input
 

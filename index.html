@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafaf7">
+  <title>Space in Motion · 4D mobility lab</title>
+  <meta name="description" content="Ten interactive transport experiments. Change a station, a timetable or a street and watch the effect on a journey over time.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="phantom.js"></script>
+  <script defer src="terminal.js"></script>
+  <script defer src="transit.js"></script>
+  <script defer src="streets.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="redo" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.7 8M4 4v6h6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 12h11m5 0h2M3 18h6m5 0h7"/><circle cx="8.5" cy="6" r="2"/><circle cx="16.5" cy="12" r="2"/><circle cx="11.5" cy="18" r="2"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.6"/><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><path d="M6 8v8M18 8q0 6-12 5"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="#01"><img width="35" height="40" src="mark.svg" alt="">Space in Motion</a>
+      <span class="byline">4D mobility lab</span>
+      <div class="spacer"></div>
+      <a class="nav-link" href="#gallery"><svg><use href="#grid"/></svg>All demos <span>10</span></a>
+      <a class="nav-link code" aria-label="Source code on GitHub" href="https://github.com/jtzach/3D-pedestrian-vision" target="_blank" rel="noopener"><svg><use href="#branch"/></svg><span>GitHub</span></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to run the ten interactive simulations.</noscript>
+    <section id="experiment" aria-label="Selected experiment">
+      <div class="heading">
+        <div class="kicker"><span id="number"></span><span id="category"></span></div>
+        <div class="pager">
+          <button id="prev" class="icon" aria-label="Previous demo" title="Previous demo"><svg class="flip"><use href="#arr"/></svg></button>
+          <span id="count"></span>
+          <button id="next" class="icon" aria-label="Next demo" title="Next demo"><svg><use href="#arr"/></svg></button>
+        </div>
+        <h1 id="title" tabindex="-1"></h1>
+        <p id="question"></p>
+      </div>
+      <div class="workspace">
+        <section id="viewer" class="card" aria-label="Simulation player">
+          <div class="drawing"><canvas id="scene" width="1000" height="600" role="img"></canvas></div>
+          <div class="legend" id="legend"></div>
+          <div class="playback">
+            <button type="button" class="icon" id="toggle"><svg><use href="#pause"/></svg></button>
+            <button class="icon" id="rewind" aria-label="Restart animation" title="Restart animation"><svg><use href="#redo"/></svg></button>
+            <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Simulation time">
+            <output id="time" for="seek"></output>
+            <button class="icon" id="zoom" aria-label="Expand scene" title="Expand scene"><svg><use href="#expand"/></svg></button>
+          </div>
+        </section>
+        <aside class="card" id="panel" aria-label="Experiment controls and results">
+          <div class="settings">
+            <div class="section-title"><svg><use href="#sliders"/></svg><h2>Scenario</h2><button id="reset">Reset</button></div>
+            <div id="inputs"></div>
+          </div>
+          <div class="results">
+            <h2>Outcome</h2>
+            <dl id="metrics"></dl>
+            <p id="note"></p>
+          </div>
+        </aside>
+      </div>
+      <details class="card" id="how">
+        <summary><svg><use href="#book"/></svg>How this works <span aria-hidden="true">+</span></summary>
+        <div class="explain"><div><h3>Try it</h3><p id="intro"></p></div><div><h3>Inside the model</h3><p id="method"></p></div><div><h3>Research question</h3><p id="research"></p></div></div>
+      </details>
+    </section>
+    <section id="gallery" aria-labelledby="galleryTitle">
+      <div class="kicker">The collection</div>
+      <h2 id="galleryTitle">Ten experiments in mobility</h2>
+      <p>Change one part of a journey and watch what happens over time.</p>
+      <div id="cards"></div>
+    </section>
+    <footer>
+      <h2>About the lab</h2>
+      <p>Which changes in a 3D scene matter for a journey? These sketches use synthetic geometry, schedules and observations to test that question. All results are computed in your browser. The simulations use simplified assumptions and provide no live travel guidance.</p>
+      <p>Research inspiration includes <a href="https://www.easteine.com/rescene4d/">ReScene4D</a> and <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a>. The scenes and calculations here are independent illustrations.</p>
+    </footer>
+  </main>
+</body>
+</html>

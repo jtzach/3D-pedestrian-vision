@@ -30,7 +30,8 @@ h1 em{color:var(--blue);white-space:nowrap}
 .score{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;font-size:14px;margin-top:12px;font-variant-numeric:tabular-nums}
 .track{background:#e8edf2;border-radius:8px;height:7px}
 .track i{height:100%;display:block;background:var(--blue);border-radius:8px}
-.score:last-child i{background:#7890a8}
+.score+.score i{background:#7890a8}
+.scores small{display:block;color:var(--sub);font-size:12px;line-height:1.45;margin-top:12px}
 .score b{text-align:right}
 .demo{background:var(--pale);border:1px solid #d5dfe6;border-radius:21px;overflow:hidden;box-shadow:0 12px 32px #1c3d6507}
 .demotop{padding:17px 22px 0;justify-content:space-between;gap:8px}

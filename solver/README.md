@@ -108,6 +108,33 @@ These statuses describe the candidates a method retained. Only the full search c
 * `ranked` contains one witness path per supported sequence. `eliminated` records when each failed prefix first lost every continuation, including a final goal check after the last instruction.
 * `forced_choice` provides a deterministic answer for evaluation formats that require one. Ties follow input order. If no answer survives, the solver keeps the highest scoring prefix on the last reachable frontier and fills unseen slots with their first listed actions. Always retain the status and report forced guesses separately.
 
+## Official Route Plan scoring
+
+The optional [scoring adapter](official_route.py) runs the authors’ [Spatial4D evaluator](https://github.com/spatial4d-bench/spatial4d/tree/90e9049d48208c6ca1503a5575fb13e6453f4094) in rule-based mode. It needs Python 3.10+ and a trusted local copy of that repository's evaluation branch. No service, model or dataset is needed to check the scorer. From this folder, put the evaluator outside the proposal repository.
+
+```sh
+git clone --single-branch --branch evaluation https://github.com/spatial4d-bench/spatial4d.git ../../spatial4d-evaluation
+git -C ../../spatial4d-evaluation checkout --detach 90e9049d48208c6ca1503a5575fb13e6453f4094
+python official_route.py ../../spatial4d-evaluation check
+```
+
+The check compares every two-letter prediction against every two-letter reference over five choices. All **625 comparisons** matched ordered equality, including repeated actions. The scorer also gave zero for a short answer, an extra action, an empty reply, a missing row and a failed inference with the right letters. Finally it accepted the decoder's C, A on the shuffled station item. These 631 checks validate the interface. They give no estimate of video accuracy.
+
+### With an authorized QA file
+
+Use the full roster of the chosen split and new output paths outside the source tree. The following commands illustrate a run with a separate private data directory.
+
+```sh
+python official_route.py ../../spatial4d-evaluation blind ../../private/route_plan.json ../../private/questions.json
+python official_route.py ../../spatial4d-evaluation score ../../private/route_plan.json ../../private/predictions.json ../../private/scores.json
+```
+
+1. Run `blind` before inference. It uses the official QA reader and exports only the ID, question, options and supplied media paths. Inspect the question text for leaked answers and verify media separately. Supply the model only the intended question, choices and media. Keep the original annotations and all scoring reports away from inference.
+2. Freeze predictions between commands. Save a JSON array, one row per question. For raw model replies use `{"id":"q1","model_answer":"C, A"}`. Preserve the reference runner’s `inference_status` (`ok` or `failed`) and `inference_error`. The adapter accepts `error` as a failure and rejects unrecognized statuses. For the graph method use the evidence report's `prediction` object, for example `{"id":"q1","answer":["C","A"],"fallback":false}`. Use the same answer format for all methods and report parsing failures.
+3. Run `score` after prediction. It obtains references exclusively from the QA file, rejects duplicate or unexpected IDs and keeps missing predictions in the denominator. The original evaluator processes a temporary result file with `judge=None`. Read `task_scores.route_plan`, including sample count and failure groups. A task-only run has `benchmark_complete=false`. The output contains labels. Its `parsed_predictions` array is suitable for the paired analysis below.
+
+**Option audit.** In all three [published examples](https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L2213-L2252), the prompts enumerate A–E while the displayed option arrays have four entries. The adapter flags this particular wording in `blind` and records discrepancies under `option_warnings` in the report. It never fabricates a fifth option. Check the actual release independently before freezing the mapping. The examples alone cannot establish what the released annotations contain.
+
 ## Paired error analysis
 
 After parsing results with the [official evaluator](https://github.com/spatial4d-bench/spatial4d/tree/90e9049d48208c6ca1503a5575fb13e6453f4094), use `python paired.py labels.json direct.json search.json` for a separate, local diagnostic. Keep truth separate from predictions during inference. The inputs below illustrate the format with an invented ID.

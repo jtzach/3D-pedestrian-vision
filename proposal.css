@@ -78,6 +78,11 @@ figcaption{font-size:13px;margin-top:8px;color:var(--sub)}
 .steps p,.studylist p{margin:6px 0;font-size:16px}
 h3{font-size:19px;font-weight:650;letter-spacing:-.02em}
 .read{background:#eff4fa;padding:14px 18px;border-radius:10px}
+.read+.read{margin-top:9px}
+.geometry{display:grid;grid-template-columns:minmax(0,1fr) 1.15fr;align-items:center;gap:3.5%;margin:20px 0 6px}
+.geometry img{display:block;width:100%;height:auto;max-width:530px;justify-self:center}
+.geometry p{font-size:16px;margin-top:12px}
+.geometry .tabs{background:#dce7f3}
 .audit,.frames{display:flex;align-items:center;gap:22px}
 .audit{margin:18px 0}
 .frames{gap:10px}
@@ -106,6 +111,7 @@ footer{padding:23px 0 34px;border-top:1px solid var(--line);font-size:14px;justi
  .demobottom{padding:12px 19px}#verdict{margin:8px 1px 4px}.chapter{padding:42px 0}
 }
 @media(max-width:949px){
+  .geometry{grid-template-columns:1fr;gap:16px}
   .audit{flex-direction:column;align-items:flex-start;gap:14px}
   .uni{display:none}.brand{margin-right:auto}.hero{grid-template-columns:1fr;gap:26px;padding:34px 0}
   .wrap{max-width:720px}.lead{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;align-items:start}

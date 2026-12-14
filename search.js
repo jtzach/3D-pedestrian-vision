@@ -103,6 +103,18 @@
   $("greedy").onclick=()=>{greedy=true;show(!reduce.matches);};
   $("whole").onclick=()=>{greedy=false;show(!reduce.matches);};
   $("replay").onclick=()=>show(true);
+  // Illustrate the four fixed Python gate_geometry.py test cases.
+  const map=$("tourMap"),answer=$("tourResult");
+  const firstText=answer.textContent,firstAlt=map.alt;
+  function compareTours(sharedPath){
+    $("samePoints").setAttribute("aria-pressed",!sharedPath);
+    $("samePath").setAttribute("aria-pressed",sharedPath);
+    map.alt=sharedPath?"The same camera path sees the upper gate open in tour C and the lower gate open in tour D. The turns change from left then right to right then left.":firstAlt;
+    map.src=sharedPath?"gate-pixels.svg":"gate-poses.svg";
+    answer.textContent=sharedPath?"In C and D both clips use the same camera positions. Now the image coordinates tell us which gate is open. The first turn still reverses.":firstText;
+  }
+  $("samePoints").onclick=()=>compareTours(false);
+  $("samePath").onclick=()=>compareTours(true);
   const clip=document.querySelector("video");
   const stamps=document.querySelectorAll(".stamps button");
   stamps.forEach(btn=>btn.addEventListener("click",()=>{

@@ -4,7 +4,7 @@
 
 The proposed study asks whether a model can improve on **Spatial4D-Bench Route Plan** by keeping several possible positions and headings until the whole instruction has been checked. The target is the fraction of questions for which **every missing action** is correct, in order.
 
-The interactive station and Python search are working prototypes on synthetic, annotated graphs. The proposed video front end remains to be tested. No benchmark accuracy is claimed for this code.
+The interactive station and Python search are working prototypes. A 3D test links simulated camera observations to a supplied station graph. Estimating those observations from video and measuring benchmark accuracy remain research goals.
 
 ## Reproduce the example
 
@@ -16,6 +16,7 @@ python route_solver.py example.json
 python route_solver.py lower.json
 python compact.py
 python evidence.py --audit
+python gate_geometry.py --tour A
 python -m unittest -v
 ```
 
@@ -29,6 +30,8 @@ At the clock, two paths lead to visually similar benches. The match scores 0.65 
 The [decoder](solver/README.md) retains the best supporting path per landmark instance, floor, heading and answer prefix. It handles repeated labels and stairs. The browser independently enumerates all 25 turn pairs. The [compact search](solver/README.md#when-is-each-turn-determined) also identifies when each turn becomes unavoidable. In this example both turns remain open until instruction 6. The code assumes a supplied graph and cannot certify walkability from pixels.
 
 **Which observation settles the answer?** The [frame audit](solver/README.md#what-can-the-observations-establish) tests 12 simulated observations one frame at a time. Hide frame 7, which shows the lower gate closed. The upper route is still visible, yet both turn sequences are now possible. Hide frame 12 instead. Only the upper route remains possible, but there is no evidence it reaches the platform. This distinction motivates an experiment on what video coverage the model needs.
+
+**Which gate was observed?** The [3D test](solver/README.md#which-gate-did-the-camera-see) reads the [WildGS-SLAM camera pose format](https://github.com/GradientSpaces/WildGS-SLAM/blob/be187eabbe6862cef3cfe87031ee2e64ad8c4cec/src/utils/eval_traj.py#L197-L209). In one pair of simulations, only the camera positions distinguish the two answers. In another pair, only the image points distinguish them. Both tests require associating a passage state with the right location. A separate control moves the camera within one unchanged scene and checks that the traveller’s turns stay the same.
 
 ## Experiment
 

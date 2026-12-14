@@ -12,6 +12,7 @@ python route_solver.py lower.json
 python route_solver.py example.json --json
 python compact.py example.json
 python evidence.py --audit
+python gate_geometry.py --tour A
 python -m unittest -v
 ```
 
@@ -56,6 +57,37 @@ The backward pass uses **all** reachable transitions, including those with lower
 | None | 141 | No complete answer is supported by the graph |
 
 The suite also checks reflected and rotated station layouts, removed links, a destination-only constraint and a 64-blank case with 2⁶⁴ turn strings. The long case tests the compact search alone.
+
+## Which gate did the camera see?
+
+Two short simulated clips each track a gate marker from three camera positions. Clip 1 reports a closed passage. Clip 2 reports an open passage. The detections carry no gate ID. The question is whether the open passage belongs to the upper or lower route. The traveller starts facing up in these plans.
+
+![Tours A and B have identical image points and opposite camera paths.](../gate-poses.svg)
+
+Run `python gate_geometry.py --tour A` and substitute B, C or D. The diagrams on the site illustrate the following fixed cases.
+
+| Tour | What changes across the pair | Marker in clip 2 | Turn sequence | Item letters |
+| --- | --- | --- | --- | --- |
+| A | Same image points, different camera paths | Upper | Left, right | C, A |
+| B | Same image points, different camera paths | Lower | Right, left | A, C |
+| C | Same camera path, different image points | Upper | Left, right | C, A |
+| D | Same camera path, different image points | Lower | Right, left | A, C |
+
+![Tours C and D share the same camera centres and differ in image points.](../gate-pixels.svg)
+
+In A and B, both markers appear at columns 240, 320 and 400. Exchanging the two trajectories reverses the association. A shortcut using only the camera’s location could solve this pair. In C and D both clips follow **the same trajectory**. Exchanging only the image measurements now reverses the answer. Neither input alone distinguishes both pairs. These are different layouts. A separate test generates 21 changes of viewpoint within a fixed layout and checks that the answer stays left, right.
+
+### Connection to WildGS-SLAM
+
+The [WildGS-SLAM exporter](https://github.com/GradientSpaces/WildGS-SLAM/blob/be187eabbe6862cef3cfe87031ee2e64ad8c4cec/src/utils/eval_traj.py#L143-L209) writes `traj/est_poses_full.txt` before alignment to reference poses. Each row gives the input frame index, camera centre and camera-to-world quaternion in the order `i tx ty tz qx qy qz qw`. The prototype reads that format. Its [six pose rows](simulated_poses.txt) are synthetic. We have not run SLAM on the benchmark.
+
+The [track file](gate_tracks.json) supplies pinhole intrinsics in the order `fx, fy, cx, cy`, undistorted image points, shot IDs, optional passage states and two candidate marker positions in the trajectory coordinate system. The camera axes point right, down and forward. For the station, one marker identifies one directed gate-to-platform link. The other station links remain fixed. To replace both inputs, use `python gate_geometry.py --poses poses.txt --tracks tracks.json`. The replacement tracks must refer to the same station links and use frame IDs distinct from the fixed observations.
+
+1. Discard the original gate observations. Cast rays through the supplied image points. Estimate the 3D marker position by minimizing the sum of squared perpendicular distances to the rays. The fit receives no passage state.
+2. Reject a track at a cut, missing pose, insufficient parallax, negative depth or inconsistent reprojection. Require two distinct camera centres with a ray angle between 5° and 175° and a maximum fitting error of 3 pixels. Accept a unique registered marker within 0.35 scene units and 8 pixels in every view. These are illustrative thresholds for this simulation.
+3. Transfer only explicitly observed open or blocked states to the matched link. A reconstructed marker alone leaves the passage unknown. Run the evidence check below. `--hide 100 102` removes both neighbouring views of the closed gate before fitting. Seeing the state in frame 101 alone no longer tells this conservative test which gate was closed.
+
+The two clips require a common coordinate system and scale. Separate SLAM runs do not establish that alignment automatically. Coherent registration errors can give a confident wrong answer even with small reprojection error. In real tours, log missing intrinsics, cuts, weak overlap and tracking failures. Measure association errors against an independent map before attributing gains to route search.
 
 ## What can the observations establish?
 

@@ -76,7 +76,7 @@
       <div class="kicker"><span>02</span> Proposed method</div>
       <h2>Keep several interpretations until the final clue.</h2>
       <div class="steps">
-        <div><h3>Reconstruct the walkthrough</h3><p>Use <a href="https://wildgs-slam.github.io/">WildGS-SLAM</a> by Zheng, Armeni and colleagues on continuous, calibrated shots. Estimate camera poses and link observations of doorways and stairs. Retain competing matches when the view is ambiguous.</p></div>
+        <div><h3>Locate the doorways</h3><p>Use <a href="https://wildgs-slam.github.io/">WildGS-SLAM</a> by Zheng, Armeni and colleagues to estimate camera poses on continuous, calibrated shots. Triangulate doorway positions across views. Check separately whether each passage is open.</p></div>
         <div><h3>Follow the traveller</h3><p>Start from the instructed position and heading. Search the possible turns, then work backwards from the destination. For each blank, find the first instruction that rules out every competing action.</p></div>
         <div><h3>Check the evidence</h3><p>Require a confirmed route from every plausible starting pose. All routes must agree on the turns even if unseen passages are open. Otherwise, use the direct video answer and record the fallback.</p></div>
       </div>
@@ -91,6 +91,21 @@
           <p id="proof" role="status"></p>
         </div>
         <p class="note">The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#what-can-the-observations-establish">Python prototype</a> uses supplied observations. Its route search agrees with exhaustive enumeration on 360 synthetic cases. Extracting the map from video and measuring accuracy on Spatial4D-Bench remain research goals.</p>
+      </details>
+      <details class="read" id="geometry">
+        <summary>Which gate did the camera see? Compare four simulated tours.</summary>
+        <div class="geometry">
+          <img id="tourMap" src="gate-poses.svg" width="640" height="340" loading="lazy" alt="The open gate lies on the upper route in tour A, giving left then right. It lies on the lower route in tour B, giving right then left.">
+          <div>
+            <div class="tabs" role="group" aria-label="Compare tours with one input held constant">
+              <button type="button" id="samePoints" aria-pressed="true">Same image points</button>
+              <button type="button" id="samePath" aria-pressed="false">Same camera path</button>
+            </div>
+            <p>Clip 1 always shows a closed gate and clip 2 an open gate. The dots mark camera positions. The viewing rays meet at each gate.</p>
+            <p id="tourResult" role="status">In A and B the gates appear at identical image coordinates. Only the camera paths tell us which route is open.</p>
+            <p class="note">The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#which-gate-did-the-camera-see">3D test</a> reads the pose format exported by WildGS-SLAM. It uses synthetic poses and supplied detections.</p>
+          </div>
+        </div>
       </details>
     </section>
     <section class="chapter" id="study">

@@ -34,11 +34,25 @@ The local policy commits after each named movement. It chooses the southern benc
 
 After each instruction, keep the highest product of traversed link weights for every distinct combination of node, heading and answer prefix. Within one combination, any future continuation is available to every earlier path and multiplies its score by the same positive factor. Retaining just the maximum is therefore exact under this scoring rule. The score is a ranking heuristic. Extra traversals can reduce it and repeated observations can be correlated.
 
-* `resolved` means one sequence has the highest score. Multiple physical paths can support it.
+These statuses describe the candidates a method retained. Only the full search covers every supported sequence. The greedy baseline can break a tie early or fail even on a solvable map.
+
+* `resolved` means one retained sequence has the highest score. Multiple physical paths can support it.
 * `ambiguous` means different sequences tie for first. The solver compares exact fractions of the parsed decimal weights before rounding for display.
-* `unsupported` means the input graph cannot support any complete answer. A missing annotation could explain this.
+* `unsupported` means no complete answer survived the search. A missing annotation or an early greedy decision could explain this.
 * `ranked` contains one witness path per supported sequence. `eliminated` records when each failed prefix first lost every continuation, including a final goal check after the last instruction.
 * `forced_choice` provides a deterministic answer for evaluation formats that require one. Ties follow input order. If no answer survives, the solver keeps the highest scoring prefix on the last reachable frontier and fills unseen slots with their first listed actions. Always retain the status and report forced guesses separately.
+
+## Paired error analysis
+
+After parsing results with the [official evaluator](https://github.com/spatial4d-bench/spatial4d/tree/90e9049d48208c6ca1503a5575fb13e6453f4094), use `python paired.py labels.json direct.json search.json` for a separate, local diagnostic. Keep truth separate from predictions during inference. The inputs below illustrate the format with an invented ID.
+
+```json
+[{"id":"q1","group":"home-01","answer":["A","B"]}]
+```
+
+In the two prediction files, use the same ID and an ordered array of parsed option letters. Omit the group and include an optional boolean `fallback` on search predictions. Use an empty answer or null for a parsing failure. A repeated action needs a repeated letter. Never assume that left always maps to A. Read the mapping for that item.
+
+The script joins by ID and rejects duplicates and unexpected predictions. Missing predictions count as incorrect. It reports paired wins and losses relative to the first prediction file, group sizes, first mismatched blanks and the change in exact-match percentage. With at least ten groups it adds a paired percentile bootstrap interval using 2,000 resamples of entire groups. This threshold is a reporting convention. Check the number and independence of homes before interpreting intervals. Missing or incomplete annotations require review. The script does not read raw model prose or replace the official scorer.
 
 ## Research use
 

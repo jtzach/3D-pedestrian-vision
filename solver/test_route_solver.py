@@ -3,6 +3,7 @@ import itertools
 import json
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from route_solver import ACTIONS, load, pairs, solve
 
@@ -21,6 +22,17 @@ def both_branches():
 class RouteTest(unittest.TestCase):
     def setUp(self):
         self.case = load(ROOT / "example.json")
+
+    def test_json_precision(self):
+        with TemporaryDirectory() as folder:
+            p = Path(folder) / "decimals.json"
+            p.write_text("[0.65000000000000001,0.65]", encoding="utf-8")
+            first, second = load(p)
+        case = both_branches()
+        case["links"][1]["confidence"] = first
+        case["links"][2]["confidence"] = second
+        self.assertEqual(solve(case)["status"], "resolved")
+        self.assertEqual(solve(case)["forced_choice"], ["L", "R"])
 
     def test_future_instruction_reverses_local_ranking(self):
         result = solve(self.case)

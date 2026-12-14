@@ -2,6 +2,7 @@
 import argparse
 import json
 from collections import defaultdict
+from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 
@@ -17,7 +18,7 @@ def require(condition, message):
 
 
 def number(x):
-    require(type(x) in (int, float), "Expected a number")
+    require(type(x) in (int, float, Decimal), "Expected a number")
     return Fraction(str(x))  # exact decimal products for ties such as .8*.5 == .4
 
 
@@ -31,7 +32,8 @@ def pairs(obj):
 
 
 def load(filename):
-    return json.loads(Path(filename).read_text(encoding="utf-8"), object_pairs_hook=pairs)
+    return json.loads(Path(filename).read_text(encoding="utf-8"), object_pairs_hook=pairs,
+                      parse_float=Decimal)
 
 
 def compile_graph(data):

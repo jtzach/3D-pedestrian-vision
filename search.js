@@ -10,6 +10,7 @@
     const links=[[0,1,1],[1,2,.65],[1,3,.95],[2,4,1],[3,5,1],[side===1?4:5,6,1]];
     const choices=["left","right","back","up","down"],turn=[1,-1,2,null,null];
     const headings=[[1,0],[0,1],[-1,0],[0,-1]],rows=[];
+    const surviving={clock:0,bench:0,gate:0,platform:0};
     for(const a of choices.keys())for(const b of choices.keys()){
       let node=0,h=0,score=1;
       for(const [move,label] of [[-1,"clock"],[a,"bench"],[b,"gate"],[-1,"platform"]]){
@@ -21,19 +22,19 @@
         const e=links.find(([i,j])=>i===node&&map[j][2]===label&&
           Math.sign(map[j][0]-map[i][0])===dx&&Math.sign(map[j][1]-map[i][1])===dy);
         if(!e)break;
-        node=e[1];score*=e[2];
+        node=e[1];score*=e[2];surviving[label]++;
       }
       if(node>=4)rows.push({pair:[choices[a],choices[b]],score,valid:node===6,sign:Math.sign(map[node][1])});
     }
     const rank=rows.filter(v=>greedy||v.valid).sort((a,b)=>b.score-a.score);
-    return {selected:rank[0],rows,total:choices.length**2};
+    return {selected:rank[0],rows,total:choices.length**2,surviving};
   }
   if(typeof module!=="undefined"){module.exports=decode;return;}
   const $=id=>document.getElementById(id);
   const c=$("scene").getContext("2d"),reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
   let greedy=false,side=1,raf;
   function show(animate=true){
-    const {selected,rows,total}=decode(side,greedy);
+    const {selected,rows,total,surviving}=decode(side,greedy);
     const {pair,valid,sign}=selected;
     $("a").textContent=pair[0];$("b").textContent=pair[1];
     $("greedy").setAttribute("aria-pressed",greedy);
@@ -51,7 +52,7 @@
       }
       $("pairs").append(tr);
     }
-    $("count").textContent="Five possible actions per blank give "+total+" pairs. "+rows.length+" reach a gate. Only "+rows.filter(r=>r.valid).length+" reaches the platform. The local rule commits at the bench.";
+    $("count").textContent="Five actions per blank give "+total+" pairs. "+surviving.bench+" fit the bench clue, "+surviving.gate+" reach a gate and only "+surviving.platform+" reaches the platform. Both turns stay uncertain until the last instruction.";
     cancelAnimationFrame(raf);
     const start=performance.now();
     function draw(now){

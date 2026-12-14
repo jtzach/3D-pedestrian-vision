@@ -76,10 +76,10 @@
       <h2>Keep several interpretations until the final clue.</h2>
       <div class="steps">
         <div><h3>Reconstruct the walkthrough</h3><p>Use <a href="https://wildgs-slam.github.io/">WildGS-SLAM</a> by Zheng, Armeni and colleagues on continuous, calibrated shots. Estimate camera poses and link observations of doorways and stairs. Retain competing matches when the view is ambiguous.</p></div>
-        <div><h3>Follow the traveller</h3><p>Start from the instructed position and heading. At each blank, branch over the allowed actions. Track the landmark, floor, heading and answer sequence together. Later clues can rule out an earlier match.</p></div>
+        <div><h3>Follow the traveller</h3><p>Start from the instructed position and heading. Search the possible turns, then work backwards from the destination. For each blank, find the first instruction that rules out every competing action.</p></div>
         <div><h3>Check the evidence</h3><p>Rank complete sequences using visible connections and landmark matches. Save supporting frame IDs. Keep unseen links distinct from closed doors. If tracking fails, use the direct video answer and count the fallback.</p></div>
       </div>
-      <details class="read"><summary>What the code does today</summary><p>The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver">Python decoder</a> starts from a supplied graph with cardinal headings. It searches over actions, handles floor changes, and compares local and full-route choices. The station has a complete graph. Estimating links and confidence from real video is the research step. No benchmark improvement has been measured yet.</p></details>
+      <details class="read"><summary>What the code does today</summary><p>The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#when-is-each-turn-determined">Python solver</a> takes a supplied map. In the station, both turns become certain only at step 6, when the route must reach the platform. The search agrees with exhaustive enumeration on 360 synthetic cases. That checks the algorithm. Extracting a reliable map from video and measuring benchmark accuracy are still research goals.</p></details>
     </section>
     <section class="chapter" id="study">
       <div class="kicker"><span>03</span> A two-to-four-week study</div>
@@ -91,7 +91,7 @@
         </div>
         <div class="studylist">
           <div><b>Before the visit</b><p>Verify access to the <a href="https://spatial4d-bench.github.io/spatial4d/">released data</a>, audit the labels and reserve unseen homes. Report a mini-set pilot separately if full data are unavailable.</p></div>
-          <div><b>Weeks 1–2</b><p>Run the matched comparison. Locate the first wrong turn and check for mistaken landmarks, room transitions or headings.</p></div>
+          <div><b>Weeks 1–2</b><p>Compare the methods. Does full search help most when a later instruction settles an early turn? Check this on independently annotated maps.</p></div>
           <div><b>Weeks 3–4, if available</b><p>Compare estimated maps with hand-checked maps. Release a reproducible evaluator and report uncertainty by home, including tracking failures.</p></div>
         </div>
       </div>

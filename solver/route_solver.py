@@ -105,8 +105,8 @@ def advance(links, labels, node, facing, action, step):
         yield other, exit_heading or facing, weight
 
 
-def solve(data, greedy=False):
-    """Exact best path per answer, or a baseline committing after each landmark."""
+def prepare(data):
+    """Validate a graph and compile the same instruction stream for both decoders."""
     links, labels = compile_graph(data)
     start, heading, goal = data["start"], data["heading"], data["goal"]
     require(start in data["nodes"] and heading in HEADINGS, "Invalid start or heading")
@@ -114,6 +114,12 @@ def solve(data, greedy=False):
     steps = data["instructions"]
     require(isinstance(steps, list), "Instructions must be an array")
     choices = [options(step) for step in steps]
+    return links, labels, start, heading, goal, steps, choices
+
+
+def solve(data, greedy=False):
+    """Exact best path per answer, or a baseline committing after each landmark."""
+    links, labels, start, heading, goal, steps, choices = prepare(data)
     defaults = [opts[0] for step, opts in zip(steps, choices) if "slot" in step]
     # State includes the complete answer prefix. Merging across prefixes could
     # silently discard a distinct but equally well-supported answer.

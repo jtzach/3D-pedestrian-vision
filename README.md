@@ -14,6 +14,7 @@ Python 3.8+ with no external packages is sufficient.
 cd solver
 python route_solver.py example.json
 python route_solver.py lower.json
+python compact.py
 python -m unittest -v
 ```
 
@@ -24,7 +25,7 @@ At the clock, two paths lead to visually similar benches. The match scores 0.65 
 | Upper gate open | Right, left | Left, right | Only the full search reaches the platform |
 | Lower gate open | Right, left | Right, left | Both reach the platform |
 
-The [decoder](solver/README.md) retains the best supporting path per landmark instance, floor, heading and answer prefix. It handles turn choices, repeated labels and stairs. Its graph is a discretisation. It cannot certify physical walkability from pixels. The browser independently enumerates the 25 action pairs in this illustration.
+The [decoder](solver/README.md) retains the best supporting path per landmark instance, floor, heading and answer prefix. It handles repeated labels and stairs. The browser independently enumerates all 25 turn pairs. The [compact search](solver/README.md#when-is-each-turn-determined) also identifies when each turn becomes unavoidable. In this example both turns remain open until instruction 6. The code assumes a supplied graph and cannot certify walkability from pixels.
 
 ## Experiment
 
@@ -47,6 +48,8 @@ The [decoder](solver/README.md) retains the best supporting path per landmark in
 **Measurement.** Score with the [official ordered Route Plan rule](https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189). Predeclare the two comparisons above, count wins and losses on paired questions, and report a 95% paired bootstrap interval resampling homes. With too few independent homes, show raw paired counts per home and treat them as exploratory. Also report first incorrect blank, graph coverage, fallback rate and error types. Publish negative results.
 
 **Controls.** Keep video and text fixed when comparing graph decoders. Use a separate diagnostic inspired by [Real-3DQA](https://real-3dqa.github.io/) to test a different camera view with unchanged traveller heading, a changed final doorway that reverses an earlier turn, and two interpretations with identical answers. Because Spatial4D-Bench tags rooms, first measure how often ambiguities actually occur. A deliberately ambiguous station is a mechanism test, not a diagnosis of the benchmark.
+
+**When would full search help?** Before looking at model outputs, have annotators who cannot see the answer key mark possible links on a held-out sample. Check map disagreements and missing coverage. For each turn fixed by these maps, count the instructions between the blank and the first clause that forces the action. Compare the gain from full search on questions settled at the next landmark versus those requiring later clues. Report cases with multiple or no supported answers separately. Preserve all questions in the main score. Only use hand-checked maps for diagnosis.
 
 The [paired analysis script](solver/README.md#paired-error-analysis) joins completed predictions by question ID and resamples entire homes. It checks ordered answers and counts missing predictions as failures. It does not call an external model.
 

@@ -10,6 +10,7 @@ Use Python 3.8 or later. From this folder, run the following commands.
 python route_solver.py
 python route_solver.py lower.json
 python route_solver.py example.json --json
+python compact.py example.json
 python -m unittest -v
 ```
 
@@ -21,6 +22,39 @@ In `example.json`, start at Door 1 facing east. Walk to the clock, turn, reach a
 | Lower platform | R L via South, score 0.95 | R L via South, score 0.95 |
 
 The local policy commits after each named movement. It chooses the southern bench because its link has the higher confidence. Only at the last instruction does the missing connection from the southern gate matter. The second fixture switches the final connection to the south while keeping the entire instruction sequence unchanged.
+
+## When is each turn determined?
+
+Run `python compact.py`. The two blanks occur at instructions 2 and 4. Both can still be filled in two ways after instruction 5. The final movement to the platform at instruction 6 makes each answer unique. Swapping the open gate reverses both answers and leaves the timing of the evidence unchanged.
+
+| Instruction reached | Complete turn pairs still possible, including future choices |
+| --- | ---: |
+| Reach the clock | 25 |
+| Reach a bench | 10 |
+| Reach a gate | 2 |
+| Reach the platform | 1 |
+
+For each blank, `possible` lists the actions appearing in at least one complete route. `fixed_at` is the earliest instruction after which all remaining interpretations agree on that action. The terminal goal check has its own index, one beyond the last instruction. A null value means no action is logically forced. These indices measure how far ahead the solver must read in the **directions** on a supplied graph. They are not video timestamps.
+
+For each complete question, `support` distinguishes a unique answer, multiple possible answers and no supported answer. The separate `status` field reports the outcome of ranking by weight. A preferred answer can have alternatives. Conversely, many physical walks can all require the same turns. If the best distinct sequences tie or none survive, `top_sequence` is null. A missing edge can make an uncertain turn appear unique, so all deductions are conditional on the supplied graph.
+
+### How the compact search works
+
+The forward pass keeps one best answer prefix per position and heading, recording whether a different prefix ties it. Identical poses have identical future options. A lower-scoring prefix cannot overtake the best through the same continuation. A shared prefix index prevents multiple physical paths spelling the same answer from being counted as different answers.
+
+The backward pass uses **all** reachable transitions, including those with lower scores. For each action at a blank it finds how long that action can remain consistent with the subsequent directions. If just one action reaches the goal, the action first becomes unavoidable one instruction after the last rival dies out. No enumeration of complete answer strings is needed. The work scales with the states and links checked across instruction layers, apart from exact arithmetic costs. Use `route_solver.py` instead when every ranked sequence or its witness path is needed.
+
+### Checks against enumeration
+
+`test_exhaustive.py` independently enumerates every walk in 360 deterministic synthetic cases combining ten instruction patterns, four initial headings, three stair settings and three weight settings. `test_compact.py` truncates each case at every instruction and compares the possible actions against the compact solver. All 360 cases share a small graph family. Counts are for software testing, with no inference about performance on videos.
+
+| Possible sequences | Cases | What the weights show |
+| --- | ---: | --- |
+| One | 78 | 36 of these admit several physical walks with that same answer |
+| Several | 141 | 34 have one highest-scoring sequence and 107 tie at the top |
+| None | 141 | No complete answer is supported by the graph |
+
+The suite also checks reflected and rotated station layouts, removed links, a destination-only constraint and a 64-blank case with 2⁶⁴ turn strings. The long case tests the compact search alone.
 
 ## Input
 

@@ -124,7 +124,8 @@
     c.save();c.lineDashOffset=-time*2;line(c,path(plan),mint,3,[4,17]);c.restore();
     for(const [x,idx] of [[8,0],[16,1]]){
       const [lo,hi]=windows[idx],open=lo<=time&&time<hi;
-      const uncertain=!open && lo-2*p.error<=time && time<hi+2*p.error;
+      const e=p.verify===idx+1?0:p.error;
+      const uncertain=!open && lo-2*e<=time && time<hi+2*e;
       const color=open?green:uncertain?"#975400":red;
       for(const [y,d] of [[3.65,2.4],[8,2.55]]){
         shadow(x-.23,y,.46,d,.66);
@@ -166,7 +167,7 @@
       label(c,"G"+(i+1),371,y,18,ink,700);
       box(c,400,y-8,545,16,"#edc3b9",5);
       const [l,h]=windows[i];
-      if(p.error){
+      if(p.error && p.verify!==i+1){
         const from=Math.max(0,l-2*p.error),to=Math.min(100,h+2*p.error);
         box(c,scale(from),y-8,scale(to)-scale(from),16,gold,5);
       }
@@ -179,15 +180,15 @@
   window.lab(1,{
     title:"The phantom route", category:"Temporal routing",
     question:"Can you catch a train through two gates that are never open at the same time?",
-    intro:"Reverse the gates. The same two openings now occur in the wrong order. Switch back to G1 first and increase uncertainty from ±4 to ±5 seconds. What happens to the connection?",
-    method:"Merging station scans keeps every gate seen open at least once. The green path instead uses earliest-arrival search. It allows waiting and requires each crossing to finish before the earliest possible closure. Each gate switches once. The amber bands show gaps between observations, when its state is unknown. A second search uses the most optimistic timing to test whether another scan could change the decision. Boarding closes at 70 seconds.",
-    controls:[["order","Gate schedule",["G1 first","G2 first","Overlapping"],0],["speed","Travel speed",.6,1.6,.1,1.2," m/s"],["error","Timing uncertainty",0,12,1,0," s","±"]],
+    intro:"Try ±5 seconds at the default speed. Review G2, then G1. Only one recording can confirm that you will board. Now reverse the gates and compare the merged map with the actual journey.",
+    method:"Merging scans keeps every gate seen open at least once. The green path uses earliest-arrival search with waiting. Each crossing must finish by the earliest possible closure. Amber bands mark when a gate might switch. Each gate changes once. Reviewing a simulated recording reveals one exact switch time at the centre of its band. A second search tests the most optimistic timing. Boarding closes at 70 seconds.",
+    controls:[["order","Gate schedule",["G1 first","G2 first","Overlapping"],0],["speed","Travel speed",.6,1.6,.1,1.2," m/s"],["error","Timing uncertainty",0,12,1,0," s","±"],["verify","Review one recording",["Scans only","G1 · verify timing","G2 · verify timing"],0]],
     legend:[[green,"Feasible path"],["#849a98","Alternative"],[red,"Closed"],[gold,"Uncertain interval"]],
     duration:26,
     build(p){
       const early=[0,22],late=[43,Infinity];
       const observed=[[early,late],[late,early],[[0,48],[20,Infinity]]][p.order];
-      const bounds=delta=>observed.map(([l,h])=>[l?l+delta:0,h-delta]);
+      const bounds=delta=>observed.map(([l,h],i)=>p.verify===i+1?[l,h]:[l?l+delta:0,h-delta]);
       const windows=bounds(p.error);
       const start={start:0,speed:p.speed};
       const plan=solve(start,windows),base=solve(start,[]),best=solve(start,bounds(-p.error));
@@ -195,7 +196,11 @@
       const wait=plan.wait>.01?"Wait "+show(plan.wait)+" at G2. ":"";
       const margin=70-plan.end;
       const uncertain=margin<=1e-8 && best.end<70-1e-8;
-      const note=uncertain?"The train is reachable in "+show(best.end)+" under favourable timing. A new scan could resolve whether the shortcut works.":(plan.bypass?"The gate timings rule out the shortcut. Take the bypass. ":wait+"Both gates can be crossed in order. ")+(margin>1e-8?"Catch the train with "+show(margin)+" to spare.":Math.abs(margin)<1e-8?"The doors close on arrival.":"Miss the train by "+show(-margin)+".");
+      const verified=p.verify?observed[p.verify-1]:null;
+      const proof=verified?"G"+p.verify+(verified[0]?" opens at "+show(verified[0]):" closes at "+show(verified[1]))+". ":"";
+      const explanation=plan.bypass?"Take the bypass. ":wait;
+      const outcome=margin>1e-8?"Catch the train with "+show(margin)+" to spare.":Math.abs(margin)<1e-8?"The doors close on arrival.":"Miss the train by "+show(-margin)+".";
+      const note=uncertain?proof+"Best case "+show(best.end)+". "+(verified?"The other gate still makes the connection uncertain.":"Which recording would tell you whether the shortcut works?"):proof+explanation+outcome;
       return (c,t)=>{
         const time=t*100;paintStation(c,time,windows,plan,base,p);
         return {time:"+"+Math.floor(time)+" s",metrics:[["Merged map",show(base.end)],["Feasible arrival",show(plan.end)],["Boarding",margin>1e-8?"On time":uncertain?"At risk":"Missed"]],note};

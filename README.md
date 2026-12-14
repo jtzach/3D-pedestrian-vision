@@ -17,7 +17,7 @@ A traveller moves at 1.2 m/s. A train leaves after 70 seconds. The first gate cl
 | G1 first, ±4 s | 52.5 s | 67 s | Boards |
 | G1 first, ±5 s | 52.5 s | 77.5 s | Depends on the unobserved timing |
 
-The first crossing ends at 17.5 seconds. At ±5 seconds the first gate could close at 17 seconds. The robust route therefore takes the bypass. The model assumes one change per gate and free waiting at nodes. It runs earliest-arrival search once with guaranteed intervals and again with possible intervals.
+The first crossing ends at 17.5 seconds. At ±5 seconds the first gate could close at 17 seconds. The robust route therefore takes the bypass. Try reviewing one simulated recording. Verifying G2 leaves the first crossing uncertain. Verifying G1 at 22 seconds guarantees an arrival by 68 seconds even if G2 opens at 48 seconds. The model assumes one change per gate and free waiting at nodes. It runs earliest-arrival search once with guaranteed intervals and again with possible intervals.
 
 **[One more photograph](https://jtzach.github.io/3D-pedestrian-vision/#05)**
 

@@ -51,6 +51,8 @@ assert.deepEqual(values(1,{order:1}), ['52.5 s','77.5 s','Missed']);
 assert.equal(values(1,{order:2})[1], '52.5 s');
 assert.deepEqual(values(1,{error:4}), ['52.5 s','67 s','On time']);
 assert.deepEqual(values(1,{error:5}), ['52.5 s','77.5 s','At risk']);
+assert.deepEqual(values(1,{error:5,verify:2}), ['52.5 s','77.5 s','At risk']);
+assert.deepEqual(values(1,{error:5,verify:1}), ['52.5 s','68 s','On time']);
 assert.equal(values(2,{},0)[1], '0.0 m');
 assert.equal(values(2)[1], '3.5 m');
 assert.equal(values(2,{gap:100})[1], '0.1 m'); // Exact fit, slight lateral shift.

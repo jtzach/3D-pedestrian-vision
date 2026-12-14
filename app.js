@@ -74,6 +74,13 @@
     if(run&&t>=1)t=0;
     icon("toggle",run?"pause":"play",run?"Pause animation":"Play animation");
   }
+  function recording(){
+    const field=$("setting-verify");
+    if(!field)return;
+    field.disabled=params.error===0;
+    if(field.disabled){field.value="0";params.verify=0;}
+    field.options[0].text=field.disabled?"Try ±5 s to compare gates":"Scans only";
+  }
   function addControl([key,name,lo,hi,step,,unit,prefix=""]){
     const block=el("div",undefined,"control"),label=el("label",name);
     const options=Array.isArray(lo),field=el(options?"select":"input");
@@ -94,13 +101,13 @@
     }
     field.value=String(params[key]);sync();
     field.addEventListener("input",()=>{
-      sync();render=spec.build({...params});paint();
+      sync();recording();render=spec.build({...params});paint();
     });
     block.append(label,field);$("inputs").append(block);
   }
   function reset(){
     params=defaults(spec);$("inputs").replaceChildren();
-    spec.controls.forEach(addControl);
+    spec.controls.forEach(addControl);recording();
     render=spec.build({...params});t=id===5 ? .63 : id===1 ? .1 : .33;
     last=0;resize();
   }

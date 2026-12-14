@@ -1,51 +1,63 @@
-# Space in Motion
+# Recovering missing turns from a walkthrough
 
-[Open all ten interactive experiments](https://jtzach.github.io/3D-pedestrian-vision/#gallery)
+[Read the proposal and try the station](https://jtzach.github.io/3D-pedestrian-vision/)
 
-How should an observation of a changed scene alter a transport decision? Each experiment isolates one decision with synthetic inputs, a small model and an animated view. The controls recompute the outcome in the browser.
+The proposed study asks whether a model can improve on **Spatial4D-Bench Route Plan** by keeping several possible positions and headings until the whole instruction has been checked. The target is the fraction of questions for which **every missing action** is correct, in order.
 
-## Two experiments to start with
+The interactive station and Python search are working prototypes on synthetic, annotated graphs. The proposed video front end remains to be tested. No benchmark accuracy is claimed for this code.
 
-**[The phantom route](https://jtzach.github.io/3D-pedestrian-vision/#01)**
+## Reproduce the example
 
-A traveller moves at 1.2 m/s. A train leaves after 70 seconds. The first gate closes at 22 seconds and the second opens at 43 seconds. Neither snapshot alone shows a complete shortcut. A traveller can still cross the first gate, wait 10.5 seconds and reach the platform in 63 seconds.
+Python 3.8+ with no external packages is sufficient.
 
-| Gate order | Merged map | Earliest guaranteed arrival | Result |
-| --- | ---: | ---: | --- |
-| G1 first | 52.5 s | 63 s | Boards |
-| G2 first | 52.5 s | 77.5 s | Misses |
-| G1 first, ±4 s | 52.5 s | 67 s | Boards |
-| G1 first, ±5 s | 52.5 s | 77.5 s | Depends on the unobserved timing |
+```sh
+cd solver
+python route_solver.py example.json
+python route_solver.py lower.json
+python -m unittest -v
+```
 
-The first crossing ends at 17.5 seconds. At ±5 seconds the first gate could close at 17 seconds. The robust route therefore takes the bypass. Try reviewing one simulated recording. Verifying G2 leaves the first crossing uncertain. Verifying G1 at 22 seconds guarantees an arrival by 68 seconds even if G2 opens at 48 seconds. The model assumes one change per gate and free waiting at nodes. It runs earliest-arrival search once with guaranteed intervals and again with possible intervals.
+At the clock, two paths lead to visually similar benches. The match scores 0.65 and 0.95 are fixed illustrative inputs. A local rule prefers the second. Both turn sequences reach a gate. Only one continues to the platform. Swapping the final link leaves the wording and local evidence unchanged.
 
-**[One more photograph](https://jtzach.github.io/3D-pedestrian-vision/#05)**
+| Map | Local decision | Full sequence | Last instruction |
+| --- | --- | --- | --- |
+| Upper gate open | Right, left | Left, right | Only the full search reaches the platform |
+| Lower gate open | Right, left | Right, left | Both reach the platform |
 
-One visible step can disprove a step-free connection. Certifying the connection requires observing all three joints. Compare cameras with different occlusions. The objective is the probability of settling the question under a stated prior. It assumes perfect recognition within the visible area.
+The [decoder](solver/README.md) retains the best supporting path per landmark instance, floor, heading and answer prefix. It handles turn choices, repeated labels and stairs. Its graph is a discretisation. It cannot certify physical walkability from pixels. The browser independently enumerates the 25 action pairs in this illustration.
 
-## Other experiments
+## Experiment
 
-| Demo | Change to try | Computation |
-| --- | --- | --- |
-| [02 · Yesterday’s shortcut](https://jtzach.github.io/3D-pedestrian-vision/#02) | Widen a passenger footprint or restrict right-angle turns | Visibility graph or grid search by heading and turn count |
-| [03 · Tight connection](https://jtzach.github.io/3D-pedestrian-vision/#03) | Reduce the longest lift wait by one minute | Worst-case transfer to the next service |
-| [04 · Concourse crossing](https://jtzach.github.io/3D-pedestrian-vision/#04) | Release opposing robots independently | Space-time reservations and pairwise conflicts |
-| [06 · Bay Bridge alerts](https://jtzach.github.io/3D-pedestrian-vision/#06) | Spread an identical number of diversion alerts | Queues on two capacity-limited paths |
-| [07 · Moving shade](https://jtzach.github.io/3D-pedestrian-vision/#07) | Shift departure to the afternoon | Shadow projection and a time-indexed route search |
-| [08 · Move one fixture](https://jtzach.github.io/3D-pedestrian-vision/#08) | Switch the busiest entrance | Demand-weighted shortest paths after each design edit |
-| [09 · Curbside choreography](https://jtzach.github.io/3D-pedestrian-vision/#09) | Assign the whole group before dispatch | Branch-and-bound search over pickup bays |
-| [10 · Bridge works](https://jtzach.github.io/3D-pedestrian-vision/#10) | Reorder five overlapping closures | Enumeration of 120 repair schedules |
+**Primary hypothesis.** On the same held-out homes and with the same model and frame budget, delaying commitment to a landmark and heading increases whole-sequence accuracy over a direct video answer. The comparison with a one-match decoder tests whether keeping alternatives contributes beyond the representation. A positive point estimate alone would be preliminary evidence.
 
-## From observations to decisions
+**Data gate.** The [project release](https://spatial4d-bench.github.io/spatial4d/) lists a mini version. The [evaluation repo](https://github.com/spatial4d-bench/spatial4d/tree/90e9049d48208c6ca1503a5575fb13e6453f4094) provides code and expects separately obtained QA and media. Before running, verify permission, available split, unique IDs, video readability, answer option mapping, blank counts, room tags and home identifiers. Report the actual denominator and release version. If only a subset is available, label the study as a pilot and avoid comparisons to the full leaderboard. Use the three public examples for development only.
 
-[ReScene4D](https://www.easteine.com/rescene4d/) studies how to preserve object identities across intermittent scans. [Spatial4D-Bench](https://spatial4d-bench.github.io/spatial4d/) evaluates spatial reasoning over time. These independent illustrations supply scene changes directly. They do not run either project's models or reuse its data.
+**Splitting.** Reserve entire dwellings. If homes cannot be matched reliably, group by source walkthrough, report the limitation and check for near duplicates. Freeze parsing rules, thresholds, prompts, fallback and candidate count before evaluation. Keep labels and published answers out of the system inputs.
 
-A possible study would convert changes in tracked objects into time intervals of route availability. Compare the latest scan, the union of scans and a planner that accounts for observation gaps. Hold out intermediate observations to check false route recommendations, missed trips and unnecessary detours. Then ask which additional camera view would change the travel decision most often.
+**From video to answers.**
 
-## Run locally
+1. Start with one available video-language model. Use the same ordered 64 frames following the reference runner for the matched comparison. Record decoding settings, seeds, token budget, calls and runtime. A second pass over a denser video is a separate condition.
+2. Within continuous shots, estimate camera motion and candidate doorway locations. Use [WildGS-SLAM](https://wildgs-slam.github.io/) on suitable calibrated sequences. Record cuts, missing intrinsics and tracking failures. Where tracking requires extra frames, report this outside the matched 64-frame comparison. Test a lightweight graph from room tags and frame-level landmark predictions first.
+3. Link detections to possible instances and retain the evidence frame IDs. Keep uncertain headings and floor transitions. Do not equate missing video coverage with a closed door. In a separate audit, compare human-checked and predicted connections on exactly the same questions.
+4. Parse fixed clauses, start orientation, named destination and per-blank actions. Validate these against the supplied choices, preserving their order and repetitions. Advance the traveller on the graph independently of the camera path. Keep more than one candidate when observations admit different placements. Score each complete sequence by the strongest supporting path, counting repeated detections of one event only once. The present code assumes supplied per-edge scores.
+5. Produce exactly one ordered action sequence mapped back to the question’s option letters. For the proposed video system, precompute the direct answer on every item and use it on an unsupported or tied graph result. The standalone command-line example instead exposes an explicit deterministic guess for inspecting failures. Include all fallbacks in the denominator.
 
-Open `index.html` in a recent browser. No packages, API keys or build step are needed. Drag the timeline to pause and inspect a frame. Use the arrow buttons to switch demos or share a link with a fragment from `#01` to `#10`. When the page background has focus, Left and Right switch demos and Space toggles playback.
+**Comparisons.** Run text only, direct video, a compute-matched direct retry, one best local interpretation, and full search with the same graph as the local condition. Include a whole-route reranker given a fixed list of candidate paths. Track whether the correct route is absent from that list. Human annotations measure diagnostic headroom, never the main result.
 
-Run `node test.cjs` to check representative results, seek consistency and drawing inputs. Tests use Node's built-in assertions with a stand-in canvas. They do not compare rendered pixels.
+**Measurement.** Score with the [official ordered Route Plan rule](https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189). Predeclare the two comparisons above, count wins and losses on paired questions, and report a 95% paired bootstrap interval resampling homes. With too few independent homes, show raw paired counts per home and treat them as exploratory. Also report first incorrect blank, graph coverage, fallback rate and error types. Publish negative results.
 
-All scenes and figures are illustrative. No timings, access assessments or route suggestions are intended for real trips.
+**Controls.** Keep video and text fixed when comparing graph decoders. Use a separate diagnostic inspired by [Real-3DQA](https://real-3dqa.github.io/) to test a different camera view with unchanged traveller heading, a changed final doorway that reverses an earlier turn, and two interpretations with identical answers. Because Spatial4D-Bench tags rooms, first measure how often ambiguities actually occur. A deliberately ambiguous station is a mechanism test, not a diagnosis of the benchmark.
+
+## What would we learn?
+
+* If hand-checked maps improve over estimated maps, inspect visual grounding, camera pose and doorway associations.
+* If full search helps only when orientation is supplied, focus on initial heading and turns after room transitions.
+* If added compute explains the difference or a one-match decoder is just as good, the proposed advantage of retaining alternatives is unsupported.
+
+## Related evidence
+
+* [Wang et al., Spatial4D-Bench, Tables 2 and 5](https://arxiv.org/html/2601.00092v2) report 32.83% for GPT-5 on Route Plan and 91.67% for their human reference. For Qwen3-VL-30B-A3B the reported 64-frame and text-only scores are 12.00% and 13.67%. That single comparison motivates a visual control.
+* [GraFT](https://arxiv.org/html/2609.03892v1), [CROSS](https://arxiv.org/html/2610.01999v1) and [GeoLift](https://arxiv.org/html/2610.33558v1) study map-based or geometric reasoning on other evaluations including VSI-Bench or ReVSI. Their figures are not Spatial4D-Bench scores.
+* [Kollar et al.](https://dspace.mit.edu/entities/publication/de23f6ca-7f64-4d15-a8c0-497b27423325) study joint path and landmark inference. [Speaker–Follower](https://proceedings.neurips.cc/paper/2018/hash/6a81681a7af700c6385d36577ebec359-Abstract.html) reranks candidate routes. This proposal tests a specific controlled comparison on multi-room video QA.
+
+The site links the [authors’ walkthrough](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4) from its original host. The video, model weights and benchmark files are not distributed here.

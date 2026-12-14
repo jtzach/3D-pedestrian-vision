@@ -3,93 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fafaf7">
-  <title>Space in Motion · 4D mobility lab</title>
-  <meta name="description" content="Ten interactive transport experiments. Change a station, a timetable or a street and watch the effect on a journey over time.">
-  <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="engine.js"></script>
-  <script defer src="phantom.js"></script>
-  <script defer src="terminal.js"></script>
-  <script defer src="transit.js"></script>
-  <script defer src="streets.js"></script>
-  <script defer src="app.js"></script>
+  <meta name="description" content="Can an indoor walkthrough help a model recover missing turns? A research proposal for Spatial4D-Bench Route Plan, with an interactive station and a reproducible decoder.">
+  <title>Recovering missing turns from video | Ioannis Tzachristas</title>
+  <link rel="icon" type="image/svg+xml" href="route.svg">
+  <link rel="stylesheet" href="proposal.css">
+  <script defer src="station.js"></script>
+  <script defer src="search.js"></script>
 </head>
 <body>
-  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
-    <symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-    <symbol id="redo" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.7 8M4 4v6h6"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></symbol>
-    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
-    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
-    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 12h11m5 0h2M3 18h6m5 0h7"/><circle cx="8.5" cy="6" r="2"/><circle cx="16.5" cy="12" r="2"/><circle cx="11.5" cy="18" r="2"/></symbol>
-    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
-    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.6"/><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><path d="M6 8v8M18 8q0 6-12 5"/></symbol>
-  </svg>
-  <header>
-    <nav class="wrap">
-      <a class="brand" href="#01"><img width="35" height="40" src="mark.svg" alt="">Space in Motion</a>
-      <span class="byline">4D mobility lab</span>
-      <div class="spacer"></div>
-      <a class="nav-link" href="#gallery"><svg><use href="#grid"/></svg>All demos <span>10</span></a>
-      <a class="nav-link code" aria-label="Source code on GitHub" href="https://github.com/jtzach/3D-pedestrian-vision" target="_blank" rel="noopener"><svg><use href="#branch"/></svg><span>GitHub</span></a>
-    </nav>
-  </header>
-  <main class="wrap">
-    <noscript>Enable JavaScript to run the ten interactive simulations.</noscript>
-    <section id="experiment" aria-label="Selected experiment">
-      <div class="heading">
-        <div class="kicker"><span id="number"></span><span id="category"></span></div>
-        <div class="pager">
-          <button id="prev" class="icon" aria-label="Previous demo" title="Previous demo"><svg class="flip"><use href="#arr"/></svg></button>
-          <span id="count"></span>
-          <button id="next" class="icon" aria-label="Next demo" title="Next demo"><svg><use href="#arr"/></svg></button>
+  <header><nav class="wrap">
+    <a class="brand" href="#top"><img src="route.svg" width="34" height="34" alt=""> Ioannis Tzachristas</a>
+    <span class="uni">Technical University of Munich</span>
+    <a class="jump" href="#task">Walkthrough</a><a class="jump" href="#method">Method</a><a class="jump" href="#study">Experiment</a>
+    <a class="code" href="https://github.com/jtzach/3D-pedestrian-vision">Code <span aria-hidden="true">↗</span></a>
+  </nav></header>
+  <main id="top" class="wrap">
+    <div class="hero">
+      <section class="lead">
+        <p class="eyebrow">Research proposal <b>/</b> Indoor vision</p>
+        <h1>The last gate decides the <em>first turn.</em></h1>
+        <p class="aim">Can a vision model use a later doorway to recover an earlier turn from a walkthrough? My goal is to improve <strong>Route Plan</strong> accuracy on <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a> by checking the whole route before choosing an answer.</p>
+        <div class="scores">
+          <div class="scoretitle">Exact turn sequences <a href="https://arxiv.org/html/2601.00092v2#S4" aria-label="Wang et al. Table 2">Wang et al., Table 2 ↗</a></div>
+          <div class="score"><span>GPT-5</span><div class="track"><i style="width:32.83%"></i></div><b>32.83%</b></div>
+          <div class="score"><span>Human reference</span><div class="track"><i style="width:91.67%"></i></div><b>91.67%</b></div>
         </div>
-        <h1 id="title" tabindex="-1"></h1>
-        <p id="question"></p>
+      </section>
+      <section class="demo" aria-label="Interactive synthetic station">
+        <div class="demotop">
+          <span class="eyebrow">Try it <b>/</b> Simulated station</span>
+          <button type="button" id="swap" title="Swap the open and closed gates">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Swap gates
+          </button>
+        </div>
+        <p class="prompt">At the clock turn <b id="a">?</b> toward the bench. Turn <b id="b">?</b> toward the gate and continue to the platform.</p>
+        <div id="map"><canvas id="scene" width="1600" height="928" role="img" aria-label="Two similar benches lead to opposite gates. Only one gate gives access to the platform."></canvas>
+          <button id="replay" type="button" aria-label="Replay route" title="Replay route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+        </div>
+        <div class="demobottom">
+          <div class="tabs" role="group" aria-label="Route selection method"><button type="button" id="greedy" aria-pressed="false">Closest visual match</button><button type="button" id="whole" aria-pressed="true">Check full route</button></div>
+          <p id="verdict" aria-live="polite"></p>
+          <details id="trace"><summary>See the search</summary><div>
+            <p>The numbers are simulated match scores for the word “bench”. They stay fixed when the gates swap. Both benches fit the first clue.</p>
+            <table><thead><tr><th>Turn pair</th><th>Match</th><th>Final link</th></tr></thead><tbody id="pairs"></tbody></table>
+            <p id="count"></p>
+          </div></details>
+        </div>
+      </section>
+    </div>
+    <section class="chapter" id="task">
+      <div class="kicker"><span>01</span> The task</div>
+      <div class="split">
+        <div>
+          <h2>One wrong turn costs the entire answer.</h2>
+          <p>In this <a href="https://github.com/spatial4d-bench/spatial4d/blob/main/index.html#L2225-L2241">published example</a>, start in living room 1 facing the kitchen. Approach the kitchen, turn <strong>?</strong> toward a couch, turn <strong>?</strong> again and pass through a door to the navy sofa in living room 3.</p>
+          <p>The camera takes a detour onto the terrace. The model has to follow the <em>traveller’s</em> directions even when the camera goes elsewhere.</p>
+          <details class="example"><summary>Reveal the benchmark answer</summary>
+            <p><strong>Left, then right</strong> (A, B). The <a href="https://github.com/spatial4d-bench/spatial4d/blob/evaluation/README.md#L189">official scorer</a> requires the entire ordered sequence, including repeated actions. The station above is a separate synthetic example.</p>
+          </details>
+        </div>
+        <figure>
+          <video controls playsinline preload="metadata" aria-label="Original RoomTour3D walkthrough from the Spatial4D-Bench project">
+            <source src="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4#t=34.4" type="video/mp4">
+          </video>
+          <div class="stamps" aria-label="Seek in original video"><button data-time="26.2">0:26 Terrace</button><button data-time="34.4">0:34 Kitchen</button><button data-time="41.3">0:41 Couch</button><button data-time="49.5">0:49 Navy sofa</button></div>
+          <figcaption>RoomTour3D via Spatial4D-Bench &nbsp; <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4">Open original clip ↗</a></figcaption>
+        </figure>
       </div>
-      <div class="workspace">
-        <section id="viewer" class="card" aria-label="Simulation player">
-          <div class="drawing"><canvas id="scene" width="1000" height="600" role="img"></canvas></div>
-          <div class="legend" id="legend"></div>
-          <div class="playback">
-            <button type="button" class="icon" id="toggle"><svg><use href="#pause"/></svg></button>
-            <button class="icon" id="rewind" aria-label="Restart animation" title="Restart animation"><svg><use href="#redo"/></svg></button>
-            <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Simulation time">
-            <output id="time" for="seek"></output>
-            <button class="icon" id="zoom" aria-label="Expand scene" title="Expand scene"><svg><use href="#expand"/></svg></button>
-          </div>
-        </section>
-        <aside class="card" id="panel" aria-label="Experiment controls and results">
-          <div class="settings">
-            <div class="section-title"><svg><use href="#sliders"/></svg><h2>Scenario</h2><button id="reset">Reset</button></div>
-            <div id="inputs"></div>
-          </div>
-          <div class="results">
-            <h2>Outcome</h2>
-            <dl id="metrics"></dl>
-            <p id="note"></p>
-          </div>
-        </aside>
+    </section>
+    <section class="chapter" id="method">
+      <div class="kicker"><span>02</span> Proposed method</div>
+      <h2>Keep several interpretations until the final clue.</h2>
+      <div class="steps">
+        <div><h3>Reconstruct the walkthrough</h3><p>Use <a href="https://wildgs-slam.github.io/">WildGS-SLAM</a> by Zheng, Armeni and colleagues on continuous, calibrated shots. Estimate camera poses and link observations of doorways and stairs. Retain competing matches when the view is ambiguous.</p></div>
+        <div><h3>Follow the traveller</h3><p>Start from the instructed position and heading. At each blank, branch over the allowed actions. Track the landmark, floor, heading and answer sequence together. Later clues can rule out an earlier match.</p></div>
+        <div><h3>Check the evidence</h3><p>Rank complete sequences using visible connections and landmark matches. Save supporting frame IDs. Keep unseen links distinct from closed doors. If tracking fails, use the direct video answer and count the fallback.</p></div>
       </div>
-      <details class="card" id="how">
-        <summary><svg><use href="#book"/></svg>How this works <span aria-hidden="true">+</span></summary>
-        <div class="explain"><div><h3>Try it</h3><p id="intro"></p></div><div><h3>Inside the model</h3><p id="method"></p></div><div><h3>Research question</h3><p id="research"></p></div></div>
-      </details>
+      <details class="read"><summary>What the code does today</summary><p>The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver">Python decoder</a> starts from a supplied graph with cardinal headings. It searches over actions, handles floor changes, and compares local and full-route choices. The station has a complete graph. Estimating links and confidence from real video is the research step. No benchmark improvement has been measured yet.</p></details>
     </section>
-    <section id="gallery" aria-labelledby="galleryTitle">
-      <div class="kicker">The collection</div>
-      <h2 id="galleryTitle">Ten experiments in mobility</h2>
-      <p>Change one part of a journey and watch what happens over time.</p>
-      <div id="cards"></div>
+    <section class="chapter" id="study">
+      <div class="kicker"><span>03</span> A two-to-four-week study</div>
+      <div class="split">
+        <div>
+          <h2>Does keeping alternatives actually help?</h2>
+          <p>On the same videos, compare direct answers, one landmark match per clue, and multiple matches checked against the whole route. Freeze the model and frame budget. The main result is the paired change in <strong>exact-sequence accuracy</strong>.</p>
+          <p>Use the viewpoint and language controls of <a href="https://real-3dqa.github.io/">Real-3DQA</a>. A gain should survive a different view of the same junction and shrink when visual evidence is removed.</p>
+        </div>
+        <div class="studylist">
+          <div><b>Before the visit</b><p>Verify access to the <a href="https://spatial4d-bench.github.io/spatial4d/">released data</a>, audit the labels and reserve unseen homes. Report a mini-set pilot separately if full data are unavailable.</p></div>
+          <div><b>Weeks 1–2</b><p>Run the matched comparison. Locate the first wrong turn and check for mistaken landmarks, room transitions or headings.</p></div>
+          <div><b>Weeks 3–4, if available</b><p>Compare estimated maps with hand-checked maps. Release a reproducible evaluator and report uncertainty by home, including tracking failures.</p></div>
+        </div>
+      </div>
     </section>
-    <footer>
-      <h2>About the lab</h2>
-      <p>Which changes in a 3D scene matter for a journey? These sketches use synthetic geometry, schedules and observations to test that question. All results are computed in your browser. The simulations use simplified assumptions and provide no live travel guidance.</p>
-      <p>Research inspiration includes <a href="https://www.easteine.com/rescene4d/">ReScene4D</a> and <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a>. The scenes and calculations here are independent illustrations.</p>
-    </footer>
+    <section class="chapter prior" id="related">
+      <div class="kicker"><span>04</span> Closest work</div>
+      <h2>What would this add?</h2>
+      <p><a href="https://arxiv.org/html/2609.03892v1">GraFT</a> selects a coherent set of landmarks. <a href="https://arxiv.org/html/2610.33558v1">GeoLift</a> computes paths through reconstructed geometry. Both study VSI-Bench. <a href="https://dspace.mit.edu/entities/publication/de23f6ca-7f64-4d15-a8c0-497b27423325">Kollar et al.</a> already model routes and landmarks jointly.</p>
+      <p>The open question here is whether retaining several visual matches until the final instruction improves <em>multi-room turn sequences</em> on Spatial4D-Bench, and whether the gain comes from better 3D perception or better search.</p>
+      <a class="paperlink" href="https://github.com/jtzach/3D-pedestrian-vision#experiment">Read the experimental protocol ↗</a>
+    </section>
   </main>
-</body>
-</html>
+  <footer class="wrap">Ioannis Tzachristas &nbsp; / &nbsp; Research proposal <a href="#top">Back to top ↑</a></footer>
+</body></html>

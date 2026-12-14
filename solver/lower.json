@@ -1,0 +1,31 @@
+{
+  "source": "synthetic",
+  "start": "Door 1",
+  "heading": "E",
+  "goal": "platform",
+  "nodes": {
+    "Door 1": {"x": 0, "y": 0, "floor": 0},
+    "Hub":    {"x": 3, "y": 0, "floor": 0, "aliases": ["clock"]},
+    "North":  {"x": 3, "y": 3, "floor": 0, "aliases": ["bench"]},
+    "South":  {"x": 3, "y": -3, "floor": 0, "aliases": ["bench"]},
+    "EastN":  {"x": 7, "y": 3, "floor": 0, "aliases": ["gate"]},
+    "EastS":  {"x": 7, "y": -3, "floor": 0, "aliases": ["gate"]},
+    "TargetS": {"x": 10, "y": -3, "floor": 0, "aliases": ["platform"]}
+  },
+  "links": [
+    {"from": "Door 1", "to": "Hub", "confidence": 1.0},
+    {"from": "Hub", "to": "North", "confidence": 0.65},
+    {"from": "Hub", "to": "South", "confidence": 0.95},
+    {"from": "North", "to": "EastN", "confidence": 1.0},
+    {"from": "South", "to": "EastS", "confidence": 1.0},
+    {"from": "EastS", "to": "TargetS", "confidence": 1.0}
+  ],
+  "instructions": [
+    {"move": "clock"},
+    {"slot": ["L", "R", "U", "up", "down"]},
+    {"move": "bench"},
+    {"slot": ["L", "R", "U", "up", "down"]},
+    {"move": "gate"},
+    {"move": "platform"}
+  ]
+}

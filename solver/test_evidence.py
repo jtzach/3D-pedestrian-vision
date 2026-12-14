@@ -175,6 +175,54 @@ class EvidenceTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 assess(case, [7], row)
 
+    def test_matched_comparison_has_one_graph_and_one_fallback(self):
+        case = station()
+        direct = dict(id=case["id"], answer=["A", "A"])
+        r = assess(case, direct=direct, compare=True)
+        self.assertEqual(r["ranked_local"]["prediction"], dict(direct, fallback=True))
+        self.assertEqual(r["ranked_full"]["prediction"], r["prediction"])
+        self.assertEqual(r["ranked_full"]["sequence"], ["L", "R"])
+        # Without the view of a closed gate both ranked strategies prefer
+        # the southern bench, while the conservative policy uses the fallback.
+        r = assess(case, [7], direct, compare=True)
+        for key in ("ranked_full", "ranked_local"):
+            self.assertEqual(r[key]["prediction"],
+                             dict(id=case["id"], answer=["A", "C"], fallback=False))
+        self.assertEqual(r["prediction"], dict(direct, fallback=True))
+
+    def test_early_tie_is_independent_of_option_and_link_order(self):
+        for reverse_options, reverse_links in itertools.product((False, True), repeat=2):
+            case = station()
+            direct = dict(id=case["id"], answer=["C", "C"])
+            for edge in case["links"]:
+                edge["confidence"] = 1
+            if reverse_options:
+                for step in case["instructions"]:
+                    if "slot" in step:
+                        step["slot"].reverse()
+            if reverse_links:
+                case["links"].reverse()
+            for hide in ([], [7]):
+                r = assess(case, hide, direct, compare=True)
+                local = r["ranked_local"]
+                self.assertEqual(local["poses"][0]["local_tie"], dict(step=3, states=2))
+                self.assertEqual(local["prediction"], dict(direct, fallback=True))
+                self.assertIsNone(local["sequence"])
+                self.assertEqual(r["ranked_full"]["sequence"], None if hide else ["L", "R"])
+                self.assertEqual(r["ranked_full"]["prediction"]["fallback"], bool(hide))
+
+    def test_ranked_controls_require_agreement_across_poses(self):
+        case = station()
+        case["nodes"]["Other"] = dict(x=5, y=0, floor=0)
+        case["poses"].append({"start": "Other", "heading": "W"})
+        case["links"].append({"from": "Other", "to": "Hub", "open": [13],
+                              "blocked": [], "confidence": 1})
+        direct = dict(id=case["id"], answer=None)
+        r = assess(case, [7], direct, compare=True)
+        for key in ("ranked_full", "ranked_local"):
+            self.assertEqual([x["sequence"] for x in r[key]["poses"]], [["R", "L"], ["L", "L"]])
+            self.assertEqual(r[key]["prediction"], dict(direct, fallback=True))
+
     def test_reject_invalid_observations_before_search(self):
         for mutate in (lambda c: c.update(poses=[]),
                        lambda c: c.update(ground_truth=["C", "A"]),

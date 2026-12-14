@@ -76,7 +76,7 @@
       <div class="kicker"><span>02</span> Proposed method</div>
       <h2>Keep several interpretations until the final clue.</h2>
       <div class="steps">
-        <div><h3>Locate the doorways</h3><p>Use <a href="https://wildgs-slam.github.io/">WildGS-SLAM</a> by Zheng, Armeni and colleagues to estimate camera poses on continuous, calibrated shots. Triangulate doorway positions across views. Check separately whether each passage is open.</p></div>
+        <div><h3>Locate the doorways</h3><p>Match doorways across frames. On continuous, calibrated shots, test whether denser camera tracking with <a href="https://wildgs-slam.github.io/">WildGS-SLAM</a> by Zheng, Armeni and colleagues helps triangulate their positions. Report that experiment separately.</p></div>
         <div><h3>Follow the traveller</h3><p>Start from the instructed position and heading. Search the possible turns, then work backwards from the destination. For each blank, find the first instruction that rules out every competing action.</p></div>
         <div><h3>Check the evidence</h3><p>Require a confirmed route from every plausible starting pose. All routes must agree on the turns even if unseen passages are open. Otherwise, use the direct video answer and record the fallback.</p></div>
       </div>
@@ -113,8 +113,8 @@
       <div class="split">
         <div>
           <h2>Does keeping alternatives actually help?</h2>
-          <p>With the same model and frames, compare direct answers, one landmark match per clue and multiple matches checked against the full route. Measure the paired change in <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#official-route-plan-scoring">exact-sequence accuracy</a>.</p>
-          <p>I would bring the route search and geometric verification. The question I’d like to explore with Gradient Spaces is which doorway and heading estimates survive a change of viewpoint. I’d adapt the visual and text-only checks in <a href="https://real-3dqa.github.io/">Real-3DQA</a> to find out.</p>
+          <p>With the same model and 64 frames, compare direct answers, one landmark match per clue and multiple matches checked against the full route. Measure the paired change in <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#official-route-plan-scoring">exact-sequence accuracy</a>.</p>
+          <p>I’d bring the route search and geometric verification. With Gradient Spaces, I’d test whether a model can tell which rooms a doorway connects across changes in viewpoint. Following <a href="https://real-3dqa.github.io/">Real-3DQA</a>, I’d also check what the model can infer from the words alone.</p>
         </div>
         <div class="studylist">
           <div><b>Before the visit</b><p>Verify access to the <a href="https://spatial4d-bench.github.io/spatial4d/">released data</a>, audit the labels and reserve unseen homes. Report a mini-set pilot separately if full data are unavailable.</p></div>

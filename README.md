@@ -16,6 +16,7 @@ python route_solver.py example.json
 python route_solver.py lower.json
 python compact.py
 python evidence.py --audit
+python evidence.py --compare
 python gate_geometry.py --tour A
 python -m unittest -v
 ```
@@ -49,7 +50,7 @@ The [decoder](solver/README.md) retains the best supporting path per landmark in
 4. Parse fixed clauses, start orientation, named destination and allowed actions. Advance the traveller independently of the camera path. Rank complete sequences by the strongest supporting path. The current code uses supplied link scores and preserves source frame IDs. Keep this ranking as an ablation, since a strong visual match can still have a viable rival.
 5. Precompute the direct answer on every item. The conservative rule in `evidence.py` requires a confirmed path for each plausible starting pose and a single common sequence across all paths when unknown links are admitted. Otherwise use the direct answer. Map turns to that question's option letters, preserving order and repetitions. Score all items and report overrides, fallbacks and errors relative to direct answers. The basic `route_solver.py` demo also exposes a deterministic guess for inspecting failures.
 
-**Comparisons.** First compare direct video with full search under the conservative rule. Then isolate search by comparing ranked full search and one best local interpretation on identical estimated maps. In this second comparison both use the same direct fallback on a tie or no completion, with no evidence filter. Report fallback rates by condition. Include text only, a compute-matched direct retry and a whole-route reranker given a fixed list of candidate paths. Track whether the correct route is absent from that list. Human annotations measure diagnostic headroom, never the main result.
+**Comparisons.** First compare direct video with full search under the conservative rule. Then isolate search by comparing [ranked full and local search](solver/README.md#matched-search-comparison) on identical estimated maps. Use the same direct fallback for both on a tie, no completion or disagreement across starting poses. Record intermediate local ties separately and report fallback rates by condition. Include text only, a compute-matched direct retry and a whole-route reranker given a fixed list of candidate paths. Track whether the correct route is absent from that list. Human annotations measure diagnostic headroom, never the main result.
 
 **Measurement.** The [offline adapter](solver/README.md#official-route-plan-scoring) uses the [official ordered Route Plan rule](https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189). Request the same letter format from each method and separate parsing failures from reasoning errors. Predeclare both comparisons, count wins and losses on paired questions and report a 95% paired bootstrap interval resampling homes. With too few independent homes, show raw paired counts per home and treat them as exploratory. Also report first incorrect blank, graph coverage, fallback rate and error types. Publish negative results.
 

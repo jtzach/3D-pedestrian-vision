@@ -53,6 +53,17 @@ class RouteTest(unittest.TestCase):
         self.assertEqual((ans["sequence"], ans["score"], ans["path"][-1]),
                          (["R", "L"], .95, "TargetS"))
 
+    def test_terminal_tied_paths_with_one_answer_are_accepted(self):
+        case = self.case
+        case.update(goal="bench", instructions=case["instructions"][:3])
+        case["links"][2]["confidence"] = 0
+        case["nodes"]["Twin"] = dict(x=3, y=5, floor=0, aliases=["bench"])
+        case["links"].append(dict(case["links"][1], to="Twin"))
+        for greedy in (False, True):
+            answer = solve(case, greedy=greedy)
+            self.assertEqual(answer["status"], "resolved")
+            self.assertEqual(answer["ranked"][0]["sequence"], ["L"])
+
     def test_all_25_fixed_action_pairs_match_branching_search(self):
         case = both_branches()
         answer = solve(case)["ranked"]

@@ -68,7 +68,32 @@ def witness(graph, sequence):
     return trace
 
 
-def assess(case, hide=(), direct=None):
+def prediction(case, sequence, direct):
+    """Map actions to item letters and apply one common fallback policy."""
+    codes = {act: code for code, act in case["options"].items()}
+    output = [codes[a] for a in sequence] if sequence else None
+    fallback = direct is not None and sequence is None
+    if direct is not None:
+        require(isinstance(direct, dict) and set(direct) == {"id", "answer"}
+                and direct["id"] == case["id"], "Expected the matching direct prediction")
+        answer = direct["answer"]
+        if answer is not None:
+            require(len(letters(answer)) == sum("slot" in s for s in case["instructions"])
+                    and all(c in case["options"] for c in answer), "Invalid direct prediction")
+        if fallback:
+            output = answer
+    return dict(id=case["id"], answer=output, fallback=fallback)
+
+
+def ranked_control(case, rows, direct):
+    """Accept only a unique best sequence common to all starting poses."""
+    agreed = rows[0]["sequence"]
+    if any(row["sequence"] != agreed for row in rows):
+        agreed = None
+    return dict(poses=rows, sequence=agreed, prediction=prediction(case, agreed, direct))
+
+
+def assess(case, hide=(), direct=None, compare=False):
     """Compare confirmed and possible graphs, with optional frame masking."""
     ids = validate(case)
     mask = frames(list(hide))
@@ -90,10 +115,17 @@ def assess(case, hide=(), direct=None):
         possible.append(clean)
 
     poses, unique = [], set()
+    full_rows, local_rows = [], []
     for pose in case["poses"]:
         lower = dict(case, **pose, links=confirmed)
         upper = dict(case, **pose, links=possible)
         lo, hi = diagnose(lower), diagnose(upper)
+        if compare:
+            local = solve(upper, greedy=True)
+            full_rows.append(dict(pose, status=hi["status"], sequence=hi["top_sequence"]))
+            chosen = local["ranked"][0]["sequence"] if local["status"] == "resolved" else None
+            local_rows.append(dict(pose, status=local["status"], sequence=chosen,
+                                   local_tie=local.get("local_tie")))
         row = dict(pose, confirmed=lo["support"], possible=hi["support"],
                    preferred=hi["top_sequence"])
         if hi["support"] == "unique":
@@ -113,21 +145,13 @@ def assess(case, hide=(), direct=None):
         status = "supported"
 
     sequence = list(next(iter(unique))) if status == "supported" else None
-    codes = {act: code for code, act in case["options"].items()}
-    output = [codes[a] for a in sequence] if sequence else None
-    fallback = direct is not None and sequence is None
-    if direct is not None:
-        require(isinstance(direct, dict) and set(direct) == {"id", "answer"}
-                and direct["id"] == case["id"], "Expected the matching direct prediction")
-        answer = direct["answer"]
-        if answer is not None:
-            require(len(letters(answer)) == sum("slot" in s for s in case["instructions"])
-                    and all(c in case["options"] for c in answer), "Invalid direct prediction")
-        if fallback:
-            output = answer
-    return dict(status=status, source=case["source"], hidden=sorted(mask), sequence=sequence,
-                prediction=dict(id=case["id"], answer=output, fallback=fallback),
-                poses=poses, uncertain=uncertain, exclusions=exclusions)
+    report = dict(status=status, source=case["source"], hidden=sorted(mask), sequence=sequence,
+                  prediction=prediction(case, sequence, direct),
+                  poses=poses, uncertain=uncertain, exclusions=exclusions)
+    if compare:
+        report["ranked_full"] = ranked_control(case, full_rows, direct)
+        report["ranked_local"] = ranked_control(case, local_rows, direct)
+    return report
 
 
 def audit(case):
@@ -143,13 +167,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", nargs="?", type=Path, default=Path(__file__).with_name("observations.json"))
     parser.add_argument("--direct", type=Path, help="Precomputed direct answer for the same item")
+    parser.add_argument("--compare", action="store_true", help="Compare ranked full and local search")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--hide", nargs="+", type=int, default=[], help="Omit these frame IDs")
     mode.add_argument("--audit", action="store_true", help="Also test each single frame omission")
     args = parser.parse_args()
     try:
         data = load(args.file)
-        report = assess(data, args.hide, load(args.direct) if args.direct else None)
+        report = assess(data, args.hide, load(args.direct) if args.direct else None, args.compare)
         if args.audit:
             report["remove_one_frame"] = audit(data)
         print(json.dumps(report, indent=2))

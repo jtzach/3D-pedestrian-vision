@@ -143,9 +143,18 @@ def solve(data, greedy=False):
                 rejected.append(dict(prefix=list(seq), step=index, states=sorted(places), reason=reason))
         if not reached:
             break
-        if greedy and "move" in step:
-            # Commit to the best link as soon as the next landmark is observed.
-            best = max(reached, key=lambda k: reached[k][0])
+        if greedy and "move" in step and index < len(steps):
+            # A local tie cannot be resolved by option order. At the final
+            # step both decoders check the goal and rank complete answers.
+            score = max(v[0] for v in reached.values())
+            leaders = [k for k, v in reached.items() if v[0] == score]
+            if len(leaders) > 1:
+                prefix = min(k[2] for k in leaders)
+                return dict(source=data["source"], status="ambiguous", ranked=[],
+                            local_tie=dict(step=index, states=len(leaders)),
+                            forced_choice=list(prefix) + defaults[len(prefix):],
+                            eliminated=rejected)
+            best = leaders[0]
             reached = {best: reached[best]}
         states = reached
     else:
@@ -195,6 +204,8 @@ def main():
     print("Graph source:", data["source"])
     for name, result in runs.items():
         print("\n" + name.upper(), result["status"])
+        if "local_tie" in result:
+            print("  Local tie at step {step} between {states} states".format(**result["local_tie"]))
         for row in result["ranked"]:
             print("  %s  score %.6g  %s" % (" ".join(row["sequence"]), row["score"],
                                             " -> ".join(row["path"])))

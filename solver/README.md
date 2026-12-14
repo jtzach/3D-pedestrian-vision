@@ -12,6 +12,7 @@ python route_solver.py lower.json
 python route_solver.py example.json --json
 python compact.py example.json
 python evidence.py --audit
+python evidence.py --compare
 python gate_geometry.py --tour A
 python -m unittest -v
 ```
@@ -120,6 +121,16 @@ The result is `supported` only if every supplied pose has a confirmed route and 
 
 Use `python evidence.py --hide 7 --direct direct-item.json` to supply a prediction made independently on the same item. An example file is `{"id":"station-01","answer":["A","C"]}`. The example prediction is intentionally wrong. Use null for an unparseable direct answer. Each report contains one `prediction` object. Collect these in an array for [paired analysis](#paired-error-analysis). If evidence is inconclusive, the program uses the direct prediction and marks `fallback` true. With no direct file it returns a null answer in that case, which counts as an error. The adapter takes normalized data and never calls a model.
 
+### Matched search comparison
+
+Run `python evidence.py --compare` to see the primary conservative answer alongside two ranked controls. Both controls get the same possible graph, including uncertain links, the same scores and the same starting poses. The controls omit the requirement for an independently confirmed path. Add `--direct direct-item.json` to use the same direct prediction as fallback for all three outputs.
+
+* `ranked_local` commits to one state at each intermediate named landmark. If several states share the best score it stops and records the step and number of tied states in `local_tie`. The order of options never decides a prediction.
+* `ranked_full` retains alternatives until the destination. At the final instruction, both methods check the goal and compare distinct complete answers. Several equally weighted walks can support the same answer.
+* Each method requires a single best sequence shared by all starting poses. Ties, missing completions and disagreement between poses trigger the direct fallback if supplied. Keep all questions in the main comparison and report local ties separately.
+
+In the original station the local method reaches the wrong gate and needs the fallback. Full search gives left, right. With `--hide 7` both ranked controls choose right, left, while the conservative method falls back because either gate could be open.
+
 ## Input
 
 * Set `source` to `synthetic`, `human` or `model`. This declares how you obtained the graph. The algorithm is identical in each case.
@@ -132,13 +143,13 @@ Use `python evidence.py --hide 7 --direct direct-item.json` to supply a predicti
 
 After each instruction, keep the highest product of traversed link weights for every distinct combination of node, heading and answer prefix. Within one combination, any future continuation is available to every earlier path and multiplies its score by the same positive factor. Retaining just the maximum is therefore exact under this scoring rule. The score is a ranking heuristic. Extra traversals can reduce it and repeated observations can be correlated.
 
-These statuses describe the candidates a method retained. Only the full search covers every supported sequence. The greedy baseline can break a tie early or fail even on a solvable map.
+These statuses describe the candidates a method retained. Only the full search covers every supported sequence. The greedy baseline can encounter a local tie or fail even on a solvable map.
 
 * `resolved` means one retained sequence has the highest score. Multiple physical paths can support it.
-* `ambiguous` means different sequences tie for first. The solver compares exact fractions of the parsed decimal weights before rounding for display.
+* `ambiguous` means different sequences tie for first, or the greedy method encountered a `local_tie` before it could complete the route. The solver compares exact fractions of the parsed decimal weights before rounding for display.
 * `unsupported` means no complete answer survived the search. A missing annotation or an early greedy decision could explain this.
 * `ranked` contains one witness path per supported sequence. `eliminated` records when each failed prefix first lost every continuation, including a final goal check after the last instruction.
-* `forced_choice` provides a deterministic answer for evaluation formats that require one. Ties follow input order. If no answer survives, the solver keeps the highest scoring prefix on the last reachable frontier and fills unseen slots with their first listed actions. Always retain the status and report forced guesses separately.
+* `forced_choice` is a diagnostic guess. For a terminal tie it takes the first ranked sequence. For a local tie it takes the lexicographically first tied prefix. If no answer survives, it keeps a highest-scoring prefix on the last reachable frontier. Unseen slots use their first listed actions. The matched comparison never uses these guesses.
 
 ## Official Route Plan scoring
 
@@ -175,7 +186,9 @@ After parsing results with the [official evaluator](https://github.com/spatial4d
 [{"id":"q1","group":"home-01","answer":["A","B"]}]
 ```
 
-In the two prediction files, use the same ID and an ordered array of parsed option letters. Omit the group and include an optional boolean `fallback` on search predictions. Use an empty answer or null for a parsing failure. A repeated action needs a repeated letter. Never assume that left always maps to A. Read the mapping for that item.
+In the two prediction files, use the same ID and an ordered array of parsed option letters. Omit the group and preserve the boolean `fallback` on both methods when comparing graph decoders. Missing flags default to false. Use an empty answer or null for a parsing failure. A repeated action needs a repeated letter. Never assume that left always maps to A. Read the mapping for that item.
+
+`outcomes_by_fallback` separates wins and losses according to whether neither, one or both decoders used a direct fallback. In the matched comparison, `shared_fallback_disagreements` should be zero because both methods reuse the same precomputed reply. Investigate any disagreement before interpreting scores. Always report the full denominator. Fallback subsets are diagnostic and depend on method behaviour.
 
 The script joins by ID and rejects duplicates and unexpected predictions. Missing predictions count as incorrect. It reports paired wins and losses relative to the first prediction file, group sizes, first mismatched blanks and the change in exact-match percentage. With at least ten groups it adds a paired percentile bootstrap interval using 2,000 resamples of entire groups. This threshold is a reporting convention. Check the number and independence of homes before interpreting intervals. Missing or incomplete annotations require review. The script does not read raw model prose or replace the official scorer.
 

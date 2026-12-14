@@ -33,6 +33,26 @@ class TestComparison(unittest.TestCase):
         r = paired(self.labels, [], b)
         self.assertEqual((r["questions"], r["both_incorrect"], r["method_percent"]), (4, 3, 25))
 
+    def test_isolate_fallback_effects_without_filtering_questions(self):
+        baseline = [row(1, "AA"), row(2, "AA"), row(3, "CB"), row(4, "C")]
+        method = [row(1, "AA"), row(2, "AB"), row(3, "BA"), row(4, "D")]
+        for i in (1, 3):
+            baseline[i]["fallback"] = True
+        for i in (2, 3):
+            method[i]["fallback"] = True
+        r = paired(self.labels, baseline, method)
+        self.assertEqual((r["baseline_fallbacks"], r["method_fallbacks"]), (2, 2))
+        self.assertEqual(r["shared_fallback_disagreements"], 1)
+        cells = r["outcomes_by_fallback"]
+        self.assertEqual(cells["neither"]["both_correct"], 1)
+        self.assertEqual(cells["baseline_only"]["wins"], 1)
+        self.assertEqual(cells["method_only"]["losses"], 1)
+        self.assertEqual(cells["both"]["both_incorrect"], 1)
+        self.assertEqual(sum(sum(row.values()) for row in cells.values()), r["questions"])
+        baseline[3]["fallback"] = "false"
+        with self.assertRaises(ValueError):
+            paired(self.labels, baseline, method)
+
     def test_reject_duplicate_and_unmatched_ids(self):
         for bad in [self.labels*2, [row(5, "A")]]:
             with self.assertRaises(ValueError):

@@ -102,6 +102,22 @@ def cases():
 
 
 class ExhaustiveTest(unittest.TestCase):
+    def test_local_outcome_is_invariant_to_link_and_option_order(self):
+        def decision(data):
+            r = solve(data, greedy=True)
+            winner = r["ranked"][0]["sequence"] if r["status"] == "resolved" else None
+            return r["status"], winner, r.get("local_tie")
+
+        ties = 0
+        for case in cases():
+            expected = decision(case)
+            ties += expected[2] is not None
+            rev = [dict(slot=s["slot"][::-1]) if "slot" in s else s for s in case["instructions"]]
+            for swapped in (dict(links=case["links"][::-1]), dict(instructions=rev),
+                            dict(links=case["links"][::-1], instructions=rev)):
+                self.assertEqual(decision(dict(case, **swapped)), expected)
+        self.assertEqual(ties, 36)
+
     def test_full_search(self):
         coverage = Counter()
         for index, case in enumerate(cases()):

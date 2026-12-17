@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MoveLess · Minimal scene edits for pedestrian mobility | Ioannis Tzachristas</title>
-  <meta name="description" content="How little can we change a room to shorten one journey while protecting others? A research visit proposal with four interactive scenes and a reproducible pilot on ReSpace layouts.">
+  <meta name="description" content="When does a small furniture move block another route? Explore model decisions in 3D ReSpace layouts, check the clearances and try the MoveLess research proposal.">
   <meta name="theme-color" content="#faf9f4">
   <meta property="og:title" content="MoveLess · Small moves. Shorter journeys.">
   <meta property="og:description" content="A proposal for a benchmark of vision-guided scene editing by Ioannis Tzachristas, Technical University of Munich.">
@@ -12,6 +12,9 @@
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="challenge/lab.css">
+  <link rel="stylesheet" href="volume/lab.css">
+  <script defer src="volume/evidence.js"></script>
+  <script defer src="volume/lab.js"></script>
   <script defer src="scenarios.js"></script>
   <script defer src="challenge/planner.js"></script>
   <script defer src="challenge/selected.js"></script>
@@ -19,7 +22,7 @@
   <script defer src="challenge/lab.js"></script>
 </head>
 <body id="top">
-<a class="skip" href="#scenarios">Skip to scenarios</a>
+<a class="skip" href="#vision">Skip to 3D results</a>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
   <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
   <symbol id="get" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
@@ -27,7 +30,7 @@
 </svg>
 <header><nav class="wrap bar" aria-label="Main">
   <a class="brand" href="#top"><img src="mark.svg" width="36" height="36" alt="">MoveLess</a>
-  <div id="navlinks"><a href="#scenarios">Scenarios</a><a href="#pilot">Pilot</a><a href="#benchmark">Benchmark</a><a href="#data">Datasets</a><a href="#papers">Related work</a><a href="#visit">Visit plan</a></div>
+  <div id="navlinks"><a href="#vision">3D results</a><a href="#scenarios">Scenarios</a><a href="#pilot">Pilot</a><a href="#benchmark">Benchmark</a><a href="#data">Datasets</a><a href="#papers">Papers</a><a href="#visit">Visit plan</a></div>
   <a class="outline download" href="moveless-challenge.zip" download><svg class="icon"><use href="#get"/></svg> Study code</a>
   <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navlinks"><i></i><i></i></button>
 </nav></header>
@@ -37,7 +40,7 @@
     <div class="eyebrow"><span class="dot"></span> Research visit proposal &nbsp; / &nbsp; 2027</div>
     <h1>Small moves.<br><em>Shorter journeys.</em></h1>
     <p>What does a vision model need to see before it can choose the smallest change that helps one traveller without blocking another?</p>
-    <div class="actions"><a class="primary" href="#scenarios"><svg class="icon play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>Try four scenarios</a><a class="textlink" href="#visit">Visit plan <svg class="icon"><use href="#down"/></svg></a></div>
+    <div class="actions"><a class="primary" href="#vision"><svg class="icon play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>See the 3D tests</a><a class="textlink" href="#scenarios">Try scenarios <svg class="icon"><use href="#down"/></svg></a></div>
     <p class="by"><a href="https://www.mos.ed.tum.de/vvs/mitarbeiterinnen/ioannis-tzachristas/">Ioannis Tzachristas</a><span>Transportation Systems Engineering<br>Technical University of Munich</span></p>
   </div>
   <figure id="heroScene">
@@ -57,6 +60,64 @@
     <figcaption><div class="seg" role="group" aria-label="Compare the living room"><button aria-pressed="false" id="before">Before</button><button aria-pressed="true" id="after">After</button></div><div id="walk" role="status">2.0 m <span>·</span> 0 turns</div></figcaption>
   </figure>
 </div>
+
+<section id="vision"><div class="wrap">
+  <div class="chapter"><span>3D</span> Model trials &nbsp; / &nbsp; ReSpace validation rooms</div>
+  <div class="heading"><h2>One centimetre<br>can <em>close a route.</em></h2>
+    <p>Two models chose the same 15 cm table slide. It clears the green lane but blocks the blue one by 1 cm. Would a measured cross-section change their answer?</p>
+  </div>
+  <div id="vExamples" role="group" aria-label="Featured examples">
+    <button data-panel="L">01 &nbsp; The lost lane</button><button data-panel="G">02 &nbsp; The short slide</button><button data-panel="D">03 &nbsp; Reversed answers</button><button data-panel="C">04 &nbsp; The tight fit</button>
+    <select id="vChoice" aria-label="Explore all sixteen panels"></select>
+  </div>
+  <div class="vDesk">
+    <figure class="vPicture">
+      <div class="vTop"><span id="vId"></span><a id="vOriginal" target="_blank" rel="noopener">Open model input ↗</a></div>
+      <a id="vLink" href="volume/panels/L.png" target="_blank" rel="noopener"><img id="vScene" width="1000" height="800" src="volume/panels/L.png" alt="Panel L. A coffee table is trapped between two parallel lanes."></a>
+      <figcaption id="vInfo"></figcaption>
+    </figure>
+    <div class="vReadout">
+      <div class="vTop"><label for="vModel">Model</label><select id="vModel"></select></div>
+      <div class="seg" id="vEvidence" role="group" aria-label="Evidence given to model"><button>3D view</button><button>+ Section</button><button>+ Measurements</button></div>
+      <div id="vQuestions" role="group" aria-label="Choose target lane condition"><button></button><button></button></div>
+      <div id="vVerdict" aria-live="polite">
+        <div class="vSplit"><div><small>Model answer</small><b id="vAnswer"></b></div><div><small>Verified minimum</small><b id="vTruth"></b></div></div>
+        <blockquote id="vQuote"></blockquote>
+        <h3 id="vReason"></h3><p id="vExplanation"></p>
+      </div>
+      <button id="vPair"></button>
+    </div>
+  </div>
+  <div class="vProof">
+    <div class="vAdjust">
+      <div class="tag">Check the geometry</div>
+      <div class="vTop"><label for="vShift">Slide distance</label><output id="vDistance" for="vShift"></output></div>
+      <input type="range" min="0" max="45" step="5" id="vShift" value="15">
+      <div class="vTop"><span>0 cm</span><span>5 cm steps</span><span>45 cm</span></div>
+      <p id="vResult" aria-live="polite"></p>
+    </div>
+    <figure><svg id="vSection" viewBox="0 0 590 212" role="img" aria-label="Section along the route, projected onto the slide axis"></svg>
+      <figcaption>Looking along the route · Only the slider, lanes and overhead lights are shown. Red marks an overlap.</figcaption>
+    </figure>
+  </div>
+  <div class="vScores">
+    <div><h3>Which errors disappear with measurements?</h3>
+      <p>In 64 decisions from the 3D views, the two Astra models proposed six slides that would block a protected lane and four that would leave the target blocked. Both correctly identified every overhead obstruction.</p>
+      <p>Adding an unlabelled section reduced the total errors from ten to three. One model even reversed two answers despite describing the geometry correctly. With the measurements, both got every decision right. The results suggest that precise visual estimates matter. They do not establish how a model reached its answer.</p>
+    </div>
+    <div><table><caption>Correct minimum or correct rejection · out of 16</caption>
+      <thead><tr><th rowspan="2" scope="col">Model</th><th colspan="3" scope="colgroup">First set</th><th colspan="3" scope="colgroup">Follow-up</th></tr>
+      <tr><th>3D</th><th>+ cut</th><th>+ cm</th><th>3D</th><th>+ cut</th><th>+ cm</th></tr></thead><tbody id="vTbody"></tbody></table>
+      <small>“+ cut” adds a section along the lane. “+ cm” also supplies measurements. A dash means no run. Four rooms, one response per condition.</small>
+    </div>
+  </div>
+  <details class="vMethods"><summary>Inputs, model responses and limitations</summary>
+    <p>These are four furnished layouts from <a href="https://huggingface.co/datasets/gradient-spaces/SSR-3DFRONT">Bucher and Armeni’s SSR-3DFRONT validation set</a>, derived from 3D-FRONT. The 3D drawings use the recorded poses and dimensions as solid boxes. The routes, heights and task rules are synthetic. Clearances apply to these boxes, which can overstate the volume of a real light or table. No original meshes, building scans or accessibility assessments are involved.</p>
+    <p>Only the orange object may slide, from 0 to 45 cm in 5 cm steps. Contact is allowed. The slide must avoid fixed objects, and both marked corridors must stay clear after the move. Some commands have ±3 cm placement error. Two programs checked the full set of acceptable distances. An impossible answer applies only to these commands and routes.</p>
+    <p>Each Astra test used a fresh Codex agent for eight panels together, with medium reasoning effort. Qwen3.5 2B ran locally on individual images. The follow-up reused the same rooms after we saw the first results and shifted lanes by 1–3 cm within matched pairs. The oblique view has a 10 cm grid. The 1 cm change between L and O spans about one pixel. We also tested a projected section with and without numeric intervals. The measured version adds a cue about other objects. These trials cannot establish a model ranking or predict performance on camera images.</p>
+    <p><a href="volume/task.txt">Read the question ↗</a> &nbsp; <a href="volume/astra.json">Astra responses ↗</a> &nbsp; <a href="volume/qwen.json">Qwen log ↗</a> &nbsp; <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/volume">All images, code and protocol ↗</a></p>
+  </details>
+</div></section>
 
 <section class="lab" id="scenarios"><div class="wrap">
   <div class="chapter"><span>01</span> Interactive research cases</div>

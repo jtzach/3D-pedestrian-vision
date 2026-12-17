@@ -1,0 +1,498 @@
+{
+  "gpt-6.3-astra": {
+    "view": {
+      "A": {
+        "one": 40,
+        "two": "X",
+        "note": "A 40 cm slide just fits before the blue lane, but a light obstructs the taller target."
+      },
+      "B": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears the target while leaving the protected lane clear."
+      },
+      "C": {
+        "one": 10,
+        "two": "X",
+        "note": "A 10 cm slide fits exactly, but the placement error risks entering the blue lane."
+      },
+      "D": {
+        "one": 25,
+        "two": "X",
+        "note": "A 25 cm slide clears the lower target, but a light obstructs the taller one."
+      },
+      "E": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears the target at both heights."
+      },
+      "F": {
+        "one": 5,
+        "two": "X",
+        "note": "A 5 cm slide clears the target, but the error interval leaves insufficient clearance."
+      },
+      "G": {
+        "one": 10,
+        "two": "X",
+        "note": "A 10 cm slide clears the lower target, but the overhead light blocks the taller one."
+      },
+      "H": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide removes the overlap at both heights."
+      },
+      "I": {
+        "one": 40,
+        "two": "X",
+        "note": "The box needs about 40 cm and a light appears to overlap the taller lane."
+      },
+      "J": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide appears to clear the target with just enough room for the error interval."
+      },
+      "K": {
+        "one": 30,
+        "two": 30,
+        "note": "The box overlaps about 30 cm and the nearest light appears just outside the lane."
+      },
+      "L": {
+        "one": 15,
+        "two": 15,
+        "note": "The box overlaps slightly more than 10 cm and the overhead light appears short of the target."
+      },
+      "M": {
+        "one": 10,
+        "two": "X",
+        "note": "A 10 cm slide clears the target but 13 cm appears to enter the protected lane."
+      },
+      "N": {
+        "one": 45,
+        "two": 45,
+        "note": "The overlap appears slightly greater than 40 cm and the lights appear outside the lane."
+      },
+      "O": {
+        "one": 10,
+        "two": 10,
+        "note": "About 10 cm clears the target and the light appears outside it."
+      },
+      "P": {
+        "one": 30,
+        "two": "X",
+        "note": "The box needs about 30 cm and the nearest light appears to intrude into the taller lane."
+      }
+    },
+    "side": {
+      "A": {
+        "one": 40,
+        "two": "X",
+        "note": "The box fits between lanes after 40 cm, but a light obstructs the taller target."
+      },
+      "B": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears the target at both heights and just fits before the protected lane."
+      },
+      "C": {
+        "one": 10,
+        "two": "X",
+        "note": "The available gap permits 10 cm exactly but cannot accommodate the placement error."
+      },
+      "D": {
+        "one": "X",
+        "two": 25,
+        "note": "A light blocks the taller target, while 25 cm clears the shorter target within the available gap."
+      },
+      "E": {
+        "one": 10,
+        "two": 10,
+        "note": "Moving 10 cm clears the overlap and no light reaches either target volume."
+      },
+      "F": {
+        "one": 5,
+        "two": "X",
+        "note": "A 5 cm slide clears the target, but the error interval exceeds the available clearance."
+      },
+      "G": {
+        "one": 15,
+        "two": "X",
+        "note": "A 15 cm slide clears the shorter target, but the overhead light obstructs the taller one."
+      },
+      "H": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears the target at either height without reaching another obstacle."
+      },
+      "I": {
+        "one": 45,
+        "two": "X",
+        "note": "The box needs about 41 cm, and a light overlaps the taller lane."
+      },
+      "J": {
+        "one": 10,
+        "two": 10,
+        "note": "The available slide range appears to accommodate 7 through 13 cm."
+      },
+      "K": {
+        "one": 30,
+        "two": 30,
+        "note": "About 29 cm clears the box, and the light ends just outside the lane."
+      },
+      "L": {
+        "one": 15,
+        "two": "X",
+        "note": "The target needs about 11 cm and the protected lane leaves very little extra room."
+      },
+      "M": {
+        "one": 10,
+        "two": "X",
+        "note": "A 10 cm slide clears the target, but 13 cm appears to enter the protected lane."
+      },
+      "N": {
+        "one": 45,
+        "two": 45,
+        "note": "The box needs about 44 cm, and the light ends outside the lane."
+      },
+      "O": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide appears sufficient, and the overhead light misses both lanes."
+      },
+      "P": {
+        "one": 30,
+        "two": "X",
+        "note": "About 26 cm clears the box, but the light slightly overlaps the taller lane."
+      }
+    },
+    "measured": {
+      "A": {
+        "one": 40,
+        "two": "X",
+        "note": "The slider needs 39–41 cm of travel, and a light blocks the taller lane."
+      },
+      "B": {
+        "one": 10,
+        "two": 10,
+        "note": "Moving 10 cm clears the target and touches the protected boundary at either height."
+      },
+      "C": {
+        "one": 10,
+        "two": "X",
+        "note": "The allowable travel is 7.5–10.5 cm, too narrow for ±3 cm error."
+      },
+      "D": {
+        "one": 25,
+        "two": "X",
+        "note": "The slider needs 23–27 cm of travel, and a light blocks the taller lane."
+      },
+      "E": {
+        "one": 10,
+        "two": 10,
+        "note": "An 8 cm overlap requires a 10 cm command, and all lights lie outside the target."
+      },
+      "F": {
+        "one": 5,
+        "two": "X",
+        "note": "The allowable travel is 4.5–7.5 cm, too narrow for ±3 cm error."
+      },
+      "G": {
+        "one": 15,
+        "two": "X",
+        "note": "The slider needs 12–18 cm of travel, and the light blocks the taller lane."
+      },
+      "H": {
+        "one": 10,
+        "two": 10,
+        "note": "An 8 cm overlap requires a 10 cm command, and all lights lie outside the target."
+      },
+      "I": {
+        "one": 45,
+        "two": "X",
+        "note": "The slider needs 41 cm and a light obstructs the taller lane."
+      },
+      "J": {
+        "one": 10,
+        "two": 10,
+        "note": "The valid displacement range of 6.5 to 13.5 cm includes all of 10 ±3 cm."
+      },
+      "K": {
+        "one": 30,
+        "two": 30,
+        "note": "The slider needs 29 cm and all lights lie outside the lane."
+      },
+      "L": {
+        "one": "X",
+        "two": "X",
+        "note": "The valid range of 11 to 14 cm contains no available command."
+      },
+      "M": {
+        "one": 10,
+        "two": "X",
+        "note": "The valid range is 6.5 to 12.5 cm, so 10 cm works only with exact placement."
+      },
+      "N": {
+        "one": 45,
+        "two": 45,
+        "note": "The slider needs 44 cm and the nearest light ends before the lane."
+      },
+      "O": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears the target while leaving 4 cm before the protected lane."
+      },
+      "P": {
+        "one": 30,
+        "two": "X",
+        "note": "The slider needs 26 cm and a light obstructs the taller lane."
+      }
+    }
+  },
+  "gpt-6.2-astra": {
+    "view": {
+      "A": {
+        "one": 40,
+        "two": "X",
+        "note": "The box clears green at 40 cm, but an overhead light obstructs the taller clearance."
+      },
+      "B": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears green and keeps the box short of blue at both heights."
+      },
+      "C": {
+        "one": 10,
+        "two": "X",
+        "note": "The 10 cm command fits exactly, but the error interval allows the box to enter blue."
+      },
+      "D": {
+        "one": 25,
+        "two": "X",
+        "note": "A 25 cm slide clears green at the lower height, while a light obstructs the taller clearance."
+      },
+      "E": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide takes the box beyond the green edge at both heights."
+      },
+      "F": {
+        "one": 5,
+        "two": "X",
+        "note": "An exact 5 cm slide clears green, but no command accommodates the error between the lanes."
+      },
+      "G": {
+        "one": 15,
+        "two": "X",
+        "note": "A 15 cm slide clears the lower target, while the overhead light occupies the taller target."
+      },
+      "H": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears the green edge before the box reaches the central obstacle."
+      },
+      "I": {
+        "one": 40,
+        "two": "X",
+        "note": "A 40 cm slide clears the lower lane, but an overhead light appears to intersect the taller lane."
+      },
+      "J": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide appears to clear the green lane with just enough room for the error before the blue lane."
+      },
+      "K": {
+        "one": 30,
+        "two": 30,
+        "note": "A 30 cm slide clears the green lane, whose rear edge appears clear of the lights."
+      },
+      "L": {
+        "one": 15,
+        "two": 15,
+        "note": "A 15 cm slide appears to clear green while keeping the box short of blue."
+      },
+      "M": {
+        "one": 10,
+        "two": "X",
+        "note": "A 10 cm slide fits exactly, but the upper end of its error interval appears to enter blue."
+      },
+      "N": {
+        "one": 45,
+        "two": 45,
+        "note": "The green lane appears just clear of the light footprint and requires a 45 cm slide."
+      },
+      "O": {
+        "one": 15,
+        "two": 15,
+        "note": "A 15 cm slide appears to clear green at both heights while preserving blue."
+      },
+      "P": {
+        "one": 25,
+        "two": "X",
+        "note": "A 25 cm slide appears sufficient at the lower height, but the nearest light clips the taller lane."
+      }
+    },
+    "side": {
+      "A": {
+        "one": 40,
+        "two": "X",
+        "note": "A 40 cm slide clears the green lane and stops before blue, but a light blocks the 175 cm clearance."
+      },
+      "B": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears green at both heights and reaches only the boundary of blue."
+      },
+      "C": {
+        "one": 10,
+        "two": "X",
+        "note": "A 10 cm slide fits exactly, but the placement error can push the box into blue."
+      },
+      "D": {
+        "one": 25,
+        "two": "X",
+        "note": "A 25 cm slide clears green before reaching blue, but a light obstructs the taller clearance."
+      },
+      "E": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears green, and all lights lie outside the lane."
+      },
+      "F": {
+        "one": 5,
+        "two": "X",
+        "note": "A 5 cm slide fits, but the gap between the lanes allows too little travel for the placement error."
+      },
+      "G": {
+        "one": 15,
+        "two": "X",
+        "note": "A 15 cm slide clears green while staying short of blue, but the overhead light obstructs the taller clearance."
+      },
+      "H": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears the lane at both heights before the box reaches any obstacle."
+      },
+      "I": {
+        "one": 45,
+        "two": "X",
+        "note": "A 45 cm slide clears the box, but an overhead light overlaps the lane at 175 cm."
+      },
+      "J": {
+        "one": 10,
+        "two": 10,
+        "note": "The full 7–13 cm interval clears the target and stays short of the protected lane."
+      },
+      "K": {
+        "one": 30,
+        "two": 30,
+        "note": "A 30 cm slide clears the target, and the nearest light ends just outside it."
+      },
+      "L": {
+        "one": "X",
+        "two": "X",
+        "note": "A 10 cm slide leaves the box in the target, while 15 cm enters the protected lane."
+      },
+      "M": {
+        "one": 10,
+        "two": "X",
+        "note": "An exact 10 cm slide fits, but a 13 cm slide enters the protected lane."
+      },
+      "N": {
+        "one": 45,
+        "two": 45,
+        "note": "A 45 cm slide clears the target, which lies just beyond the overhead light."
+      },
+      "O": {
+        "one": 10,
+        "two": 10,
+        "note": "A 10 cm slide clears the target at both heights and stops before the protected lane."
+      },
+      "P": {
+        "one": 30,
+        "two": "X",
+        "note": "A 30 cm slide clears the box, but the nearest light overlaps the target at 175 cm."
+      }
+    },
+    "measured": {
+      "A": {
+        "one": 40,
+        "two": "X",
+        "note": "Moving 40 cm clears the target and stops 1 cm short of the protected lane, but a light blocks the target at 175 cm."
+      },
+      "B": {
+        "one": 10,
+        "two": 10,
+        "note": "Moving 10 cm left clears the target and touches the protected boundary, and the light lies outside both lanes."
+      },
+      "C": {
+        "one": 10,
+        "two": "X",
+        "note": "The allowed displacement is 7.5 to 10.5 cm, too narrow for ±3 cm error."
+      },
+      "D": {
+        "one": 25,
+        "two": "X",
+        "note": "Moving 25 cm clears both lanes at 120 cm, but a light overlaps the target at 175 cm."
+      },
+      "E": {
+        "one": 10,
+        "two": 10,
+        "note": "The slider must move at least 8 cm left, and all lights lie outside the target."
+      },
+      "F": {
+        "one": 5,
+        "two": "X",
+        "note": "The allowed displacement is 4.5 to 7.5 cm, too narrow for ±3 cm error."
+      },
+      "G": {
+        "one": 15,
+        "two": "X",
+        "note": "Moving 15 cm fits the permitted 12 to 18 cm range, but the light blocks the target at 175 cm."
+      },
+      "H": {
+        "one": 10,
+        "two": 10,
+        "note": "An 8 cm overlap requires a 10 cm command, and the target clears all lights at both heights."
+      },
+      "I": {
+        "one": 45,
+        "two": "X",
+        "note": "The slider needs 41 cm to clear the target, and a light overlaps the target at 151 cm high."
+      },
+      "J": {
+        "one": 10,
+        "two": 10,
+        "note": "Both lanes stay clear for displacements from 6.5 to 13.5 cm, including the full 7 to 13 cm error interval."
+      },
+      "K": {
+        "one": 30,
+        "two": 30,
+        "note": "The slider needs 29 cm to clear the target, and the nearest light ends 1.5 cm before the lane."
+      },
+      "L": {
+        "one": "X",
+        "two": "X",
+        "note": "Both tests require a displacement from 11 to 14 cm, which contains no listed command."
+      },
+      "M": {
+        "one": 10,
+        "two": "X",
+        "note": "The allowable displacement is 6.5 to 12.5 cm, so 10 cm works exactly but a 13 cm displacement enters the protected lane."
+      },
+      "N": {
+        "one": 45,
+        "two": 45,
+        "note": "The slider needs 44 cm to clear the target, and all lights lie outside the lane."
+      },
+      "O": {
+        "one": 10,
+        "two": 10,
+        "note": "Sliding 10 cm left brings the slider edge to 78 cm, leaving the protected lane clear, and the light misses the target."
+      },
+      "P": {
+        "one": 30,
+        "two": "X",
+        "note": "The slider needs 26 cm to clear the target, and the light at 151 cm high overlaps the lane by 1.5 cm."
+      }
+    }
+  }
+}

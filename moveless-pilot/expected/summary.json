@@ -1,0 +1,138 @@
+{
+  "validation_rows": 1465,
+  "filters": {
+    "box_violation": 411,
+    "nonrectangular": 787,
+    "noncardinal": 158,
+    "no_candidate": 39,
+    "included": 70
+  },
+  "included_by_room": {
+    "bedroom": 55,
+    "livingroom": 12,
+    "other": 3
+  },
+  "straight_probes": 2917,
+  "blocked": {
+    "probes": 392,
+    "rooms": 18,
+    "with_two_turn_route": 292
+  },
+  "target": {
+    "5": {
+      "probes": 20,
+      "rooms": 5,
+      "with_two_turn_route": 17
+    },
+    "10": {
+      "probes": 39,
+      "rooms": 8,
+      "with_two_turn_route": 36
+    },
+    "20": {
+      "probes": 47,
+      "rooms": 8,
+      "with_two_turn_route": 44
+    }
+  },
+  "detour": {
+    "5": {
+      "probes": 20,
+      "rooms": 5,
+      "with_two_turn_route": 17
+    },
+    "10": {
+      "probes": 39,
+      "rooms": 8,
+      "with_two_turn_route": 36
+    },
+    "20": {
+      "probes": 46,
+      "rooms": 8,
+      "with_two_turn_route": 43
+    }
+  },
+  "protected": {
+    "5": {
+      "probes": 20,
+      "rooms": 5,
+      "with_two_turn_route": 17
+    },
+    "10": {
+      "probes": 39,
+      "rooms": 8,
+      "with_two_turn_route": 36
+    },
+    "20": {
+      "probes": 46,
+      "rooms": 8,
+      "with_two_turn_route": 43
+    }
+  },
+  "robust_target": {
+    "5": {
+      "probes": 12,
+      "rooms": 4,
+      "with_two_turn_route": 12
+    },
+    "10": {
+      "probes": 35,
+      "rooms": 7,
+      "with_two_turn_route": 32
+    },
+    "20": {
+      "probes": 46,
+      "rooms": 8,
+      "with_two_turn_route": 43
+    }
+  },
+  "robust_detour": {
+    "5": {
+      "probes": 12,
+      "rooms": 4,
+      "with_two_turn_route": 12
+    },
+    "10": {
+      "probes": 28,
+      "rooms": 7,
+      "with_two_turn_route": 25
+    },
+    "20": {
+      "probes": 34,
+      "rooms": 8,
+      "with_two_turn_route": 31
+    }
+  },
+  "robust_protected": {
+    "5": {
+      "probes": 12,
+      "rooms": 4,
+      "with_two_turn_route": 12
+    },
+    "10": {
+      "probes": 28,
+      "rooms": 7,
+      "with_two_turn_route": 25
+    },
+    "20": {
+      "probes": 34,
+      "rooms": 8,
+      "with_two_turn_route": 31
+    }
+  },
+  "extra_cost_or_infeasible_detour": {
+    "probes": 1,
+    "rooms": 1,
+    "with_two_turn_route": 1
+  },
+  "extra_cost_or_infeasible_protected": {
+    "probes": 1,
+    "rooms": 1,
+    "with_two_turn_route": 1
+  },
+  "extra_cost_or_infeasible_robust_protected": {
+    "probes": 47,
+    "rooms": 8,
+    "with_two_turn_route": 44
+  }
+}

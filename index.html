@@ -3,133 +3,192 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Can an indoor walkthrough help a model recover missing turns? A research proposal for Spatial4D-Bench Route Plan, with an interactive station and a reproducible decoder.">
-  <title>Recovering missing turns from video | Ioannis Tzachristas</title>
-  <link rel="icon" type="image/svg+xml" href="route.svg">
-  <link rel="stylesheet" href="proposal.css">
-  <script defer src="station.js"></script>
-  <script defer src="search.js"></script>
+  <title>MoveLess · Minimal scene edits for pedestrian mobility | Ioannis Tzachristas</title>
+  <meta name="description" content="How little can we change a room to shorten one journey while protecting others? A research visit proposal with four interactive scenes and a reproducible pilot on ReSpace layouts.">
+  <meta name="theme-color" content="#faf9f4">
+  <meta property="og:title" content="MoveLess · Small moves. Shorter journeys.">
+  <meta property="og:description" content="A proposal for a benchmark of vision-guided scene editing by Ioannis Tzachristas, Technical University of Munich.">
+  <meta property="og:image" content="https://jtzach.github.io/3D-pedestrian-vision/room-9.webp">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="scenarios.js"></script>
 </head>
-<body>
-  <header><nav class="wrap">
-    <a class="brand" href="#top"><img src="route.svg" width="34" height="34" alt=""> Ioannis Tzachristas</a>
-    <span class="uni">Technical University of Munich</span>
-    <a class="jump" href="#task">Walkthrough</a><a class="jump" href="#method">Method</a><a class="jump" href="#study">Experiment</a>
-    <a class="code" href="https://github.com/jtzach/3D-pedestrian-vision">Code <span aria-hidden="true">↗</span></a>
-  </nav></header>
-  <main id="top" class="wrap">
-    <div class="hero">
-      <section class="lead">
-        <p class="eyebrow">Research proposal <b>/</b> Indoor vision</p>
-        <h1>The last gate decides the <em>first turn.</em></h1>
-        <p class="aim">Can a vision model use a later doorway to recover an earlier turn from a walkthrough? My goal is to improve <strong>Route Plan</strong> accuracy on <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a> by checking the whole route before choosing an answer.</p>
-        <div class="scores">
-          <div class="scoretitle">Exact turn sequences <a href="https://arxiv.org/html/2601.00092v2#S4.T2" aria-label="Wang et al. Table 2">Wang et al., Table 2 ↗</a></div>
-          <div class="score"><span>GPT-5</span><div class="track"><i style="width:32.83%"></i></div><b>32.83%</b></div>
-          <div class="score"><span>Human reference</span><div class="track"><i style="width:91.67%"></i></div><b>91.67%</b></div>
-          <small>The human reference is the highest evaluator score on a sample of questions.</small>
-        </div>
-      </section>
-      <section class="demo" aria-label="Interactive synthetic station">
-        <div class="demotop">
-          <span class="eyebrow">Try it <b>/</b> Simulated station</span>
-          <button type="button" id="swap" title="Swap the open and closed gates">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Swap gates
-          </button>
-        </div>
-        <p class="prompt">At the clock turn <b id="a">?</b> toward the bench. Turn <b id="b">?</b> toward the gate and continue to the platform.</p>
-        <div id="map"><canvas id="scene" width="1600" height="928" role="img" aria-label="Two similar benches lead to opposite gates. Only one gate gives access to the platform."></canvas>
-          <button id="replay" type="button" aria-label="Replay route" title="Replay route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
-        </div>
-        <div class="demobottom">
-          <div class="tabs" role="group" aria-label="Route selection method"><button type="button" id="greedy" aria-pressed="false">Closest visual match</button><button type="button" id="whole" aria-pressed="true">Check full route</button></div>
-          <p id="verdict" aria-live="polite"></p>
-          <details id="trace"><summary>See the search</summary><div>
-            <p>The numbers are simulated match scores for the word “bench”. They stay fixed when the gates swap. Both benches fit the first clue.</p>
-            <table><thead><tr><th>Turn pair</th><th>Match</th><th>Final link</th></tr></thead><tbody id="pairs"></tbody></table>
-            <p id="count"></p>
-          </div></details>
-        </div>
-      </section>
+<body id="top">
+<a class="skip" href="#scenarios">Skip to scenarios</a>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+  <symbol id="get" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header><nav class="wrap bar" aria-label="Main">
+  <a class="brand" href="#top"><img src="mark.svg" width="36" height="36" alt="">MoveLess</a>
+  <div id="navlinks"><a href="#scenarios">Scenarios</a><a href="#pilot">Pilot</a><a href="#benchmark">Benchmark</a><a href="#data">Datasets</a><a href="#papers">Related work</a><a href="#visit">Visit plan</a></div>
+  <a class="outline download" href="moveless-pilot.zip" download><svg class="icon"><use href="#get"/></svg> Pilot code</a>
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navlinks"><i></i><i></i></button>
+</nav></header>
+<main>
+<div class="hero wrap">
+  <div class="opening">
+    <div class="eyebrow"><span class="dot"></span> Research visit proposal &nbsp; / &nbsp; 2027</div>
+    <h1>Small moves.<br><em>Shorter journeys.</em></h1>
+    <p>Can a vision model find the smallest change to a room that shortens one journey while keeping other routes open?</p>
+    <div class="actions"><a class="primary" href="#scenarios"><svg class="icon play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>Try four scenarios</a><a class="textlink" href="#visit">Visit plan <svg class="icon"><use href="#down"/></svg></a></div>
+    <p class="by"><a href="https://www.mos.ed.tum.de/vvs/mitarbeiterinnen/ioannis-tzachristas/">Ioannis Tzachristas</a><span>Transportation Systems Engineering<br>Technical University of Munich</span></p>
+  </div>
+  <figure id="heroScene">
+    <div class="room">
+      <img alt="" class="initial" src="room-0.webp" width="1500" height="1260" fetchpriority="low">
+      <img alt="Illustrative cutaway of a living room. The orange table can shift to open a direct path across the rug." class="final" src="room-9.webp" width="1500" height="1260" fetchpriority="high">
+      <svg viewBox="0 0 752 632" aria-hidden="true">
+        <path class="safe" d="M531.3 380 L420.3 267"/>
+        <g class="ends"><circle cx="531.3" cy="380" r="7"/><circle cx="420.3" cy="267" r="7"/></g>
+        <path class="route-under" d="M398 489 L287 376"/>
+        <path class="route" d="M398 489 L287 376"/>
+        <path class="walker" d="M398 489 L287 376"/>
+        <g class="pins"><circle cx="398" cy="489" r="18"/><circle cx="287" cy="376" r="18"/><text x="398" y="496">A</text><text x="287" y="383">B</text></g>
+        <g class="callout"><path d="M412 325 507 228 557 228" fill="none" stroke="#853607" stroke-width="2"/><circle cx="412" cy="325" r="6" fill="#ff7228" stroke="#fff" stroke-width="3"/><rect x="543" y="204" height="48" width="108" rx="24" fill="#163a34"/><text id="shift" x="597" y="236">+9 cm</text></g>
+      </svg>
     </div>
-    <section class="chapter" id="task">
-      <div class="kicker"><span>01</span> The task</div>
-      <div class="split">
-        <div>
-          <h2>One wrong turn costs the entire answer.</h2>
-          <p>In this <a href="https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L2228-L2241">published example</a>, start in living room 1 facing the kitchen. Approach the kitchen, turn <strong>?</strong> toward a couch, turn <strong>?</strong> again and pass through a door to the navy sofa in living room 3.</p>
-          <p>The camera takes a detour onto the terrace. The model has to follow the <em>traveller’s</em> directions even when the camera goes elsewhere.</p>
-          <details class="example"><summary>Reveal the benchmark answer</summary>
-            <p><strong>Left, then right</strong> (A, B). On this example, the <a href="https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189">official scorer</a> accepted A, B and gave zero for both B, A and A alone. The station above is a separate simulation.</p>
-          </details>
-        </div>
-        <figure>
-          <video controls playsinline preload="metadata" aria-label="Original RoomTour3D walkthrough from the Spatial4D-Bench project">
-            <source src="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4#t=34.4" type="video/mp4">
-          </video>
-          <div class="stamps" aria-label="Seek in original video"><button data-time="26.2">0:26 Terrace</button><button data-time="34.4">0:34 Kitchen</button><button data-time="41.3">0:41 Couch</button><button data-time="49.5">0:49 Navy sofa</button></div>
-          <figcaption>RoomTour3D via Spatial4D-Bench &nbsp; <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4">Open original clip ↗</a></figcaption>
-        </figure>
+    <figcaption><div class="seg" role="group" aria-label="Compare the living room"><button aria-pressed="false" id="before">Before</button><button aria-pressed="true" id="after">After</button></div><div id="walk" role="status">2.0 m <span>·</span> 0 turns</div></figcaption>
+  </figure>
+</div>
+
+<section class="lab" id="scenarios"><div class="wrap">
+  <div class="chapter"><span>01</span> Interactive scenarios</div>
+  <div class="heading"><h2>How far is <em>enough?</em></h2><p>Slide the orange object to open a straight route from A to B. The dashed route must stay clear too.</p></div>
+  <noscript>Enable JavaScript for the four interactive scenarios. The pilot results and paper links are available below.</noscript>
+  <div id="examples" role="group" aria-label="Choose a scenario">
+    <button aria-pressed="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 11V7q0-3 3-3h8q3 0 3 3v4M3 16v-5q0-2 2-2t2 2v3h10v-3q0-2 2-2t2 2v5q0 2-2 2H5q-2 0-2-2zM6 18v2m12-2v2"/></svg>Living room</button>
+    <button aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9 12 3l9 6zM5 12v5m5-5v5m4-5v5m5-5v5M3 20h18"/></svg>Gallery</button>
+    <button aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 21V4h16v17M2 21h20M12 7v6m-3-3h6m-5 11v-5h4v5"/></svg>Clinic</button>
+    <button aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14m-7 0V4M8 15h1m6 0h1M8 18l-3 3m11-3 3 3"/></svg>Station</button>
+  </div>
+  <div class="bench">
+    <figure class="plan">
+      <div class="planbar"><span id="caseName"></span><button id="reset" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Reset</button></div>
+      <svg id="map" viewBox="0 0 600 406" role="img" aria-label="Floor plan"></svg>
+      <figcaption class="legend"><span>Requested</span><span>Protected</span><span>Movable</span></figcaption>
+    </figure>
+    <div class="control">
+      <h3 id="task"></h3><p id="question"></p>
+      <div id="sliders"></div><div id="settings"></div>
+      <div id="result" role="status" aria-atomic="true"></div>
+      <button class="primary" id="solve">Find minimum <svg class="icon"><use href="#arrow"/></svg></button>
+    </div>
+  </div>
+  <details class="rules"><summary>What does the demo check?</summary><div id="rules"></div>
+    <p>These are simplified top views. The browser checks the full width of two straight corridors, testing every allowed horizontal shift in 1 cm steps. Edge contact is allowed. It minimizes the number of objects moved, then their total displacement. The drawings omit other trips and show illustrative furnishings. Only the living-room limits come from the pilot. Physical accessibility would require additional checks.</p>
+  </details>
+</div></section>
+
+<section id="pilot" class="wrap">
+  <div class="chapter"><span>02</span> Independent pilot</div>
+  <div class="two">
+    <div>
+      <h2>Why <em>nine</em> centimetres?</h2>
+      <p>The table must move at least <strong>7.5 cm</strong> to open a direct 70 cm passage. Beyond <strong>10.5 cm</strong> it obstructs another trip. Allow a 1 cm placement error either way and only a 9 cm command works on a whole-centimetre grid.</p>
+      <p>I tested that move on a copy of a <a href="https://huggingface.co/datasets/gradient-spaces/SSR-3DFRONT">ReSpace scene</a>. It preserves all 229 sampled straight trips in this room and replaces a 2.2 m, two-turn detour with a 2 m straight trip.</p>
+      <a class="textlink" href="moveless-pilot.zip" download><svg class="icon"><use href="#get"/></svg>Download the reproducible pilot <small>ZIP · 13 KB</small></a>
+    </div>
+    <figure class="chart">
+      <h3>Which shortcuts can we open?</h3>
+      <p>392 blocked straight routes in 18 rooms</p>
+      <div class="key"><span>Target alone</span><span>All sampled straight trips protected</span></div>
+      <div class="pair"><b>Exact placement</b><div style="--pct:94%">47</div><div style="--pct:92%">46</div></div>
+      <div class="pair"><b>With ±2 cm error</b><div style="--pct:92%">46</div><div style="--pct:68%">34</div></div>
+      <figcaption>With placement error, <strong>12 of 46</strong> otherwise possible shortcuts conflict with existing trips. All 12 come from just three rooms.</figcaption>
+    </figure>
+  </div>
+  <details class="rules"><summary>Sampling, checks and limitations</summary>
+    <p>I screened 1,465 validation records. The simplified geometry accepted 70 rooms, mostly bedrooms. Of those, 18 contained blocked straight trips. I paired each of 392 targets with exact placement and ±2 cm axial error. <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/moveless-pilot">Two implementations</a> agreed on the minimum moves across all 784 cases, using the same projected geometry and trip sampler.</p>
+    <p>The search permits one object to slide up to 20 cm along either horizontal axis. Trips are synthetic, with 60 or 70 cm square footprints. A blocked straight trip can still have a detour. The pilot uses supplied geometry. Evaluating a vision model and testing on unseen buildings are future work.</p>
+  </details>
+</section>
+<section class="dark" id="benchmark"><div class="wrap">
+  <div class="chapter"><span>03</span> Proposed MoveLess benchmark</div>
+  <div class="heading"><h2>From a room scan<br>to a <em>verified move.</em></h2><p>I’d like to build on <a href="https://arxiv.org/html/2506.02459#S4.SS3">Bucher and Armeni’s ReSpace</a>. They identify moving an object in place as an open direction. Can a model tell when it has seen enough of that object to recommend a move?</p></div>
+  <div class="viewtest">
+    <figure>
+      <img src="view-main.webp" id="viewPhoto" width="1040" height="645" loading="lazy" alt="The tabletop hides the base on the far side.">
+      <figcaption id="cameraNote">Camera 1 &nbsp; / &nbsp; Near side</figcaption>
+    </figure>
+    <div>
+      <div class="tag">Visual test &nbsp; / &nbsp; Synthetic views</div>
+      <h3>Would you commit to 9 cm?</h3>
+      <p>Keep the same two routes. The first view fits two possible table designs. Look around the far side to see why their answers differ.</p>
+      <div class="seg" role="group" id="views" aria-label="Compare hidden table geometry">
+        <button aria-pressed="true">First view</button><button aria-pressed="false">Base A</button><button aria-pressed="false">Base B</button>
       </div>
-    </section>
-    <section class="chapter" id="method">
-      <div class="kicker"><span>02</span> Proposed method</div>
-      <h2>Keep several interpretations until the final clue.</h2>
-      <div class="steps">
-        <div><h3>Locate the doorways</h3><p>Match doorways across frames. On continuous, calibrated shots, test whether denser camera tracking with <a href="https://wildgs-slam.github.io/">WildGS-SLAM</a> by Zheng, Armeni and colleagues helps triangulate their positions. Report that experiment separately.</p></div>
-        <div><h3>Follow the traveller</h3><p>Start from the instructed position and heading. Search the possible turns, then work backwards from the destination. For each blank, find the first instruction that rules out every competing action.</p></div>
-        <div><h3>Check the evidence</h3><p>Require a confirmed route from every plausible starting pose. All routes must agree on the turns even if unseen passages are open. Otherwise, use the direct video answer and record the fallback.</p></div>
-      </div>
-      <details class="read">
-        <summary>Hide one frame. Is the first turn still certain?</summary>
-        <p>In this simulation, either station gate could open independently. Select a frame to hide or restore its evidence.</p>
-        <div class="audit">
-          <div class="frames" role="group" aria-label="Visible gate observations">
-            <button type="button" id="lower" aria-pressed="true"><span>Frame 07 · Lower</span><strong></strong></button>
-            <button type="button" id="upper" aria-pressed="true"><span>Frame 12 · Upper</span><strong></strong></button>
-          </div>
-          <p id="proof" role="status"></p>
-        </div>
-        <p class="note">The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#what-can-the-observations-establish">Python prototype</a> uses supplied observations. Its route search agrees with exhaustive enumeration on 360 synthetic cases. Extracting the map from video and measuring accuracy on Spatial4D-Bench remain research goals.</p>
-      </details>
-      <details class="read" id="geometry">
-        <summary>Which gate did the camera see? Compare four simulated tours.</summary>
-        <div class="geometry">
-          <img id="tourMap" src="gate-poses.svg" width="640" height="340" loading="lazy" alt="The open gate lies on the upper route in tour A, giving left then right. It lies on the lower route in tour B, giving right then left.">
-          <div>
-            <div class="tabs" role="group" aria-label="Compare tours with one input held constant">
-              <button type="button" id="samePoints" aria-pressed="true">Same image points</button>
-              <button type="button" id="samePath" aria-pressed="false">Same camera path</button>
-            </div>
-            <p>Clip 1 always shows a closed gate and clip 2 an open gate. The dots mark camera positions. The viewing rays meet at each gate.</p>
-            <p id="tourResult" role="status">In A and B the gates appear at identical image coordinates. Only the camera paths tell us which route is open.</p>
-            <p class="note">The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#which-gate-did-the-camera-see">3D test</a> reads the pose format exported by WildGS-SLAM. It uses synthetic poses and supplied detections.</p>
-          </div>
-        </div>
-      </details>
-    </section>
-    <section class="chapter" id="study">
-      <div class="kicker"><span>03</span> A two-to-four-week study</div>
-      <div class="split">
-        <div>
-          <h2>Does keeping alternatives actually help?</h2>
-          <p>With the same model and 64 frames, compare direct answers, one landmark match per clue and multiple matches checked against the full route. Measure the paired change in <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#official-route-plan-scoring">exact-sequence accuracy</a>.</p>
-          <p>I’d bring the route search and geometric verification. With Gradient Spaces, I’d test whether a model can tell which rooms a doorway connects across changes in viewpoint. Following <a href="https://real-3dqa.github.io/">Real-3DQA</a>, I’d also check what the model can infer from the words alone.</p>
-        </div>
-        <div class="studylist">
-          <div><b>Before the visit</b><p>Verify access to the <a href="https://spatial4d-bench.github.io/spatial4d/">released data</a>, audit the labels and reserve unseen homes. Report a mini-set pilot separately if full data are unavailable.</p></div>
-          <div><b>Weeks 1–2</b><p>Compare the methods. Does full search help most when a later instruction settles an early turn? Check this on independently annotated maps.</p></div>
-          <div><b>Weeks 3–4, if available</b><p>Compare estimated maps with hand-checked maps. Release a reproducible evaluator and report uncertainty by home, including tracking failures.</p></div>
-        </div>
-      </div>
-    </section>
-    <section class="chapter prior" id="related">
-      <div class="kicker"><span>04</span> Closest work</div>
-      <h2>What would this add?</h2>
-      <p><a href="https://arxiv.org/html/2609.03892v1">GraFT</a> selects a coherent set of landmarks. <a href="https://arxiv.org/html/2610.33558v1">GeoLift</a> computes paths through reconstructed geometry. Both study VSI-Bench. <a href="https://dspace.mit.edu/entities/publication/de23f6ca-7f64-4d15-a8c0-497b27423325">Kollar et al.</a> already model routes and landmarks jointly.</p>
-      <p>On Route Plan, <a href="https://arxiv.org/html/2601.00092v2#S4.T5">Qwen3-VL-30B-A3B scored 12.00% with 64 frames and 13.67% with text alone</a>. Did the model miss the doorway, or did it see the doorway and fail to revise the first turn? Comparing predicted maps with hand-checked ones would help separate those errors.</p>
-      <a class="paperlink" href="https://github.com/jtzach/3D-pedestrian-vision#experiment">Read the experimental protocol ↗</a>
-    </section>
-  </main>
-  <footer class="wrap">Ioannis Tzachristas &nbsp; / &nbsp; Research proposal <a href="#top">Back to top ↑</a></footer>
+      <p id="cameraAnswer" role="status">Ask for another view. The tabletop hides the far edge of the base, which sets the limit on how far the table can move.</p>
+      <small>Dimensions come from the 3D model. These are proposed test cases for visual reasoning.</small>
+    </div>
+  </div>
+  <div class="pipeline">
+    <article><svg viewBox="0 0 280 140" aria-hidden="true"><g id="scan"></g><path d="M46 66V40h27m136 0h26v26M46 90v26h27m136 0h26V90" class="frame"/></svg><h3>01 &nbsp; Observe</h3><p>Give the model partial views and a route request. Recover object boundaries and estimate the uncertainty in a decisive gap.</p></article>
+    <article><svg viewBox="0 0 280 140" aria-hidden="true"><g id="boxes"></g></svg><h3>02 &nbsp; Edit</h3><p>Extend ReSpace with a move that keeps the same object and dimensions. Propose several poses and check the space swept by each move.</p></article>
+    <article><svg viewBox="0 0 280 140" aria-hidden="true"><g id="verified"></g></svg><h3>03 &nbsp; Verify</h3><p>Check distance, turns and approach space for each journey across placement errors. Return the cheapest valid edit, prove none fits the budget, or ask for another view.</p></article>
+  </div>
+  <div class="trial"><h3>The decisive experiment</h3><p>Rank the same candidate edits with and without route checks. Repeat with measured geometry and with geometry estimated from images. This separates mistakes in perception from mistakes in choosing a move.</p></div>
+  <details class="rules"><summary>How I’d score the benchmark</summary>
+    <p>Keep related rooms and mirrored layouts together, with entire buildings held out. Include already-solved rooms, impossible requests, trade-offs and occluded scenes. Report valid minimum edits, excess displacement, newly lost trips and mistaken claims of success separately. Average by building.</p>
+    <p>For small instances, enumerate all allowed edits and accept every tied minimum. Search paths by position and heading, keeping alternatives that trade distance for fewer turns. Record incomplete searches separately from proven infeasibility.</p>
+  </details>
+</div></section>
+
+<section class="wrap" id="data">
+  <div class="chapter"><span>04</span> Benchmarks &amp; datasets</div>
+  <h2>What I’d <em>build on.</em></h2>
+  <div class="datasets">
+    <article><div class="tag"><span class="dot"></span> Used in the pilot</div><h3>ReSpace</h3><b>SSR-3DFRONT · Structured rooms</b><p>I used the room boundaries, object poses and dimensions to generate and verify small edits. Next I’d add doors, usable furniture fronts and real destinations.</p><div><a href="https://huggingface.co/datasets/gradient-spaces/SSR-3DFRONT">Dataset ↗</a><a href="https://github.com/GradientSpaces/respace">Code ↗</a><a href="https://arxiv.org/pdf/2506.02459">PDF ↓</a></div></article>
+    <article><div class="tag">Planned adaptation</div><h3>CapNav</h3><b>Mobility profiles · Indoor navigation</b><p>Adapt its traveller profiles and route checks. Ask whether the same edit works for people with different mobility needs and identify who loses access.</p><div><a href="https://makeabilitylab.github.io/CapNav/">Project ↗</a><a href="https://huggingface.co/datasets/RichardC0216/CapNav">Dataset ↗</a><a href="https://arxiv.org/pdf/2602.18424">PDF ↓</a></div></article>
+    <article><div class="tag">Temporal extension</div><h3>3RScan</h3><b>Repeated observations · ReScene4D</b><p>Use ReScene4D to match objects across scans of the same room. Check whether a recommended edit still works at the next observation.</p><div><a href="https://github.com/WaldJohannaU/3RScan">Dataset ↗</a><a href="https://www.easteine.com/rescene4d/">ReScene4D ↗</a><a href="https://arxiv.org/pdf/2601.11508">PDF ↓</a></div></article>
+  </div>
+</section>
+<section class="wrap" id="papers">
+  <div class="chapter"><span>05</span> Related work</div>
+  <h2>What does MoveLess <em>add?</em></h2>
+  <div class="lit">
+    <div><h3><a href="https://openreview.net/forum?id=DURKmfhUNV">LivingFlow ↗</a></h3><small>Scene refinement · Under review</small><small>OpenReview may ask for verification.</small></div>
+    <p>LivingFlow rewards shorter routes and fewer turns, and checks whole-room success. In <a href="https://openreview.net/pdf?id=DURKmfhUNV#page=24">Table 8</a>, 1,630 movements become feasible and 81 stop passing. I’d require each protected trip to meet its own limits, even with placement error.</p>
+    <a class="pdf" href="https://openreview.net/pdf?id=DURKmfhUNV" aria-label="LivingFlow PDF on OpenReview">PDF ↓</a>
+  </div>
+  <div class="lit">
+    <div><h3>Minimum Constraint Displacement Motion Planning</h3><small>Hauser · 2013</small></div>
+    <p>Finds small changes to obstacles that admit a path. MoveLess would test whether the same change also preserves several other journeys in a furnished scene.</p>
+    <a class="pdf" href="https://hauserlab.web.illinois.edu/papers/RSS2013_MinimumConstraintDisplacement.pdf" aria-label="Hauser paper PDF">PDF ↓</a>
+  </div>
+  <div class="lit">
+    <div><h3>Designing Human-Robot Coexistence Space</h3><small>Zhi, Yu &amp; Lien · 2020</small></div>
+    <p>Optimizes furniture layouts for autonomous wheelchair travel and user preferences. I’d measure how little the current room needs to change to meet a specified trip requirement.</p>
+    <a class="pdf" href="https://arxiv.org/pdf/2011.07374" aria-label="Wheelchair layout paper PDF">PDF ↓</a>
+  </div>
+  <div class="lit">
+    <div><h3>CoHABIT</h3><small>Obzherin et al. · 2026</small></div>
+    <p>Evaluates layouts using spatial rules and household routines. Its individual burden measures could help test whether a geometrically valid edit improves daily use.</p>
+    <a class="pdf" href="https://arxiv.org/pdf/2611.29494" aria-label="CoHABIT paper PDF">PDF ↓</a>
+  </div>
+  <div class="lit">
+    <div><h3>A Horizon-slicing Approach to Minimum Obstacle Displacement Planning for Robot Navigation</h3><small>Thomas et al. · 2026</small></div>
+    <p>Studies the trade-off between robot path length and obstacle displacement. My proposed benchmark adds uncertain placement and several people’s route constraints.</p>
+    <a class="pdf" href="https://arxiv.org/pdf/2609.22974" aria-label="Horizon slicing paper PDF">PDF ↓</a>
+  </div>
+</section>
+<section id="visit"><div class="wrap">
+  <div class="chapter"><span>06</span> Research visit proposal</div>
+  <div class="two">
+    <div>
+      <h2>Four weeks with<br><em>Gradient Spaces.</em></h2>
+      <div class="when">Proposed for mid-May to mid-June 2027<br>After Easter · Flexible dates</div>
+      <p><strong>I aim to arrive with a working paper draft, a tested solver and a first set of annotated rooms.</strong> My goal for the visit would be to build and evaluate the first version of the MoveLess benchmark with Prof. Iro Armeni’s <a href="https://gradientspaces.stanford.edu/">Gradient Spaces Lab</a> at Stanford.</p>
+      <p>I’d bring routing and verification. I’d especially value the group’s judgment on what a camera can establish about a room, which edits preserve its function, and when a model should request a better view.</p>
+    </div>
+    <ol class="timeline">
+      <li><b>Before the visit</b><h3>Share the draft and baseline</h3><p>I’ll prepare the protocol, document failure cases and send a reproducible example for discussion.</p></li>
+      <li><b>Weeks 1–2</b><h3>Design the benchmark together</h3><p>Review cases with the group, agree on functional constraints and mark which clearances can be inferred from each view.</p></li>
+      <li><b>Weeks 3–4</b><h3>Run the comparison and revise</h3><p>Test ReSpace candidate edits on held-out rooms, review failure cases together and revise the paper. Demonstrate transfer to a station concourse if time permits.</p></li>
+    </ol>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top"><img src="mark.svg" alt="" width="31" height="31">MoveLess</a><span>Ioannis Tzachristas · Technical University of Munich</span><a href="https://github.com/jtzach/3D-pedestrian-vision">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
 </body></html>

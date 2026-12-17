@@ -1,0 +1,6 @@
+__pycache__/
+moveless-pilot/*.parquet
+moveless-pilot/local/
+moveless-pilot/cases.csv
+moveless-pilot/summary.json
+moveless-pilot/verification.json

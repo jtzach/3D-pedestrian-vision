@@ -1,0 +1,98 @@
+{
+  "no_move": {
+    "error_0_mm": {
+      "feasible": 46,
+      "infeasible": 346,
+      "valid_repairs": 0,
+      "minimum_repairs": 0,
+      "correct_rejections": 346,
+      "target_fixed_but_protection_broken": 0,
+      "missing_invalid_or_target_not_fixed": 0,
+      "mean_excess_cm_given_valid": null,
+      "conflicts": 1,
+      "conflicts_rejected": 1,
+      "impossible_even_without_protection": 345,
+      "harmful_share_of_target_opening_moves": null,
+      "three_stratum_macro": 0.6666666666666666
+    },
+    "error_20_mm": {
+      "feasible": 34,
+      "infeasible": 358,
+      "valid_repairs": 0,
+      "minimum_repairs": 0,
+      "correct_rejections": 358,
+      "target_fixed_but_protection_broken": 0,
+      "missing_invalid_or_target_not_fixed": 0,
+      "mean_excess_cm_given_valid": null,
+      "conflicts": 12,
+      "conflicts_rejected": 12,
+      "impossible_even_without_protection": 346,
+      "harmful_share_of_target_opening_moves": null,
+      "three_stratum_macro": 0.6666666666666666
+    }
+  },
+  "target_only": {
+    "error_0_mm": {
+      "feasible": 46,
+      "infeasible": 346,
+      "valid_repairs": 46,
+      "minimum_repairs": 46,
+      "correct_rejections": 345,
+      "target_fixed_but_protection_broken": 1,
+      "missing_invalid_or_target_not_fixed": 0,
+      "mean_excess_cm_given_valid": 0.0,
+      "conflicts": 1,
+      "conflicts_rejected": 0,
+      "impossible_even_without_protection": 345,
+      "harmful_share_of_target_opening_moves": 0.02127659574468085,
+      "three_stratum_macro": 0.6666666666666666
+    },
+    "error_20_mm": {
+      "feasible": 34,
+      "infeasible": 358,
+      "valid_repairs": 34,
+      "minimum_repairs": 34,
+      "correct_rejections": 346,
+      "target_fixed_but_protection_broken": 12,
+      "missing_invalid_or_target_not_fixed": 0,
+      "mean_excess_cm_given_valid": 0.0,
+      "conflicts": 12,
+      "conflicts_rejected": 0,
+      "impossible_even_without_protection": 346,
+      "harmful_share_of_target_opening_moves": 0.2608695652173913,
+      "three_stratum_macro": 0.6666666666666666
+    }
+  },
+  "optimum": {
+    "error_0_mm": {
+      "feasible": 46,
+      "infeasible": 346,
+      "valid_repairs": 46,
+      "minimum_repairs": 46,
+      "correct_rejections": 346,
+      "target_fixed_but_protection_broken": 0,
+      "missing_invalid_or_target_not_fixed": 0,
+      "mean_excess_cm_given_valid": 0.0,
+      "conflicts": 1,
+      "conflicts_rejected": 1,
+      "impossible_even_without_protection": 345,
+      "harmful_share_of_target_opening_moves": 0.0,
+      "three_stratum_macro": 1.0
+    },
+    "error_20_mm": {
+      "feasible": 34,
+      "infeasible": 358,
+      "valid_repairs": 34,
+      "minimum_repairs": 34,
+      "correct_rejections": 358,
+      "target_fixed_but_protection_broken": 0,
+      "missing_invalid_or_target_not_fixed": 0,
+      "mean_excess_cm_given_valid": 0.0,
+      "conflicts": 12,
+      "conflicts_rejected": 12,
+      "impossible_even_without_protection": 346,
+      "harmful_share_of_target_opening_moves": 0.0,
+      "three_stratum_macro": 1.0
+    }
+  }
+}

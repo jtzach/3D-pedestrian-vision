@@ -11,7 +11,12 @@
   <meta property="og:image" content="https://jtzach.github.io/3D-pedestrian-vision/room-9.webp">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="challenge/lab.css">
   <script defer src="scenarios.js"></script>
+  <script defer src="challenge/planner.js"></script>
+  <script defer src="challenge/selected.js"></script>
+  <script defer src="challenge/sensor.js"></script>
+  <script defer src="challenge/lab.js"></script>
 </head>
 <body id="top">
 <a class="skip" href="#scenarios">Skip to scenarios</a>
@@ -23,7 +28,7 @@
 <header><nav class="wrap bar" aria-label="Main">
   <a class="brand" href="#top"><img src="mark.svg" width="36" height="36" alt="">MoveLess</a>
   <div id="navlinks"><a href="#scenarios">Scenarios</a><a href="#pilot">Pilot</a><a href="#benchmark">Benchmark</a><a href="#data">Datasets</a><a href="#papers">Related work</a><a href="#visit">Visit plan</a></div>
-  <a class="outline download" href="moveless-pilot.zip" download><svg class="icon"><use href="#get"/></svg> Pilot code</a>
+  <a class="outline download" href="moveless-challenge.zip" download><svg class="icon"><use href="#get"/></svg> Study code</a>
   <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navlinks"><i></i><i></i></button>
 </nav></header>
 <main>
@@ -31,7 +36,7 @@
   <div class="opening">
     <div class="eyebrow"><span class="dot"></span> Research visit proposal &nbsp; / &nbsp; 2027</div>
     <h1>Small moves.<br><em>Shorter journeys.</em></h1>
-    <p>Can a vision model find the smallest change to a room that shortens one journey while keeping other routes open?</p>
+    <p>What does a vision model need to see before it can choose the smallest change that helps one traveller without blocking another?</p>
     <div class="actions"><a class="primary" href="#scenarios"><svg class="icon play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>Try four scenarios</a><a class="textlink" href="#visit">Visit plan <svg class="icon"><use href="#down"/></svg></a></div>
     <p class="by"><a href="https://www.mos.ed.tum.de/vvs/mitarbeiterinnen/ioannis-tzachristas/">Ioannis Tzachristas</a><span>Transportation Systems Engineering<br>Technical University of Munich</span></p>
   </div>
@@ -54,9 +59,46 @@
 </div>
 
 <section class="lab" id="scenarios"><div class="wrap">
-  <div class="chapter"><span>01</span> Interactive scenarios</div>
-  <div class="heading"><h2>How far is <em>enough?</em></h2><p>Slide the orange object to open a straight route from A to B. The dashed route must stay clear too.</p></div>
-  <noscript>Enable JavaScript for the four interactive scenarios. The pilot results and paper links are available below.</noscript>
+  <div class="chapter"><span>01</span> Interactive research cases</div>
+  <div class="heading"><h2>Can they <em>both</em> make it?</h2><p>Two travellers. Seven movable objects. A budget of three moves. Both travellers must arrive on time, stay within their turn limits and avoid each other.</p></div>
+  <noscript>Enable JavaScript to run the route solver. The measured results and methods are available below.</noscript>
+  <div id="worldTabs" role="group" aria-label="Select a route challenge">
+    <button aria-pressed="true"><span>01</span>Station</button>
+    <button aria-pressed="false"><span>02</span>Clinic</button>
+    <button aria-pressed="false"><span>03</span>Gallery</button>
+    <button aria-pressed="false"><span>04</span>Terminal</button>
+  </div>
+  <div class="field">
+    <div class="sim">
+      <div class="simbar">
+        <div class="seg" id="methods" role="group" aria-label="How to plan">
+          <button>Separate routes</button><button>Joint plan</button><button>Inspect</button>
+        </div>
+        <button id="restart">↺ Reset</button>
+      </div>
+      <svg id="layout" viewBox="0 0 680 440" role="img" aria-label="Joint route simulation"></svg>
+      <div id="transport">
+        <button id="run" aria-label="Play simulation">▶</button><input id="moment" aria-label="Simulation tick" type="range" min="0" max="22" value="0"><output id="clock" for="moment"></output>
+      </div>
+      <div id="tokens"><span>Traveller 1</span><span>Traveller 2</span><span>Furniture</span><span id="opaque">Obstacle</span></div>
+    </div>
+    <div class="mission">
+      <div class="tag" id="kind"></div>
+      <h3 id="focusTitle"></h3><p id="brief"></p>
+      <div id="worldChoices" class="seg" role="group" aria-label="Change the layout"></div>
+      <div id="probeTools" hidden><div id="checks" role="group" aria-label="Inspect a site"></div><button id="hint">Suggest the next inspection</button></div>
+      <div id="statusBox" role="status" aria-atomic="true"></div>
+      <div id="choose"><span>Try your own moves</span><div id="edits" role="group" aria-label="Choose up to three objects"></div></div>
+      <button class="primary" id="planAction"></button>
+    </div>
+  </div>
+  <details class="rules" id="ground"><summary>How are moves and inspections scored?</summary>
+    <p>These are four synthetic examples from a 1,024-world development set. Each numbered object has one prescribed slide, marked by an arrow. A slide cannot pass through an obstacle. The planner considers up to 64 furniture subsets, including the unchanged room, checks move order, then minimizes objects moved and total grid displacement.</p>
+    <p>Travellers can wait or step one cell at a time. They cannot share a cell or swap places in a tick. They stay at their destination. Turning back costs two quarter-turns. The display shows one witness schedule for each solution. A clash in a particular replay need not make the edit impossible. The joint solver searches alternative schedules as well.</p>
+    <p>In Inspect, each marked site hides one binary fact. Inspecting it reveals occupancy, or which of two positions an obstruction occupies. The 16 possibilities start equally likely. Stop when every remaining layout has a common minimum edit, or every layout fails. Travellers may adapt their routes to the actual layout. This is a controlled test of information, with no camera noise or learned model.</p>
+  </details>
+  <details class="rules" id="primer"><summary>Start simpler with the original coffee-table exercise</summary>
+  <p>These earlier examples isolate one clearance constraint at a time. Slide an orange object to open the solid path while preserving the dashed one.</p>
   <div id="examples" role="group" aria-label="Choose a scenario">
     <button aria-pressed="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 11V7q0-3 3-3h8q3 0 3 3v4M3 16v-5q0-2 2-2t2 2v3h10v-3q0-2 2-2t2 2v5q0 2-2 2H5q-2 0-2-2zM6 18v2m12-2v2"/></svg>Living room</button>
     <button aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9 12 3l9 6zM5 12v5m5-5v5m4-5v5m5-5v5M3 20h18"/></svg>Gallery</button>
@@ -79,10 +121,79 @@
   <details class="rules"><summary>What does the demo check?</summary><div id="rules"></div>
     <p>These are simplified top views. The browser checks the full width of two straight corridors, testing every allowed horizontal shift in 1 cm steps. Edge contact is allowed. It minimizes the number of objects moved, then their total displacement. The drawings omit other trips and show illustrative furnishings. Only the living-room limits come from the pilot. Physical accessibility would require additional checks.</p>
   </details>
+  </details>
 </div></section>
 
 <section id="pilot" class="wrap">
-  <div class="chapter"><span>02</span> Independent pilot</div>
+  <div class="chapter"><span>02</span> Development experiments</div>
+  <div class="heading"><h2>When is another view <em>worth it?</em></h2><p>I built 32 synthetic layouts from four floor plans. Each layout has two kinds of uncertainty and 16 possible states per kind. Two independent solvers agree on every minimum edit set.</p></div>
+  <div class="sensor">
+    <figure>
+      <svg id="depth" viewBox="0 0 680 440" role="img" aria-label="Gallery floor scan. Choose a sensor location."></svg>
+      <figcaption>Choose any open tile or use the position list. Rays stop at the first obstacle. The drawing shows the gallery with all four uncertain sites clear.</figcaption>
+    </figure>
+    <div>
+      <div class="tag">One scan &nbsp; / &nbsp; Gallery</div>
+      <h3>The most informative view can miss the decision.</h3>
+      <p>Four possible closures give 16 layouts. Can one range scan identify the minimum furniture edit without reconstructing the whole room?</p>
+      <div class="seg" id="sensorMode" role="group" aria-label="Pick the scan objective"><button>Most information</button><button>Most decisions</button></div>
+      <label for="sensorPos">Sensor position <select id="sensorPos"></select></label>
+      <div id="sensorStats" role="status"></div>
+    </div>
+  </div>
+  <p class="scanFinding"><strong>Which view should the model request?</strong> I tested 6,736 possible sensor positions. My first approach ranks views by how often they settle the edit when the travellers are planned separately. After one scan, the joint solver checks whether the evidence is sufficient.</p>
+  <div class="scanScores">
+    <div><b>820</b><span>Most information about the room</span></div>
+    <div><b>860</b><span>View chosen using separate routes</span></div>
+    <div><b>872</b><span>Upper bound using all joint solutions</span></div>
+  </div>
+  <p class="scanFinding">Each number counts certified decisions out of 1,024 development worlds. The separate-route method gains 40 decisions in five variants, with ties in the other 59. All three methods use a known set of possible layouts.</p>
+  <div class="replication">
+    <h3>Does the advantage carry over?</h3>
+    <p>On four new floor plans I kept every generated case. The result depends on how the most informative views are tied. Choosing at random among them loses to the route-based method on average. Choosing with the benefit of the correct answers reverses the ranking.</p>
+    <table><caption>Certified decisions per 1,024 worlds</caption><thead><tr><th>One scan</th><th>Development</th><th>New plans</th></tr></thead><tbody>
+      <tr><td>Information · random ties¹</td><td>779.2</td><td>937.9</td></tr>
+      <tr><td>Information · best possible ties</td><td>820</td><td>976</td></tr>
+      <tr><td>Separate routes</td><td>860</td><td>968</td></tr>
+      <tr><td>Joint upper bound</td><td>872</td><td>1,000</td></tr>
+    </tbody></table>
+    <small>¹ Expected count across equally informative scans. These are controlled 2D experiments. The open question is which view a model should choose in a reconstructed 3D building.</small>
+  </div>
+  <details class="rules"><summary>How the one-scan experiment works</summary>
+    <p>Each fixed 2D range sensor casts 72 equally spaced rays out to eight cells. I group layouts that give exactly the same reading. A group counts only if one edit is optimal in every member, or if all are impossible. Information is the entropy of the scan readings, in bits. I break ties for that baseline in its favour using joint solutions. The separate-route selector sees no joint solutions. The upper bound beats the information baseline in 7 of 64 variants.</p>
+    <p>All sensor locations are free in every possible layout. The experiment assumes perfect readings and ignores travel to a sensor. The gap between the upper bound and the information baseline ranges from 4.3 to 6.8 percentage points over five angle and range settings on the development set.</p>
+  </details>
+  <div class="finding">
+    <div class="insChart">
+      <h3>How often can we be certain?</h3>
+      <p>Separate test. Each check reveals one binary fact.</p>
+      <div role="img" aria-label="Out of 1,024 worlds, optimal inspection policies can certify 256 answers without inspecting, 632 with one check, 920 with two, 1,002 with three and 1,024 with four.">
+      <div><b>0</b><i style="--v:25%"></i><strong>25.0%</strong></div>
+      <div><b>1</b><i style="--v:61.72%"></i><strong>61.7%</strong></div>
+      <div><b>2</b><i style="--v:89.84%"></i><strong>89.8%</strong></div>
+      <div><b>3</b><i style="--v:97.85%"></i><strong>97.9%</strong></div>
+      <div><b>4</b><i style="--v:100%"></i><strong>100%</strong></div>
+      </div>
+      <small>Exact limits under a uniform prior over the 16 states. Guessing is excluded.</small>
+    </div>
+    <div class="findText">
+      <h3>Finding a workable move is easier than proving it is minimal.</h3>
+      <p>A policy needs <strong>0.90 inspections</strong> on average to certify any feasible choice or impossibility. For a minimum edit it needs <strong>1.26</strong>. A random inspection order with the same stopping rule takes 2.08 checks. The best fixed order per scene takes 1.30.</p>
+      <p>Planning each trip separately gives an unusable choice in <strong>148 of 1,024</strong> worlds. In 191 matched pairs, changing a single hidden fact leaves both layouts solvable but removes every shared optimum.</p>
+      <a class="textlink" href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/challenge">Methods, instances &amp; scoring ↗</a>
+      <a class="textlink" href="moveless-challenge.zip" download>Download the research code ↓</a>
+    </div>
+  </div>
+  <details class="rules"><summary>Why an object changing position defeats a useful shortcut</summary>
+    <p>If hidden obstacles can only be added, compare the emptiest and fullest compatible layouts. Every action feasible in the fullest also works in the emptiest. If they share a minimum, that choice is optimal in every intermediate layout. The same holds for a shared verdict of impossibility.</p>
+    <p>When an object can occupy either of two sites, neither layout contains the other. In the relocation cases, 607 partial observations with at least two unknowns pass this shortcut. In 50 of them it gives false certainty. Those errors come from seven scene variants. Try the terminal’s mixed layout.</p>
+  </details>
+  <details class="rules"><summary>What the 1,024-world experiment establishes</summary>
+    <p>The cases were deliberately selected to include difficult interactions and controls. They share four floor plans. The counts measure this finite test set and cannot establish generalization to real buildings. The 2,048 unordered pairs differ in one binary fact. Of these, 511 have disjoint optimal answer sets, including 191 in which both layouts permit a solution. All ties count.</p>
+    <p>Each solver computes an exact best inspection policy for the supplied worlds. Selecting the next check based on the previous answer beats the best fixed order in only 6 of 64 variants. A strong comparison therefore needs both baselines. No trained visual model has been evaluated.</p>
+  </details>
+  <div class="original"><div class="chapter">ReSpace pilot &nbsp; / &nbsp; A geometry control</div>
+  <p>My first pilot taught me why a high score can be misleading. A rule using only rectangle overlaps solved all 784 queries. Rejecting every request scored 89.8%. I now use these cases to check geometry before testing route choice and visual evidence. <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/challenge/pilot-audit">Read the audit ↗</a></p></div>
   <div class="two">
     <div>
       <h2>Why <em>nine</em> centimetres?</h2>
@@ -128,7 +239,7 @@
     <article><svg viewBox="0 0 280 140" aria-hidden="true"><g id="boxes"></g></svg><h3>02 &nbsp; Edit</h3><p>Extend ReSpace with a move that keeps the same object and dimensions. Propose several poses and check the space swept by each move.</p></article>
     <article><svg viewBox="0 0 280 140" aria-hidden="true"><g id="verified"></g></svg><h3>03 &nbsp; Verify</h3><p>Check distance, turns and approach space for each journey across placement errors. Return the cheapest valid edit, prove none fits the budget, or ask for another view.</p></article>
   </div>
-  <div class="trial"><h3>The decisive experiment</h3><p>Rank the same candidate edits with and without route checks. Repeat with measured geometry and with geometry estimated from images. This separates mistakes in perception from mistakes in choosing a move.</p></div>
+  <div class="trial"><h3>The decisive experiment</h3><p>Hold the first camera view and the task fixed. Change a hidden feature in some pairs and an irrelevant feature in others. Given one more RGB-D view, can a model choose the angle that resolves the decision? On unseen buildings, compare random views, maximum information and route-based selection at equal camera travel cost. Count both missed changes and needless edits.</p></div>
   <details class="rules"><summary>How I’d score the benchmark</summary>
     <p>Keep related rooms and mirrored layouts together, with entire buildings held out. Include already-solved rooms, impossible requests, trade-offs and occluded scenes. Report valid minimum edits, excess displacement, newly lost trips and mistaken claims of success separately. Average by building.</p>
     <p>For small instances, enumerate all allowed edits and accept every tied minimum. Search paths by position and heading, keeping alternatives that trade distance for fewer turns. Record incomplete searches separately from proven infeasibility.</p>
@@ -147,6 +258,21 @@
 <section class="wrap" id="papers">
   <div class="chapter"><span>05</span> Related work</div>
   <h2>What does MoveLess <em>add?</em></h2>
+  <div class="lit">
+    <div><h3>Near Optimal Bayesian Active Learning for Decision Making</h3><small>Javdani et al. · 2014</small></div>
+    <p>Multiple hidden states can support the same decision. I apply this idea to tied minimum furniture edits and test how much evidence a model needs before acting.</p>
+    <a class="pdf" href="https://proceedings.mlr.press/v33/javdani14.pdf" aria-label="Decision regions paper PDF">PDF ↓</a>
+  </div>
+  <div class="lit">
+    <div><h3>Visibility-Aware Navigation Among Movable Obstacles</h3><small>Muguira-Iturralde et al. · 2022</small></div>
+    <p>Combines looking and moving obstacles for robot navigation. MoveLess asks when the available evidence guarantees a minimum edit for two simultaneous journeys.</p>
+    <a class="pdf" href="https://arxiv.org/pdf/2212.02671" aria-label="Visibility-aware navigation paper PDF">PDF ↓</a>
+  </div>
+  <div class="lit">
+    <div><h3>Multi-Agent Pathfinding</h3><small>Stern et al. · 2019</small></div>
+    <p>Defines conflicts between simultaneous paths. MoveLess asks which physical intervention makes a coordinated schedule feasible, and what must be inspected to choose it.</p>
+    <a class="pdf" href="https://arxiv.org/pdf/1906.08291" aria-label="Multi-agent pathfinding paper PDF">PDF ↓</a>
+  </div>
   <div class="lit">
     <div><h3><a href="https://openreview.net/forum?id=DURKmfhUNV">LivingFlow ↗</a></h3><small>Scene refinement · Under review</small><small>OpenReview may ask for verification.</small></div>
     <p>LivingFlow rewards shorter routes and fewer turns, and checks whole-room success. In <a href="https://openreview.net/pdf?id=DURKmfhUNV#page=24">Table 8</a>, 1,630 movements become feasible and 81 stop passing. I’d require each protected trip to meet its own limits, even with placement error.</p>
@@ -179,13 +305,13 @@
     <div>
       <h2>Four weeks with<br><em>Gradient Spaces.</em></h2>
       <div class="when">Proposed for mid-May to mid-June 2027<br>After Easter · Flexible dates</div>
-      <p><strong>I aim to arrive with a working paper draft, a tested solver and a first set of annotated rooms.</strong> My goal for the visit would be to build and evaluate the first version of the MoveLess benchmark with Prof. Iro Armeni’s <a href="https://gradientspaces.stanford.edu/">Gradient Spaces Lab</a> at Stanford.</p>
+      <p><strong>I aim to arrive with a working paper draft, both reference solvers and a first set of annotated rooms.</strong> My goal for the visit would be to build and evaluate a visual version of the MoveLess benchmark with Prof. Iro Armeni’s <a href="https://gradientspaces.stanford.edu/">Gradient Spaces Lab</a> at Stanford.</p>
       <p>I’d bring routing and verification. I’d especially value the group’s judgment on what a camera can establish about a room, which edits preserve its function, and when a model should request a better view.</p>
     </div>
     <ol class="timeline">
       <li><b>Before the visit</b><h3>Share the draft and baseline</h3><p>I’ll prepare the protocol, document failure cases and send a reproducible example for discussion.</p></li>
       <li><b>Weeks 1–2</b><h3>Design the benchmark together</h3><p>Review cases with the group, agree on functional constraints and mark which clearances can be inferred from each view.</p></li>
-      <li><b>Weeks 3–4</b><h3>Run the comparison and revise</h3><p>Test ReSpace candidate edits on held-out rooms, review failure cases together and revise the paper. Demonstrate transfer to a station concourse if time permits.</p></li>
+      <li><b>Weeks 3–4</b><h3>Run the comparison and revise</h3><p>Compare view choices and ReSpace edits on held-out rooms. Review disagreements together, revise the paper and document which parts of the evaluation can be shared.</p></li>
     </ol>
   </div>
 </div></section>

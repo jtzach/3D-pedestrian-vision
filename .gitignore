@@ -4,3 +4,8 @@ moveless-pilot/local/
 moveless-pilot/cases.csv
 moveless-pilot/summary.json
 moveless-pilot/verification.json
+challenge/joint.json
+challenge/follow-up*.json
+challenge/reference.json
+challenge/predictions.json
+challenge/report.json

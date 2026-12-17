@@ -1,0 +1,59 @@
+{
+  "all": {
+    "worlds": 1024,
+    "entropy": 976,
+    "entropyRandomTie": 937.8619811560989,
+    "proxy": 968,
+    "decision": 1000,
+    "gains": 3,
+    "losses": 2,
+    "infeasible": 448,
+    "alreadyCertain": 40
+  },
+  "byPlan": {
+    "concourse": {
+      "worlds": 256,
+      "entropy": 256,
+      "entropyRandomTie": 243.11688311688312,
+      "proxy": 240,
+      "decision": 256,
+      "gains": 0,
+      "losses": 1,
+      "infeasible": 224,
+      "alreadyCertain": 13
+    },
+    "ward": {
+      "worlds": 256,
+      "entropy": 256,
+      "entropyRandomTie": 256,
+      "proxy": 256,
+      "decision": 256,
+      "gains": 0,
+      "losses": 0,
+      "infeasible": 22,
+      "alreadyCertain": 12
+    },
+    "library": {
+      "worlds": 256,
+      "entropy": 220,
+      "entropyRandomTie": 205.41176470588235,
+      "proxy": 220,
+      "decision": 236,
+      "gains": 2,
+      "losses": 1,
+      "infeasible": 66,
+      "alreadyCertain": 6
+    },
+    "foyer": {
+      "worlds": 256,
+      "entropy": 244,
+      "entropyRandomTie": 233.33333333333334,
+      "proxy": 252,
+      "decision": 252,
+      "gains": 1,
+      "losses": 0,
+      "infeasible": 136,
+      "alreadyCertain": 9
+    }
+  }
+}

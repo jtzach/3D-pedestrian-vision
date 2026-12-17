@@ -4,9 +4,11 @@
 
 Can a vision model recommend the smallest physical change to a room that shortens one journey while keeping other routes open?
 
-This is a research visit proposal by Ioannis Tzachristas, Technical University of Munich. The intended collaboration would extend [ReSpace](https://respace.mnbucher.com/) with object movement and visual evidence checks. The benchmark and visit are proposed.
+This is a research visit proposal by Ioannis Tzachristas, Technical University of Munich. The intended collaboration would extend [ReSpace](https://respace.mnbucher.com/) with object movement and visual evidence checks. The real-scene benchmark and visit are proposed.
 
 ## What runs today
+
+- [The synthetic challenge](challenge/) contains 1,024 worlds from four floor plans, two independent reference solvers and an [inspection policy scorer](challenge/SCORING.md). The [interactive scan experiment](https://jtzach.github.io/3D-pedestrian-vision/#pilot) compares viewpoint selection rules.
 
 - [Four interactive scenarios](https://jtzach.github.io/3D-pedestrian-vision/#scenarios) use a finite geometric search in the browser. The objective is to minimize the number of objects moved, then the total displacement. A valid answer can be zero movement or a finding that no allowed move works.
 - [The development pilot](moveless-pilot/) searches 392 blocked straight routes under two placement conditions. The 784 cases come from 18 rooms. Two solvers agree on the minimum costs. See the [expected results](moveless-pilot/expected/summary.json) and [independent checks](moveless-pilot/expected/verification.json).

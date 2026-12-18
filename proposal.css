@@ -1,5 +1,5 @@
 @font-face{font-family:DM;src:url(fonts/dm-sans-latin.woff2) format('woff2');font-weight:100 1000;font-display:swap}
-@font-face{font-family:Serif;src:url(fonts/instrument-serif-italic-latin.woff2) format('woff2');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-italic-latin.woff2) format('woff2');font-style:italic;font-weight:400;font-display:swap}
 :root{--ink:#123b34;--muted:#526963;--green:#006954;--blue:#3e51b3;--line:#d5dfd9;--cream:#f8f8f3}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);font:16px/1.5 DM,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 html{scroll-behavior:smooth;scroll-padding-top:15px}p,h1,h2,h3,figure{margin:0}a{color:inherit;text-underline-offset:3px}a:hover{color:#c94c1e}a,button{-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ee905a;outline-offset:3px}
@@ -8,7 +8,7 @@ button,summary{cursor:pointer}button{border:0;color:inherit;background:none;font
 header{border-bottom:1px solid var(--line)}nav,footer,.links,.brand,.button,.row,.topline,.readout,.scale,.eye,.modes,.pick,.travel>div,figcaption{display:flex;align-items:center}
 nav{height:68px;justify-content:space-between;font-size:14px;font-weight:550}nav a,.readout a,footer a{text-decoration:none}.links{gap:32px}.brand{gap:10px;font-size:22px;font-weight:730;letter-spacing:-.06em}.button{border:1px solid #aebfb7;gap:12px;padding:7px 15px;border-radius:30px;font-weight:620}.button span{font-size:17px}
 .intro{padding:42px 0 52px}.eyebrow,.kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:720;color:var(--green)}.eyebrow i{display:inline-block;width:8px;height:8px;border-radius:100%;margin-right:5px;background:#ea743e}
-h1,h2,h3{font-weight:550;line-height:1.05;letter-spacing:-.053em;text-wrap:balance}em{font:italic 400 1.09em/1 Serif,Georgia,serif;letter-spacing:-.025em}
+h1,h2,h3{font-weight:550;line-height:1.05;letter-spacing:-.053em;text-wrap:balance}em{font:italic 400 1.09em/1 "Instrument Serif",Georgia,serif;letter-spacing:-.025em}
 h1{font-size:clamp(50px,5.25vw,77px);margin:9px 0 13px}h2{font-size:clamp(42px,4.2vw,60px);margin:13px 0 16px}
 .intro>p,.night .wrap>p,.aim{font-size:clamp(17px,1.42vw,20px);color:var(--muted);max-width:825px;letter-spacing:-.02em;line-height:1.45}
 .green{color:var(--green)}.blue{color:var(--blue)}

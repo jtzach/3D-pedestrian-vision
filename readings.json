@@ -1,0 +1,232 @@
+{
+  "pair": {
+    "west": 0,
+    "lowered": 49,
+    "shelf": 5130
+  },
+  "wide": {
+    "keys": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "pixels": 2569
+  },
+  "views": [
+    {
+      "keys": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixels": 0
+    },
+    {
+      "keys": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "pixels": 5130
+    },
+    {
+      "keys": [
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        2,
+        2
+      ],
+      "pixels": 4146
+    },
+    {
+      "keys": [
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4
+      ],
+      "pixels": 5549
+    }
+  ],
+  "base": {
+    "scores": [
+      0,
+      4,
+      4,
+      0
+    ],
+    "exact": [
+      6,
+      6,
+      6,
+      6
+    ],
+    "hardest": 2,
+    "blindWrong": 2,
+    "unsafeShortcut": true,
+    "common": false,
+    "ends": true,
+    "robust": true,
+    "cost": 1.5,
+    "optima": [
+      [
+        "0,45"
+      ],
+      [
+        "0,-75"
+      ],
+      [
+        "0,45"
+      ],
+      [
+        "0,45"
+      ],
+      [
+        "0,45"
+      ],
+      [
+        "0,-75"
+      ],
+      [
+        "0,45"
+      ],
+      [
+        "0,45"
+      ]
+    ],
+    "guard": [
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      2
+    ]
+  },
+  "all": {
+    "configs": 432,
+    "worlds": 3456,
+    "common": 306,
+    "robust": 432,
+    "endpointClaims": 396,
+    "incorrectEndpointClaims": 90,
+    "targetViolations": 900,
+    "certifiedByView": [
+      2448,
+      2808,
+      3096,
+      2448
+    ],
+    "bestOne": 3096,
+    "blindMAP": 3132,
+    "bestOneMAP": 3276,
+    "twoRequired": 180,
+    "meanQueries": 0.3958333333333333
+  },
+  "strict": {
+    "configs": 216,
+    "worlds": 1728,
+    "common": 90,
+    "robust": 216,
+    "endpointClaims": 180,
+    "incorrectEndpointClaims": 90,
+    "targetViolations": 612,
+    "certifiedByView": [
+      720,
+      1080,
+      1368,
+      720
+    ],
+    "bestOne": 1368,
+    "blindMAP": 1404,
+    "bestOneMAP": 1548,
+    "twoRequired": 180,
+    "meanQueries": 0.7916666666666666
+  },
+  "plusOne": {
+    "configs": 216,
+    "worlds": 1728,
+    "common": 216,
+    "robust": 216,
+    "endpointClaims": 216,
+    "incorrectEndpointClaims": 0,
+    "targetViolations": 288,
+    "certifiedByView": [
+      1728,
+      1728,
+      1728,
+      1728
+    ],
+    "bestOne": 1728,
+    "blindMAP": 1728,
+    "bestOneMAP": 1728,
+    "twoRequired": 0,
+    "meanQueries": 0.0
+  },
+  "ambiguous": {
+    "configs": 126,
+    "worlds": 1008,
+    "common": 0,
+    "robust": 126,
+    "endpointClaims": 90,
+    "incorrectEndpointClaims": 90,
+    "targetViolations": 324,
+    "certifiedByView": [
+      0,
+      360,
+      648,
+      0
+    ],
+    "bestOne": 648,
+    "blindMAP": 684,
+    "bestOneMAP": 828,
+    "twoRequired": 180,
+    "meanQueries": 1.3571428571428572
+  },
+  "diagnostics": {
+    "targetErrorReasons": {
+      "sameLengthOneExtraTurn": 324,
+      "startBlocked": 576
+    },
+    "profilesByFailureCount": {
+      "2": 90,
+      "0": 234,
+      "4": 36,
+      "8": 72
+    },
+    "startRuleCorrect": 3132,
+    "worlds": 3456,
+    "tiedOptima": 0,
+    "mapByView": [
+      3132,
+      3132,
+      3276,
+      3132
+    ]
+  }
+}

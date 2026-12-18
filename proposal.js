@@ -24,7 +24,7 @@ function draw(bits,actual,base){
  for(const x of [0,800])svg+=line([[x,106],[x,194]],'#eff3ea',8);
  for(const [name,b] of Object.entries(boxes)){
    const [x,y,X,Y]=b;
-   svg+=rect(b,name==='shelf'||name==='wing'?'#ddd8c2':'#dfE4da','#a7b3a5',4,'stroke-width="2" filter="url(#shadow)"');
+   svg+=rect(b,name==='shelf'||name==='wing'?'#ddd8c2':'#dfE4da','#a7b3a5',4,'data-item="'+name+'" stroke-width="2" filter="url(#shadow)"');
    if(['panel','console','shelf'].includes(name)){
      for(let k=x+35;k<X-8;k+=35)svg+=line([[k,y+4],[k,Y-4]],'#b8c2b3',1.8);
    }

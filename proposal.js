@@ -156,3 +156,39 @@ plan();comparison();persona();
 byId('voiceTrack')?.addEventListener('playing',()=>{
  setTimeout(()=>scoresFor(70),750);
 },{once:true});
+// Aggregate count per view from phone/edge.json. Compute the separating pixels in this page.
+const maskLoss=[[26,19,13,11,7,7,4,4],[97,32,22,17,14,10,10,6]];
+function renderMasks(){
+ const a=+byId('fieldAngle').value,loss=maskLoss[+byId('strictConfidence').checked];
+ const cam=[...Range.cameras[2].slice(0,2),a];
+ const images=Array.from({length:8},(_,b)=>Range.render(reading,b,cam,96,64,Range.heights));
+ // Each even/odd pair has incompatible optima for the narrow profile. Show the closest pair.
+ let best=Infinity,depth,pixels;
+ for(let i=0;i<8;i+=2) for(let j=1;j<8;j+=2){
+    const hits=[];
+    images[i].forEach((z,k)=>{if(Math.abs(z-images[j][k])>40) hits.push(k)});
+    if(hits.length<best){best=hits.length;pixels=hits;depth=images[i]}
+ }
+ photo('edgeImage',depth,depth);
+ const ctx=byId('edgeImage').getContext('2d');
+ ctx.fillStyle='#ff752a';
+ for(const i of pixels)ctx.fillRect(i%96,Math.floor(i/96),1,1);
+ document.querySelector('.depthInset i').hidden=a>43;
+ byId('lens').textContent=a+'°';
+ byId('maskCount').textContent=loss[a-43];
+ byId('edgeText').textContent=(a===43?'Only the upper-right pixel separates the hardest pair. The depth gap is 48 mm.':'At '+a+'°, '+best+' orange pixels separate the hardest pair.')+' Losses fall from '+loss[0]+' at 43° to '+loss[7]+' at 50°.';
+ for(const [k,b] of document.querySelectorAll('.angleBars button').entries()){
+   b.setAttribute('aria-pressed',String(k+43===a));
+   b.setAttribute('aria-label',(k+43)+' degrees, '+loss[k]+' masks break the guarantee');
+   b.querySelector('b').textContent=loss[k];
+   b.querySelector('i').style.height=(loss[k]/loss[0]*50)+'px';
+ }
+}
+for(let a=43;a<=50;a++){
+ const b=document.createElement('button');
+ b.innerHTML='<b></b><i></i>'+a+'°';
+ b.onclick=()=>{byId('fieldAngle').value=a;renderMasks()};
+ document.querySelector('.angleBars').append(b);
+}
+byId('fieldAngle').oninput=byId('strictConfidence').onchange=renderMasks;
+renderMasks();

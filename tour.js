@@ -9,7 +9,7 @@
     picker=$('#chapters'), captions=$('#spoken'), mute=$('#muteTour'),
     cc=$('#ccTour'), speed=$('#rate'), message=$('#tourMessage');
   const end=Number(seek.max), chapters=cues.filter(c=>c.chapter);
-  const details=[...document.querySelectorAll('#visit details')];
+  const details=[...document.querySelectorAll('main details')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const preview=location.protocol==='file:' && new URLSearchParams(location.search).get('preview')==='1';
   const clamp=t=>Math.max(0,Math.min(end,t));
@@ -22,7 +22,7 @@
   function showScene(scene) {
     const up=['up','watch','shortUp'].includes(scene);
     const down=['down','shortDown','slack','strict','close'].includes(scene);
-    const proposal=['question','observe','compare','choose','evidence','visit'].includes(scene);
+    const proposal=['question','observe','compare','choose','evidence','edge43','edge50','physical','visit'].includes(scene);
     const later=proposal||['narrow','broad','wide','wideBroad'].includes(scene);
     const config={
       move:up?2:down?1:0,shelf:+!['shortUp','shortDown','close'].includes(scene),
@@ -41,7 +41,11 @@
     if (test) persona();
     document.body.dataset.scene=scene;
     details[0].open=scene==='evidence';
-    details[1].open=false;
+    details.slice(1).forEach(d=>d.open=false);
+    const angle=scene==='edge50'||scene==='physical'?50:43;
+    if (+$('#fieldAngle').value!==angle||$('#strictConfidence').checked) {
+      $('#fieldAngle').value=angle;$('#strictConfidence').checked=false;renderMasks();
+    }
   }
 
   // Frame the active figure above the controls, with a tighter crop on phones.
@@ -73,6 +77,12 @@
     } else if (scene==='evidence') {
       const test=range('#visit details summary','#visit details p');
       dest=test.start-Math.max(18,(free-test.size)*.30);
+    } else if (scene==='edge43'||scene==='edge50') {
+      const field=range('#field h2','.fieldNote'),panel=range('#maskPanel');
+      dest=fits(field)?center(field):fits(panel)?center(panel):Math.min(center(range('.maskResult')),range('.maskMetric').start-12);
+    } else if (scene==='physical') {
+      const checks=range('#physical');
+      dest=center(fits(checks)?checks:range('#physical article'));
     } else if (scene==='visit') {
       dest=center(range('.goal'));
     } else {
@@ -170,7 +180,7 @@
   function toggle() {
     if (guide.hidden) {
       snapshot={values:{...state},widths:$('#widths').checked,wide:$('#wider').checked,
-        open:details.map(el=>el.open)};
+        angle:$('#fieldAngle').value,strict:$('#strictConfidence').checked,open:details.map(el=>el.open)};
       guide.hidden=false;
       button.setAttribute('aria-expanded','true');
       play.focus({preventScroll:true});
@@ -194,6 +204,7 @@
     document.body.style.removeProperty('--tour-height');
     Object.assign(state,snapshot.values);
     $('#widths').checked=snapshot.widths;$('#wider').checked=snapshot.wide;
+    $('#fieldAngle').value=snapshot.angle;$('#strictConfidence').checked=snapshot.strict;renderMasks();
     details.forEach((el,i)=>el.open=snapshot.open[i]);
     plan();comparison();persona();playIcon();
     button.focus({preventScroll:true});

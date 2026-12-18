@@ -12,7 +12,7 @@
 </head>
 <body>
 <header><nav class="wrap"><a class="brand" href="#top"><img src="mark.svg" alt="" width="34" height="34">MoveLess</a>
-<div class="links"><a href="#demo">Try the room</a><a href="#vision">Camera test</a><a href="#visit">Proposal</a></div>
+<div class="links"><a href="#demo">Try the room</a><a href="#vision">Camera test</a><a href="#visit">Proposal</a><a href="#field">Field evidence</a></div>
 <a class="button" href="moveless-study.zip" download>Study code <span>↓</span></a></nav></header>
 <main id="top">
 <section class="wrap intro" id="demo">
@@ -74,7 +74,7 @@
 <article><h3>Compare the edits</h3><p>Extend <a href="https://arxiv.org/pdf/2506.02459">ReSpace</a> with fixed-size, identity-preserving slides. For each plausible room, find all minimum moves that respect both trips.</p></article>
 <article><h3>Choose a view</h3><p>Look where plausible rooms disagree on the best move. Compare with geometric coverage, route-aware views and exact search. Track wrong moves and abstentions together.</p></article>
 </div>
-<div class="goal"><div class="eyebrow">Proposed four-week visit<br>May–June 2027 · Flexible</div><p>I would arrive with a working draft, a route solver and paired examples. With the group, I would check occlusion and geometry in real buildings, test on held-out rooms and document when the method fails.</p></div>
+<div class="goal"><div class="eyebrow">Proposed four-week visit<br>May–June 2027 · Flexible</div><p>I would arrive with a draft and a working solver. With site approval, we would survey six rooms, check both routes with floor templates before and after each slide, and count wrong moves and deferrals. <a href="#field">See the pilot data ↓</a></p></div>
 <details><summary>What has been verified so far?</summary>
 <p>In one synthetic room, I varied widths, endpoints and turn limits across 432 requests. For 90 of 216 strict requests, checking only the least and most obstructed layouts missed a change in the minimum. A fixed desk camera matched the best one-view policy in this sweep. I designed the separate width example afterward to expose that shortcut.</p>
 <p>A simple rule checking both one-turn paths solved all 3,456 fully specified cases. I then added a hidden cart. Both layouts start with two turns. The cheaper move forces a third turn in just one layout, even though their entrance images are identical. <a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/cart.cjs">Reproduce this case ↗</a></p>
@@ -84,6 +84,43 @@
 <details><summary>What would this add to existing work?</summary>
 <p><a href="https://hauserlab.web.illinois.edu/papers/RSS2013_MinimumConstraintDisplacement.pdf">Minimum displacement planning</a> already optimizes movement. <a href="https://openreview.net/forum?id=DURKmfhUNV">LivingFlow</a> evaluates circulation, including turns. <a href="https://arxiv.org/pdf/2602.20055">CoReLIN</a> combines exploration and relocation. The proposed benchmark asks which observation establishes the smallest shared edit when a hidden surface changes another journey’s alternatives.</p>
 <p>With the correct map, classical search solves this example. If a simple view of the routes performs as well on new rooms, that is the method I would use.</p>
+</details>
+</section>
+<section class="wrap field" id="field">
+<div class="eyebrow">03 &nbsp; / &nbsp; Recorded data · Simulated decisions</div>
+<h2>Can <em>one pixel</em> change the move?</h2>
+<p class="aim">A wider view reveals more of the shelf. Try it with the 50 cm blue route and 192 confidence maps from 12 <a href="https://github.com/apple/ARKitScenes/blob/main/DATA.md">ARKitScenes</a> visits. Each map tells us which simulated readings to discard.</p>
+<div id="maskPanel">
+  <figure>
+    <div class="row"><b>Desk camera</b><span>±2 cm depth error</span></div>
+    <div class="depthInset"><canvas id="edgeImage" width="96" height="64" aria-label="Synthetic desk depth with separating pixels in orange"></canvas><i aria-hidden="true"></i></div>
+    <div class="row"><label for="fieldAngle">Field of view</label><b id="lens">43°</b></div>
+    <input type="range" min="43" max="50" value="43" id="fieldAngle" step="1">
+  </figure>
+  <div class="maskResult">
+    <div aria-live="polite" aria-atomic="true">
+      <div class="maskMetric"><strong id="maskCount">26</strong> / 192 <span>masks break the guarantee</span></div>
+      <p id="edgeText"></p>
+    </div>
+    <div class="angleBars" role="group" aria-label="Masks that break the guarantee by field of view. Select an angle."></div>
+    <label class="caption"><input type="checkbox" id="strictConfidence"> Keep only high-confidence pixels</label>
+  </div>
+</div>
+<p class="fieldNote">A lost guarantee means two plausible rooms could require different moves. The camera angles are an exploratory sweep. The masks come from real phones. The furniture and depth errors are modeled.</p>
+<details id="math"><summary>How many missing pixels can we tolerate?</summary>
+<p>Group together layouts that share no optimal answer, including ties and the possibility that no slide works. A pixel separates that group if its predicted depths span more than twice the error bound ε. No retained reading there could fit every layout.</p>
+<p class="formula">κ = min<sub>K</sub> |{ i &nbsp;∣&nbsp; max<sub>K</sub> z<sub>i</sub> − min<sub>K</sub> z<sub>i</sub> &gt; 2ε }|</p>
+<p>For a given room, take the minimum over conflicting groups K containing it. Fewer than κ arbitrary missing pixels always leave a common best answer among the surviving layouts. At κ, some pattern of loss can hide the conflict. If one rectangle must cover the lost pixels, replace the count by its tight bounding area.</p>
+<p>That distinction reverses the best camera in a synthetic gallery. With a budget of 614 missing pixels, the forward view guarantees 4 of 16 decisions against scattered losses and 16 of 16 against a single rectangle. Turning 30° guarantees 8 of 16 under either rule.</p>
+</details>
+<div id="physical" class="plan">
+  <article><div class="eyebrow">Stanford · Original scans</div><h3>Points inside 3 of 12 paths</h3><p>In two <a href="https://openaccess.thecvf.com/content_cvpr_2016/papers/Armeni_3D_Semantic_Parsing_CVPR_2016_paper.pdf">Stanford rooms</a>, boxes predicted 12 clear paths. Three contained measured points. One gap shrank from 72 to 62.4 cm. A point may be noise. We need an independent survey.</p></article>
+  <article><div class="eyebrow">THÖR · Walking tracks</div><h3>No matched trips</h3><p>In two <a href="https://doi.org/10.5281/zenodo.3382145">motion-capture runs</a>, no complete trip repeated with the same person and ordered stops under our rules. We would mark endpoints on the floor and log them separately.</p></article>
+  <article><div class="eyebrow">Proposed · Six rooms</div><h3>Measure the same trip twice</h3><p>Two development rooms, four held out. Record each as found and with a reversible offset. Three views and three repeats give 108 depth captures. Check both routes for each of 24 requests.</p></article>
+</div>
+<details><summary>Which datasets can test each claim?</summary>
+<p>The original Stanford audit covered 109 overlapping lines at 70 cm width. Of 61 detours, none could be straightened by an eligible slide. We would report the yield of naturally occurring cases separately from staged edits.</p>
+<p><a href="https://rescan.cs.princeton.edu/">Princeton Rescan</a> already tracks rearranged objects in 13 real spaces. We would use <a href="https://arxiv.org/abs/1702.01105">2D-3D-S</a> to test view choice on registered images, <a href="https://waldjohannau.github.io/RIO/">3RScan</a> to check object motion across visits and the <a href="https://doi.org/10.25835/gkytjesg">Hannover entrance hall</a> to test a change of layout. Our proposed collection adds permitted chair slides, fixed endpoints and independent physical checks on both routes.</p>
 </details>
 </section>
 </main>

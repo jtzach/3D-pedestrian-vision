@@ -115,19 +115,34 @@ function comparison(){
  byId('cameraNote').textContent=['The camera sees the chair. It cannot see which route remains open behind the booth. No method can always pick the minimum from this image alone.','The second position reveals the end of the shelf. One view here distinguishes the two rooms and settles the choice.','Lowering the booth from 1.60 m to 78 cm exposes the shelf from the original position. The floor plan is identical. The visual evidence changes.'][state.view];
  sync();
 }
-function persona(){
- const result=MoveLess.solve({...reading,guard:[[475,230],[585,435],state.profile]});
- const wide=byId('wider').checked;
- const scores=Range.cameras.slice(1).map((cam,index)=>{
-    if(index===1&&wide)cam=[cam[0],cam[1],50];
+// The second experiment has two footprints and four fixed camera settings.
+// Changing the footprint changes the planner's answer, not the depth images.
+const profileScores=new Map();
+let imageGroups;
+function scoresFor(width){
+ if(profileScores.has(width))return profileScores.get(width);
+ const result=MoveLess.solve({...reading,guard:[[475,230],[585,435],width]});
+ if(!imageGroups){
+   const desk=Range.cameras[2];
+   imageGroups=[...Range.cameras.slice(1),[desk[0],desk[1],50]].map(cam=>{
     const groups=new Map();
-    for(const w of result.worlds){
+    result.worlds.forEach((w,i)=>{
       const key=Range.render(reading,w.bits,cam).join(',');
       if(!groups.has(key))groups.set(key,[]);
-      groups.get(key).push(w);
-    }
-    return [...groups.values()].reduce((s,g)=>s+(MoveLess.shared(g).resolved?g.length:0),0);
- });
+      groups.get(key).push(i);
+    });
+    return [...groups.values()];
+   });
+ }
+ const counts=imageGroups.map(groups=>groups.reduce((sum,g)=>
+    sum+(MoveLess.shared(g.map(i=>result.worlds[i])).resolved?g.length:0),0));
+ profileScores.set(width,counts);
+ return counts;
+}
+function persona(){
+ const wide=byId('wider').checked;
+ const [shelf,desk,cabinet,widerDesk]=scoresFor(state.profile);
+ const scores=[shelf,wide?widerDesk:desk,cabinet];
  byId('ranking').innerHTML=['Shelf','Desk wing','Cabinet'].map((name,i)=>'<div><span>'+name+'</span><i><u style="width:'+scores[i]*12.5+'%"></u></i><b>'+scores[i]+' / 8</b></div>').join('')+'<p>'+(state.profile===50?'The desk wing always leaves enough space. The shelf decides whether blue can turn just once.':'Even the short shelf blocks one turn option. The desk wing decides whether the other option exists before the slide.')+'</p>';
  if(wide)byId('ranking').querySelector('p').textContent='The wider desk view now sees both edges. One fixed camera works for either width. This is why the benchmark must control the field of view.';
  sync();
@@ -137,3 +152,7 @@ byId('widths').addEventListener('change',plan);
 byId('wider').addEventListener('change',persona);
 byId('reset').addEventListener('click',()=>{Object.assign(state,{move:1,shelf:1,wing:0,slack:0});byId('widths').checked=false;plan()});
 plan();comparison();persona();
+// Prepare the other footprint while the first part of the narration plays.
+byId('voiceTrack')?.addEventListener('playing',()=>{
+ setTimeout(()=>scoresFor(70),750);
+},{once:true});

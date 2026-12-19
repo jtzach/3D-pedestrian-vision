@@ -59,3 +59,7 @@ details{border-top:1px solid var(--line)}summary{padding:16px 0;font-weight:600}
 #physical h3{margin-top:10px;line-height:1.15}
 @media(max-width:850px){#maskPanel figure{padding:15px}.maskResult{padding:19px}.maskResult p{font-size:15px}.maskMetric span{font-size:16px}.field{padding-top:30px}}
 @media(max-width:665px){#maskPanel{grid-template-columns:1fr;margin-top:18px}#maskPanel figure{display:grid;grid-template-columns:42% 1fr;gap:5px 16px}#maskPanel figure .row:first-child{display:block;font-size:13px}#maskPanel figure .row:first-child span{display:block;font-size:12px;color:var(--muted)}.depthInset{grid-area:1/1/4/2}.depthInset i{width:16px;height:16px;right:-6px;top:-6px}.maskResult{padding:14px}.maskMetric{font-size:17px}.maskMetric strong{font-size:33px}.maskMetric span{margin-left:4px;font-size:14px}.maskResult p{min-height:0;font-size:14px}.angleBars{margin:8px 0}.angleBars button{font-size:11px}.angleBars b{font-size:13px}.field .formula{font-size:16px;padding:9px}.fieldNote{font-size:13px}}
+
+.atlasJump{border-top:1px solid var(--line);padding:24px 0 34px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.atlasJump h3{margin-top:8px;font-size:23px}.atlasJump a{color:var(--green);font-size:14px;font-weight:650;display:inline-block;margin:4px 16px 4px 0}
+@media(min-width:851px) and (max-width:1020px){nav .links{gap:15px}}

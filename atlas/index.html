@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoveLess · Geometry lab</title>
+<meta name="description" content="Test eight indoor route problems, explore Iro Armeni’s research and trace the geometry behind the smallest furniture move.">
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="lab.css">
+<script defer src="data.js"></script><script defer src="draw.js"></script><script defer src="lab.js"></script></head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="../"><img src="../mark.svg" alt="" width="31" height="31">MoveLess</a><nav aria-label="Lab">
+<a data-page="rooms" href="#rooms">Challenge rooms</a><a data-page="guides" href="#guides">Guided demos</a><a data-page="papers" href="#papers">Research map</a></nav><a class="back" href="../">Proposal ↗</a></div></header>
+<main class="wrap">
+<section id="rooms" hidden>
+<div class="intro"><div class="eyebrow">01 &nbsp; / &nbsp; Synthetic experiments</div><h1>One edit. <em>Three journeys.</em></h1>
+<p>Make the green journey straight. Preserve both distance and turns on the other two. Move as few objects as possible, then minimize the total distance they slide.</p></div>
+<div class="rooms strip" aria-label="Choose a room"></div>
+<div class="mainGrid">
+<div class="planShell"><div class="eyebrow row"><span id="planTitle">Plan view</span><span>10 × 7.2 m</span></div>
+<div id="plan"></div>
+<div class="mapButtons row"><div class="strip" id="tripButtons"></div><label><input id="widths" type="checkbox"> Show widths</label></div>
+</div>
+<div class="decide"><div class="eyebrow" id="caseNo"></div><h2 id="question"></h2><p id="brief"></p>
+<div id="variant" class="strip"></div><div id="options"></div>
+<details id="manual"><summary>Try your own two moves</summary>
+<label class="row" for="customA">A <b id="valA"></b></label><input id="customA" type="range" min="-90" max="90" value="0" step="10">
+<label class="row" for="customB">B <b id="valB"></b></label><input id="customB" type="range" min="-90" max="90" value="0" step="10">
+<label><input id="reverse" type="checkbox"> Move B before A</label><p>Choose either order. The live solver checks the sweep before planning all three trips.</p>
+</details>
+<div id="railControls" hidden>
+<label for="railPos" class="row">Slide on the rail <b id="railVal"></b></label><input type="range" id="railPos" min="-90" max="78" value="0" step=".5">
+<label for="err" class="row">Placement error <b id="errVal"></b></label><input type="range" id="err" min="0" max="6" step=".5" value="0">
+<div id="bands"></div><p class="tiny">Positive slides point down. The ends of the rail are included. A command must tolerate its full error range.</p>
+</div>
+<div id="score" aria-live="polite"></div><button id="solution" class="cta" aria-expanded="false">Reveal the optimum</button>
+</div></div>
+<div class="explanation" id="verdict" hidden></div>
+<div class="landscape" hidden id="lattice"><div><div class="eyebrow">Exhaustive search · 19 × 19</div><h2>Which pairs work?</h2>
+<p>Select any square to try a command pair. Columns change A, rows change B. Both run from −90 to +90 cm in 10 cm steps. Positive values point down or right. The centre leaves both objects in place.</p>
+<div class="key"><i></i> Fails the sweep or aisle <i></i> Clears the aisle <i></i> Protects both <i></i> Minimum</div><p id="probe"></p></div><div id="matrix"></div></div>
+<details id="rules"><summary>What exactly did the solver check?</summary><p id="rule"></p>
+<p>The three trips occur separately. Square footprints move on a four-neighbour, 5 cm grid. Each protected trip gets its original shortest distance and the fewest quarter turns at that distance as independent upper bounds. The solver searches for any path that respects both. The target must become straight. Every object must clear its entire slide in the chosen order. Touching is allowed. Clearances are geometric assumptions.</p>
+<p id="verify"></p><p><a href="experiments.zip" download>Download the synthetic problems, solvers and independent checker ↓</a></p></details>
+<div class="next"><a href="#guides/rail">Play the geometry walkthrough ↗</a><a href="#papers">Explore related problems ↗</a></div>
+</section>
+<section id="guides" hidden>
+<div id="guideIntro" class="intro"><div class="eyebrow">02 &nbsp; / &nbsp; Research walkthroughs</div>
+<h1>What does each <em>tool resolve?</em></h1>
+<p>Follow the research from scanning a room to checking a move. Each five-minute guide has narration, diagrams and controls. The examples distinguish code tests from illustrations. Start with any question.</p></div>
+<div id="player" hidden>
+<div class="stepNav row"><a href="#guides">← All demos</a><select id="guideChoice" aria-label="Choose another demonstration"></select></div>
+<div class="deck"><div class="screen">
+<div class="row"><span id="guideTag"></span><span id="part"></span></div>
+<div id="drawing"></div>
+<div id="callout"></div></div>
+<div class="spoken"><div class="eyebrow" id="guideName"></div><h2 id="sceneTitle"></h2><div id="cc"></div>
+<div class="sceneNav row"><button id="prev" aria-label="Previous scene">←</button><div id="dots"></div><button id="after" aria-label="Next scene">→</button></div>
+</div></div>
+<div class="controls">
+<div class="actions"><button id="play" class="cta">▶ Play</button><button id="rewind" aria-label="Back 10 seconds">−10</button><button id="forward" aria-label="Forward 10 seconds">+10</button></div>
+<label class="clock"><span id="time">0:00</span><input id="seek" aria-label="Playback position" type="range" min="0" max="300" step=".1" value="0"><span>5:00</span></label>
+<div class="actions"><button id="captions" aria-label="Captions" aria-pressed="true">CC</button><button id="mute">Mute</button><select id="speed" aria-label="Narration speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></div>
+<audio id="voice" preload="metadata"></audio><div id="errAudio" role="status"></div>
+<div class="row info"><span>AI narration · Kokoro · Original teaching diagrams</span><a id="download" download>MP3 ↓</a></div>
+<div id="evidence"></div>
+<details><summary>Chapters and transcript</summary><div id="transcript"></div></details><div class="next"><a href="#rooms">Test the challenge rooms ↗</a><a id="nextTour"></a></div>
+</div><div id="library"></div>
+</section>
+<section id="papers" hidden>
+<div class="intro"><div class="eyebrow">03 &nbsp; / &nbsp; A selective literature review</div>
+<h1>The geometry <em>behind the move.</em></h1>
+<p>What changes when an obstacle must stay in the room? A relocated object can block the route it was meant to help. Read the mathematical problems and the experimental work side by side.</p></div>
+<div class="formula"><div><div class="eyebrow">Our question</div><h2>Which view establishes a minimum?</h2>
+<p>Each plausible room has a set of best legal edits. If these sets overlap, one answer can satisfy every remaining room. Otherwise we need evidence or a deferral.</p></div>
+<div><div class="math">C(B) = ⋂<sub>g ∈ B</sub> A(g)</div><p>Keep all ties. Distinguish an empty intersection from shared evidence that no legal edit exists.</p><a href="#guides/graph">See the scene graph ↗</a></div></div>
+<details><summary>Why a continuous slide can be solved with finitely many checks</summary><div id="proof"></div></details>
+<div class="finder"><input id="search" type="search" placeholder="Search papers, names or problems" aria-label="Search the research map"><select id="group" aria-label="Area of research"></select><span id="count" aria-live="polite"></span></div>
+<div id="results"></div>
+</section>
+</main><footer class="wrap">MoveLess &nbsp; / &nbsp; Ioannis Tzachristas · Technical University of Munich <a href="https://gradientspaces.stanford.edu/research">Gradient Spaces publications ↗</a></footer>
+</body></html>

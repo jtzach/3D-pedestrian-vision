@@ -26,7 +26,7 @@ function diagram(a,n=0,course=''){
  const arrow=(x,y,dx,dy,c=warm)=>{const a=Math.atan2(dy,dx),e=x+dx,f=y+dy;line('M'+x+' '+y+'L'+e+' '+f,c,4);for(const h of [-.57,.57])line('M'+e+' '+f+'l'+(-13*Math.cos(a+h))+' '+(-13*Math.sin(a+h)),c,4)};
  if(one('rail','bandroute','window','events','railproof','bothbands','robust','order','orderB','sweep')&&course!=='respace'){
     const order=one('order','orderB','sweep'),r=rooms[order?3:5];
-    const o=r.options[order?(a==='order'||!high?0:3):(a==='rail'?3:a==='bandroute'?0:a==='robust'?3:4)];
+    const o=a==='robust'&&high?held(r,-82):r.options[order?(a==='order'||!high?0:3):(a==='rail'?3:a==='bandroute'?0:a==='robust'?3:4)];
     s+='<g transform="translate(0 42) scale(.412)">'+floor(r,o,-1,a==='bandroute').replace('<svg ','<svg width="1016" height="736" style="width:1016px;height:736px;max-height:none" ')+'</g>';
     if(order){
       label('INTERLOCKING CARTS');tag(529,110,184,'B   →   70 cm',high?mint:white);
@@ -187,8 +187,8 @@ function diagram(a,n=0,course=''){
        const d='M48 124H124V74H210V124H290V74H370V124H456V74H589';
        guided(d,a==='detour'?warm:fog);dot(48,124,8,white);dot(589,74,8,white);
        txt(320,166,'10.40 m   /   10 turns',warm,20);
-       guided('M48 242V210H589V242',a==='alternate'?mint:fog);
-       dot(48,242,8,white);dot(589,242,8,white);
+       guided('M48 260V189H589V210',a==='alternate'?mint:fog);
+       dot(48,260,8,white);dot(589,210,8,white);
        txt(320,290,'10.70 m   /   2 turns',mint,20)
      }
    }

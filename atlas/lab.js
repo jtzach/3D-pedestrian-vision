@@ -164,11 +164,11 @@ $('solution').onclick=()=>{
 };
 $('proof').innerHTML='<p>Fix a walking graph. Let E be a convex region swept by a traveller on one edge and O a convex podium at its initial position. A translation t along unit direction u blocks the edge exactly when t u falls inside E ⊕ (−O), using the interior for collision when contact is legal.</p><p>A straight line cuts a convex set in an interval. Gather the endpoints for every edge and footprint, the direct strip, the first furniture collision and the rail limits. Between consecutive events every edge keeps its status. Check one representative per open interval plus every event point. With m distinct endpoints this takes at most 2m − 1 graph checks including the bounds.</p><p>In the <a href="#rooms/rail">rail experiment</a> there are 35 events. Feasible slides are [−90, −80] and [75, 78] cm. With ±δ cm placement error, each [a,b] becomes [a+δ,b−δ], or vanishes if its ends cross. If another piece moves, changing the order can change the events. This argument assumes a fixed route graph and one translating convex object.</p>';
 
-let current=null,stage=-1,cue=-1,timer,token=0;
+let current=null,stage=-1,cue=-1,timer;
 const voice=$('voice');
 let flat=[];
+$('guideChoice').innerHTML=guides.map((g,i)=>'<option value="'+g.id+'">'+pad(i+1)+' · '+esc(g.title)+'</option>').join('');
 function createLibrary(){
- $('guideChoice').innerHTML=guides.map((g,i)=>'<option value="'+g.id+'">'+pad(i+1)+' · '+esc(g.title)+'</option>').join('');
  $('library').innerHTML=[...new Set(guides.map(g=>g.section))].map(group=>'<h2>'+esc(group)+'</h2><div class="shelf">'+guides.filter(g=>g.section===group).map(g=>
  '<a href="#guides/'+g.id+'" class="tile"><div class="mini">'+diagram(g.art,2,g.id)+'</div><div class="face"><div class="eyebrow">'+esc(g.status)+'</div><h3>'+esc(g.title)+'</h3><p>'+esc(g.question)+'</p><div class="row"><span>▶ &nbsp; 5:00</span><span>'+g.year+' ↗</span></div></div></a>').join('')+'</div>').join('');
 }

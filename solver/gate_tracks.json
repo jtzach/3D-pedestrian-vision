@@ -1,0 +1,19 @@
+{
+  "intrinsics": [320, 320, 320, 180],
+  "targets": [
+    {"from": "EastN", "to": "Upper", "xyz": [-3, -0.5, 7]},
+    {"from": "EastS", "to": "Lower", "xyz": [3, -0.5, 7]}
+  ],
+  "tracks": [
+    [
+      {"frame": 100, "shot": "a", "pixel": [240, 140]},
+      {"frame": 101, "shot": "a", "pixel": [320, 140], "state": "blocked"},
+      {"frame": 102, "shot": "a", "pixel": [400, 140]}
+    ],
+    [
+      {"frame": 103, "shot": "b", "pixel": [240, 140]},
+      {"frame": 104, "shot": "b", "pixel": [320, 140], "state": "open"},
+      {"frame": 105, "shot": "b", "pixel": [400, 140]}
+    ]
+  ]
+}

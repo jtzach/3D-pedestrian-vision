@@ -1,159 +1,182 @@
 <!doctype html>
-<html lang="en">
+<html lang="el">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MoveLess · Which view changes the right move?</title>
-<meta name="description" content="A research proposal by Ioannis Tzachristas. Find the smallest furniture move that improves one route while protecting another, using partial 3D observations.">
-<meta name="theme-color" content="#f8f8f3">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="proposal.css"><link rel="stylesheet" href="tour.css">
-<script defer src="measure.js"></script><script defer src="reading.js"></script><script defer src="depth.js"></script><script defer src="proposal.js"></script>
-<script defer src="tour-cues.js"></script><script defer src="tour.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Πώς αναγνωρίζουμε από ένα βίντεο ποιοι χώροι ενός κτιρίου επικοινωνούν; Ερευνητική πρόταση για το Route Plan του Spatial4D-Bench με δύο διαδραστικά παραδείγματα.">
+  <title>Ποια είναι η πρώτη στροφή; | Ιωάννης Τζαχρήστας</title>
+  <link rel="icon" type="image/svg+xml" href="route.svg">
+  <link rel="stylesheet" href="proposal.css?v=el1">
+  <script defer src="station.js?v=el1"></script>
+  <script defer src="search.js?v=el1"></script>
+  <script defer src="visits.js?v=el1"></script>
 </head>
 <body>
-<header><nav class="wrap"><a class="brand" href="#top"><img src="mark.svg" alt="" width="34" height="34">MoveLess</a>
-<div class="links"><a href="#demo">Try the room</a><a href="#vision">Camera test</a><a href="#visit">Proposal</a><a href="#field">Field evidence</a><a href="atlas/">Geometry lab ↗</a></div>
-<a class="button" href="moveless-study.zip" download>Study code <span>↓</span></a></nav></header>
-<main id="top">
-<section class="wrap intro" id="demo">
-<div class="eyebrow"><i></i> Research proposal &nbsp; / &nbsp; Ioannis Tzachristas · TUM</div>
-<h1>How far should <em>one chair</em> move?</h1>
-<p>Find the smallest slide that makes the <b class="green">green route</b> straight, without adding distance or turns to the <b class="blue">blue route</b>. Can a partial 3D scan tell us which way to move?</p>
-<button id="tour" hidden aria-controls="guide" aria-expanded="false" title="Five-minute guided tour with AI narration">
-  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2.4a1 1 0 0 1 1.5-.86l9.4 5.6a1 1 0 0 1 0 1.72l-9.4 5.6A1 1 0 0 1 3 13.6Z"/></svg>
-  <span>Play guided tour</span><small>5:00</small>
-</button>
-<div class="stage">
-  <div class="visual">
-    <div class="topline"><span>Reading room <small>· Synthetic</small></span><label class="caption"><input type="checkbox" id="widths"> Show clearances</label></div>
-    <svg id="map" role="img" aria-label="Two journeys through a reading room" viewBox="-12 -12 824 504"></svg>
-    <div class="modes" role="group" aria-label="Chair displacement"><button data-move="0">Before</button><button data-move="1">45 cm ↓</button><button data-move="2">75 cm ↑</button></div>
-  </div>
-  <div class="explain">
-    <div aria-live="polite" aria-atomic="true">
-      <div class="kicker" id="state"></div>
-      <h2 id="verdict"></h2>
-      <p id="reason"></p>
-      <div class="travel"><div><i class="dot"></i>Green<span>70 cm</span><b id="a"></b></div>
-      <div><i class="dot purple"></i>Blue<span>60 cm</span><b id="b"></b></div></div>
+  <header><nav class="wrap" aria-label="Πλοήγηση">
+    <a class="brand" href="#top"><img src="route.svg" width="34" height="34" alt=""> Ιωάννης Τζαχρήστας</a>
+    <span class="uni">Πολυτεχνείο Μονάχου · TUM</span>
+    <a class="jump" href="#task">Βίντεο</a><a class="jump" href="#method">Μέθοδος</a><a class="jump" href="#study">Πείραμα</a><a class="jump" href="#benchmarks">Αξιολόγηση</a><a class="jump" href="#armeni">Εργασίες</a>
+    <a class="code" href="https://github.com/jtzach/3D-pedestrian-vision">Κώδικας <span aria-hidden="true">↗</span></a>
+  </nav></header>
+  <main id="top" class="wrap">
+    <div class="hero">
+      <section class="lead">
+        <p class="eyebrow">Ερευνητική πρόταση <b>/</b> Όραση υπολογιστών</p>
+        <h1>Η τελευταία πύλη αλλάζει την <em>πρώτη στροφή.</em></h1>
+        <p class="aim">Στο ρολόι βλέπεις δύο παρόμοια παγκάκια. Προς τα πού στρίβεις; Η απάντηση εξαρτάται από το ποια πύλη θα βρεις ανοιχτή πιο κάτω. Στόχος μου είναι να βελτιώσω την ακρίβεια στο <strong>Route Plan</strong> του <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a>, ελέγχοντας ολόκληρη τη διαδρομή πριν επιλέξω την πρώτη στροφή.</p>
+        <div class="scores">
+          <div class="scoretitle">Πλήρως σωστές διαδρομές <a href="https://arxiv.org/html/2601.00092v2#S4.T2" aria-label="Wang και συνεργάτες, Πίνακας 2">Wang κ.ά., Πίνακας 2 ↗</a></div>
+          <div class="score"><span>GPT-5</span><div class="track"><i style="width:32.83%"></i></div><b>32,83%</b></div>
+          <div class="score"><span>Άνθρωπος</span><div class="track"><i style="width:91.67%"></i></div><b>91,67%</b></div>
+          <small>Δημοσιευμένες επιδόσεις. Η ανθρώπινη επίδοση είναι η καλύτερη σε δείγμα ερωτήσεων. Η προτεινόμενη μέθοδος δεν έχει ακόμη βαθμολογηθεί στο πλήρες σύνολο.</small>
+        </div>
+      </section>
+      <section class="demo" aria-label="Διαδραστική προσομοίωση σταθμού">
+        <div class="demotop">
+          <span class="eyebrow">Προσομοίωση σταθμού</span>
+          <button type="button" id="swap" title="Άνοιξε την άλλη πύλη και κλείσε την πρώτη">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Αλλαγή πυλών
+          </button>
+        </div>
+        <p class="prompt">Στο ρολόι στρίψε <b id="a">?</b> προς το παγκάκι. Μετά στρίψε <b id="b">?</b> προς την πύλη και συνέχισε ως την αποβάθρα.</p>
+        <div id="map"><canvas id="scene" width="1600" height="928" role="img" aria-label="Δύο παγκάκια οδηγούν σε διαφορετικές πύλες. Μόνο η μία οδηγεί στην αποβάθρα."></canvas>
+          <button id="replay" type="button" aria-label="Επανάληψη διαδρομής" title="Επανάληψη διαδρομής"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+        </div>
+        <div class="demobottom">
+          <div class="tabs" role="group" aria-label="Τρόπος επιλογής διαδρομής"><button type="button" id="greedy" aria-pressed="false">Καλύτερη οπτική αντιστοίχιση</button><button type="button" id="whole" aria-pressed="true">Έλεγχος όλης της διαδρομής</button></div>
+          <p id="verdict" aria-live="polite"></p>
+          <details id="trace"><summary>Πώς επιλέχθηκε η διαδρομή;</summary><div>
+            <p>Οι υποθετικές βαθμολογίες δείχνουν πόσο ταιριάζει κάθε παγκάκι στην περιγραφή. Παραμένουν ίδιες όταν αλλάζεις τις πύλες.</p>
+            <table><thead><tr><th>Στροφές</th><th>Βαθμός</th><th>Πύλη</th></tr></thead><tbody id="pairs"></tbody></table>
+            <p id="count"></p>
+          </div></details>
+        </div>
+      </section>
     </div>
-    <div class="changes"><div class="row"><strong>Change the room</strong><button class="plain" id="reset">Reset ↺</button></div>
-      <div class="row"><span>Shelf</span><div class="pick" role="group" aria-label="Shelf"><button data-shelf="0">Short</button><button data-shelf="1">Long</button></div></div>
-      <div class="row"><span>Desk wing</span><div class="pick" role="group" aria-label="Desk wing"><button data-wing="0">Short</button><button data-wing="1">Long</button></div></div>
-      <div class="row"><span>Blue turn limit</span><div class="pick" role="group" aria-label="Allowed extra turns on the blue journey"><button data-slack="0">As before</button><button data-slack="1">+1 turn</button></div></div>
-    </div>
-  </div>
-</div>
-<div class="readout"><span><strong>Try this.</strong> Compare 45 cm and 75 cm. Then shorten the shelf and check the minimum again.</span><a href="#vision">What can a camera see? ↓</a></div>
-</section>
-<section class="night" id="vision"><div class="wrap">
-<div class="eyebrow">01 &nbsp; / &nbsp; A controlled vision test</div>
-<h2>Same image. <em>Opposite moves.</em></h2>
-<p>Keep the desk wing short and protect every turn. A tall booth hides the far end of the shelf. Compare two possible rooms through the same depth camera.</p>
-<div class="eye" role="group" aria-label="Choose a camera experiment"><button data-view="0">From the door</button><button data-view="1">Beside the shelf</button><button data-view="2">Lower the booth</button></div>
-<div class="triple">
-  <figure><canvas id="short" width="96" height="64" aria-label="Rendered depth in the short shelf room"></canvas><figcaption>Short shelf <b>45 cm ↓</b></figcaption></figure>
-  <figure><canvas id="long" width="96" height="64" aria-label="Rendered depth in the long shelf room"></canvas><figcaption>Long shelf <b>75 cm ↑</b></figcaption></figure>
-  <div class="finding" aria-live="polite"><div class="number" id="pixels">0</div><b>of 6,144 pixels differ</b><p id="cameraNote"></p></div>
-</div>
-<div class="scale"><span>Near</span><i></i><span>Far</span><span>Simulated depth · 96 × 64</span><span class="key">Orange outlines changed pixels</span></div>
-<div class="persona">
-<div><h3>Whose route are we protecting?</h3>
-<p>In a second test, the room and endpoints stay fixed. Only the width required by blue changes. Which of three close-ups identifies the smallest move in all eight layouts?</p>
-<div class="eye" role="group" aria-label="Required width for the second trip"><button data-profile="50">50 cm wide</button><button data-profile="70">70 cm wide</button></div>
-</div>
-<div><div id="ranking" aria-live="polite"></div><label class="angle"><input type="checkbox" id="wider"> Widen the desk view from 42° to 50°</label></div>
-</div>
-</div></section>
-<section class="wrap visit" id="visit">
-<div class="eyebrow">02 &nbsp; / &nbsp; The proposed study</div>
-<h2>Which surface should we <em>measure next?</em></h2>
-<p class="aim">I want to test whether a camera chosen for its effect on a design decision outperforms one chosen to fill the largest gap in a scan.</p>
-<div class="plan">
-<article><h3>Observe the room</h3><p>Connect objects to cameras using Armeni’s <a href="https://arxiv.org/pdf/1910.02527">3D Scene Graph</a>. Test hidden surfaces in <a href="https://arxiv.org/pdf/1702.01105">registered indoor views</a> from distinct positions.</p></article>
-<article><h3>Compare the edits</h3><p>Extend <a href="https://arxiv.org/pdf/2506.02459">ReSpace</a> with fixed-size, identity-preserving slides. For each plausible room, find all minimum moves that respect both trips.</p></article>
-<article><h3>Choose a view</h3><p>Look where plausible rooms disagree on the best move. Compare with geometric coverage, route-aware views and exact search. Track wrong moves and abstentions together.</p></article>
-</div>
-<div class="goal"><div class="eyebrow">Proposed four-week visit<br>May–June 2027 · Flexible</div><p>I would arrive with a draft and a working solver. With site approval, we would survey six rooms, check both routes with floor templates before and after each slide, and count wrong moves and deferrals. <a href="#field">See the pilot data ↓</a></p></div>
-<details><summary>What has been verified so far?</summary>
-<p>In one synthetic room, I varied widths, endpoints and turn limits across 432 requests. For 90 of 216 strict requests, checking only the least and most obstructed layouts missed a change in the minimum. A fixed desk camera matched the best one-view policy in this sweep. I designed the separate width example afterward to expose that shortcut.</p>
-<p>A simple rule checking both one-turn paths solved all 3,456 fully specified cases. I then added a hidden cart. Both layouts start with two turns. The cheaper move forces a third turn in just one layout, even though their entrance images are identical. <a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/cart.cjs">Reproduce this case ↗</a></p>
-<p>The separate private pilot uses two <a href="https://openaccess.thecvf.com/content_cvpr_2016/papers/Armeni_3D_Semantic_Parsing_CVPR_2016_paper.pdf">Stanford indoor scans</a>, simplified footprints and staged chair positions. Both original placements already met their chosen targets. Tests with real camera observations are proposed.</p>
-<p>The plan uses square footprints, separate trips, 5 cm steps, contact allowed and up to 80 cm of motion. Exact placement matters. At 70 cm width, a ±1 cm placement error can remove the 75 cm solution. These are geometric tests, with no claims about accessibility compliance.</p>
-</details>
-<details><summary>What would this add to existing work?</summary>
-<p><a href="https://hauserlab.web.illinois.edu/papers/RSS2013_MinimumConstraintDisplacement.pdf">Minimum displacement planning</a> already optimizes movement. <a href="https://openreview.net/forum?id=DURKmfhUNV">LivingFlow</a> evaluates circulation, including turns. <a href="https://arxiv.org/pdf/2602.20055">CoReLIN</a> combines exploration and relocation. The proposed benchmark asks which observation establishes the smallest shared edit when a hidden surface changes another journey’s alternatives.</p>
-<p>With the correct map, classical search solves this example. If a simple view of the routes performs as well on new rooms, that is the method I would use.</p>
-</details>
-</section>
-<section class="wrap field" id="field">
-<div class="eyebrow">03 &nbsp; / &nbsp; Recorded data · Simulated decisions</div>
-<h2>Can <em>one pixel</em> change the move?</h2>
-<p class="aim">A wider view reveals more of the shelf. Try it with the 50 cm blue route and 192 confidence maps from 12 <a href="https://github.com/apple/ARKitScenes/blob/main/DATA.md">ARKitScenes</a> visits. Each map tells us which simulated readings to discard.</p>
-<div id="maskPanel">
-  <figure>
-    <div class="row"><b>Desk camera</b><span>±2 cm depth error</span></div>
-    <div class="depthInset"><canvas id="edgeImage" width="96" height="64" aria-label="Synthetic desk depth with separating pixels in orange"></canvas><i aria-hidden="true"></i></div>
-    <div class="row"><label for="fieldAngle">Field of view</label><b id="lens">43°</b></div>
-    <input type="range" min="43" max="50" value="43" id="fieldAngle" step="1">
-  </figure>
-  <div class="maskResult">
-    <div aria-live="polite" aria-atomic="true">
-      <div class="maskMetric"><strong id="maskCount">26</strong> / 192 <span>masks break the guarantee</span></div>
-      <p id="edgeText"></p>
-    </div>
-    <div class="angleBars" role="group" aria-label="Masks that break the guarantee by field of view. Select an angle."></div>
-    <label class="caption"><input type="checkbox" id="strictConfidence"> Keep only high-confidence pixels</label>
-  </div>
-</div>
-<p class="fieldNote">A lost guarantee means two plausible rooms could require different moves. The camera angles are an exploratory sweep. The masks come from real phones. The furniture and depth errors are modeled.</p>
-<details id="math"><summary>How many missing pixels can we tolerate?</summary>
-<p>Group together layouts that share no optimal answer, including ties and the possibility that no slide works. A pixel separates that group if its predicted depths span more than twice the error bound ε. No retained reading there could fit every layout.</p>
-<p class="formula">κ = min<sub>K</sub> |{ i &nbsp;∣&nbsp; max<sub>K</sub> z<sub>i</sub> − min<sub>K</sub> z<sub>i</sub> &gt; 2ε }|</p>
-<p>For a given room, take the minimum over conflicting groups K containing it. Fewer than κ arbitrary missing pixels always leave a common best answer among the surviving layouts. At κ, some pattern of loss can hide the conflict. If one rectangle must cover the lost pixels, replace the count by its tight bounding area.</p>
-<p>That distinction reverses the best camera in a synthetic gallery. With a budget of 614 missing pixels, the forward view guarantees 4 of 16 decisions against scattered losses and 16 of 16 against a single rectangle. Turning 30° guarantees 8 of 16 under either rule.</p>
-</details>
-<div id="physical" class="plan">
-  <article><div class="eyebrow">Stanford · Original scans</div><h3>Points inside 3 of 12 paths</h3><p>In two <a href="https://openaccess.thecvf.com/content_cvpr_2016/papers/Armeni_3D_Semantic_Parsing_CVPR_2016_paper.pdf">Stanford rooms</a>, boxes predicted 12 clear paths. Three contained measured points. One gap shrank from 72 to 62.4 cm. A point may be noise. We need an independent survey.</p></article>
-  <article><div class="eyebrow">THÖR · Walking tracks</div><h3>No matched trips</h3><p>In two <a href="https://doi.org/10.5281/zenodo.3382145">motion-capture runs</a>, no complete trip repeated with the same person and ordered stops under our rules. We would mark endpoints on the floor and log them separately.</p></article>
-  <article><div class="eyebrow">Proposed · Six rooms</div><h3>Measure the same trip twice</h3><p>Two development rooms, four held out. Record each as found and with a reversible offset. Three views and three repeats give 108 depth captures. Check both routes for each of 24 requests.</p></article>
-</div>
-<details><summary>Which datasets can test each claim?</summary>
-<p>The original Stanford audit covered 109 overlapping lines at 70 cm width. Of 61 detours, none could be straightened by an eligible slide. We would report the yield of naturally occurring cases separately from staged edits.</p>
-<p><a href="https://rescan.cs.princeton.edu/">Princeton Rescan</a> already tracks rearranged objects in 13 real spaces. We would use <a href="https://arxiv.org/abs/1702.01105">2D-3D-S</a> to test view choice on registered images, <a href="https://waldjohannau.github.io/RIO/">3RScan</a> to check object motion across visits and the <a href="https://doi.org/10.25835/gkytjesg">Hannover entrance hall</a> to test a change of layout. Our proposed collection adds permitted chair slides, fixed endpoints and independent physical checks on both routes.</p>
-</details>
-</section>
-<div class="wrap atlasJump"><div><div class="eyebrow">Explore further</div><h3>Two objects, three journeys and a choice of views</h3></div><div><a href="atlas/">Challenge rooms ↗</a><a href="atlas/#guides">Guided demos ↗</a><a href="atlas/#papers">Research map ↗</a></div></div>
-</main>
-<footer class="wrap"><a href="https://www.mos.ed.tum.de/vvs/mitarbeiterinnen/ioannis-tzachristas/">Ioannis Tzachristas ↗</a><span>Technical University of Munich</span><a href="https://github.com/jtzach/3D-pedestrian-vision">Methods &amp; code ↗</a></footer>
-<aside id="guide" aria-label="MoveLess guided tour" hidden>
-  <div id="spoken" dir="auto"></div>
-  <div class="deck">
-    <div class="transport">
-      <button id="back10" aria-label="Back 10 seconds" title="Back 10 seconds"></button>
-      <button id="playTour" aria-label="Play" title="Play"></button>
-      <button id="next10" aria-label="Forward 10 seconds" title="Forward 10 seconds"></button>
-    </div>
-    <label class="chapters">
-      <small>Guided tour · AI voice</small>
-      <span id="chapterTitle"></span>
-      <select id="chapters" aria-label="Jump to chapter"></select>
-    </label>
-    <div class="timeline">
-      <span id="elapsed">0:00</span>
-      <input id="seekTour" type="range" min="0" max="300" step="1" value="0" aria-label="Tour position">
-      <span>5:00</span>
-    </div>
-    <div class="options">
-      <label class="speed"><span id="rateLabel">1×</span><select id="rate" aria-label="Playback speed" title="Playback speed">
-        <option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
-      </select></label>
-      <button id="muteTour" aria-label="Mute" title="Mute"></button>
-      <button id="ccTour" aria-pressed="true" aria-label="Captions" title="Captions">CC</button>
-      <button id="exitTour" aria-label="Close tour" title="Close tour (Esc)"></button>
-    </div>
-  </div>
-  <div id="tourMessage" role="status" hidden></div>
-  <audio id="voiceTrack" preload="none" src="tour.mp3"></audio>
-</aside>
+    <section class="chapter" id="task">
+      <div class="kicker"><span>01</span> Το πραγματικό παράδειγμα</div>
+      <div class="split">
+        <div>
+          <h2>Η κάμερα βγαίνει στη βεράντα. Εσύ μένεις μέσα.</h2>
+          <p>Στο <a href="https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L2228-L2241">παράδειγμα των ερευνητών</a> ξεκινάς από το σαλόνι 1 κοιτάζοντας την κουζίνα. Πλησίασέ την, στρίψε <strong>___</strong> προς τον καναπέ, στρίψε <strong>___</strong> και πέρασε την πόρτα για να φτάσεις στον σκούρο μπλε καναπέ του σαλονιού 3.</p>
+          <p>Το μοντέλο πρέπει να καταλάβει ποια δωμάτια συνδέει η πόρτα και προς τα πού κοιτάζει ο πεζός. Η πορεία της κάμερας μπορεί να είναι διαφορετική.</p>
+          <details class="example"><summary>Δες τη σωστή απάντηση</summary>
+            <p><strong>Αριστερά και μετά δεξιά</strong> (A, B). Στον <a href="https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189">επίσημο κώδικα αξιολόγησης</a> η σειρά B, A και η ελλιπής απάντηση A παίρνουν μηδέν. Πρέπει να είναι σωστή κάθε στροφή, με τη σωστή σειρά.</p>
+          </details>
+        </div>
+        <figure>
+          <video controls playsinline preload="metadata" aria-label="Περιήγηση του RoomTour3D από το Spatial4D-Bench">
+            <source src="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4#t=34.4" type="video/mp4">
+          </video>
+          <div class="stamps" aria-label="Μετάβαση σε σημείο του βίντεο"><button data-time="26.2">0:26 Βεράντα</button><button data-time="34.4">0:34 Κουζίνα</button><button data-time="41.3">0:41 Καναπές</button><button data-time="49.5">0:49 Μπλε καναπές</button></div>
+          <figcaption>RoomTour3D μέσω Spatial4D-Bench &nbsp; <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4">Πρωτότυπο βίντεο ↗</a></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="chapter" id="method">
+      <div class="kicker"><span>02</span> Η προτεινόμενη μέθοδος</div>
+      <h2>Κρατάμε και τις δύο εκδοχές ως την τελευταία οδηγία.</h2>
+      <div class="steps">
+        <div><h3>1. Αναγνωρίζουμε τις πόρτες</h3><p>Το μοντέλο εντοπίζει πόρτες και σημεία αναφοράς στα καρέ. Αν μια πόρτα μπορεί να αντιστοιχεί σε δύο διαφορετικά περάσματα, κρατάμε και τις δύο συνδέσεις στον χάρτη των δωματίων.</p></div>
+        <div><h3>2. Ακολουθούμε τον πεζό</h3><p>Για κάθε πιθανή αρχική θέση και κατεύθυνση εξετάζουμε τις επιτρεπτές στροφές. Από τον προορισμό επιστρέφουμε προς την αφετηρία και εντοπίζουμε ποια οδηγία αποκλείει κάθε εναλλακτική.</p></div>
+        <div><h3>3. Ελέγχουμε τη βεβαιότητα</h3><p>Δεχόμαστε τη λύση αν υπάρχει επιβεβαιωμένη διαδρομή από κάθε πιθανή αφετηρία και όλες οι δυνατές διαδρομές δίνουν τις ίδιες στροφές. Αλλιώς κρατάμε την αρχική απάντηση του μοντέλου και καταγράφουμε την αβεβαιότητα.</p></div>
+      </div>
+      <details class="read">
+        <summary>Κρύψε ένα καρέ. Είναι ακόμη βέβαιη η πρώτη στροφή;</summary>
+        <p>Εδώ η κάθε πύλη μπορεί να ανοίξει ανεξάρτητα. Πάτησε σε ένα καρέ για να το αφαιρέσεις ή να το επαναφέρεις.</p>
+        <div class="audit">
+          <div class="frames" role="group" aria-label="Διαθέσιμες παρατηρήσεις των πυλών">
+            <button type="button" id="lower" aria-pressed="true"><span>Καρέ 07 · Κάτω πύλη</span><strong></strong></button>
+            <button type="button" id="upper" aria-pressed="true"><span>Καρέ 12 · Πάνω πύλη</span><strong></strong></button>
+          </div>
+          <p id="proof" role="status"></p>
+        </div>
+        <p class="note">Στο <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#what-can-the-observations-establish">πρωτότυπο σε Python</a> ο χάρτης και οι παρατηρήσεις δίνονται ως είσοδος. Σε 360 συνθετικές περιπτώσεις η αναζήτηση συμφώνησε με την εξαντλητική απαρίθμηση. Η αυτόματη εξαγωγή του χάρτη από πραγματικό βίντεο παραμένει υπό μελέτη.</p>
+      </details>
+      <details class="read" id="geometry">
+        <summary>Ποια πύλη είδε η κάμερα; Σύγκρινε τέσσερις περιηγήσεις.</summary>
+        <div class="geometry">
+          <img id="tourMap" src="gate-poses.svg" width="640" height="340" loading="lazy" alt="Στην περιήγηση A είναι ανοιχτή η πάνω πύλη, άρα στρίβεις αριστερά και μετά δεξιά. Στη Β είναι ανοιχτή η κάτω πύλη και η σειρά αντιστρέφεται.">
+          <div>
+            <div class="tabs" role="group" aria-label="Σύγκριση περιηγήσεων με ένα κοινό στοιχείο">
+              <button type="button" id="samePoints" aria-pressed="true">Ίδια σημεία στην εικόνα</button>
+              <button type="button" id="samePath" aria-pressed="false">Ίδια πορεία κάμερας</button>
+            </div>
+            <p>Το πρώτο πλάνο δείχνει κλειστή πύλη και το δεύτερο ανοιχτή. Οι τελείες δείχνουν τις θέσεις της κάμερας. Οι γραμμές θέασης τέμνονται στην αντίστοιχη πύλη.</p>
+            <p id="tourResult" role="status">Στις περιηγήσεις A και B οι πύλες φαίνονται στις ίδιες συντεταγμένες στην εικόνα. Μόνο η πορεία της κάμερας αποκαλύπτει ποια διαδρομή είναι ανοιχτή.</p>
+            <p class="note">Η <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#which-gate-did-the-camera-see">τρισδιάστατη δοκιμή</a> διαβάζει τη μορφή αρχείων του WildGS-SLAM. Οι θέσεις και οι κατευθύνσεις της κάμερας εδώ είναι συνθετικές.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section class="chapter" id="study">
+      <div class="kicker"><span>03</span> Σχέδιο μελέτης · Τέσσερις εβδομάδες</div>
+      <div class="split">
+        <div>
+          <h2>Πότε βοηθά η δεύτερη εκδοχή;</h2>
+          <p>Με το ίδιο μοντέλο και τα ίδια <strong>64 καρέ ανά βίντεο</strong> συγκρίνουμε την άμεση απάντηση, την επιλογή μίας μόνο αντιστοίχισης ανά σημείο και την αναζήτηση με πολλαπλές αντιστοιχίσεις στον ίδιο χάρτη.</p>
+          <p>Μετράμε πόσες <strong>ολόκληρες διαδρομές</strong> γίνονται σωστές και πόσες από σωστές γίνονται λανθασμένες. Για κάθε λάθος καταγράφουμε την πρώτη λανθασμένη στροφή και επαναλαμβάνουμε την αναζήτηση με χειροκίνητα ελεγμένο χάρτη. Έτσι ξεχωρίζουμε τα σφάλματα χαρτογράφησης από τα λάθη στην επιλογή στροφής.</p>
+          <details class="read">
+            <summary>Τι θα θεωρήσουμε βελτίωση;</summary>
+            <p>Για τις ίδιες Ν ερωτήσεις υπολογίζουμε τη διαφορά σε ποσοστιαίες μονάδες.</p>
+            <p class="equation">Δ = 100 × (διορθώσεις − νέα λάθη) / Ν</p>
+            <p>Θα αναφέρουμε ισχυρή ένδειξη βελτίωσης έναντι της άμεσης απάντησης μόνο αν το κάτω όριο του διαστήματος εμπιστοσύνης 95% είναι θετικό. Για να αποδώσουμε το όφελος στις εναλλακτικές, πρέπει να υπερτερούν και έναντι της μίας αντιστοίχισης με τον ίδιο χάρτη και υπολογιστικό κόστος.</p>
+          </details>
+          <a class="paperlink" href="https://github.com/jtzach/3D-pedestrian-vision#experiment">Αναλυτικό πειραματικό πρωτόκολλο ↗</a>
+        </div>
+        <div class="studylist">
+          <div><b>Πριν από την επίσκεψη</b><p>Στόχος μου είναι να φέρω πρώτο προσχέδιο της εργασίας, λειτουργικό κώδικα και, εφόσον έχω πρόσβαση, 20 διαδρομές για ανάπτυξη. Θα κρατήσω διαφορετικές κατοικίες για την τελική δοκιμή.</p></div>
+          <div><b>1η εβδομάδα · Έλεγχος του χάρτη</b><p>Με την ομάδα θα ορίσουμε πότε δύο λήψεις δείχνουν την ίδια πόρτα. Δύο αξιολογητές θα σημειώσουν ανεξάρτητα ποια δωμάτια συνδέει, χωρίς να δουν τις προβλέψεις.</p></div>
+          <div><b>2η εβδομάδα · Σύγκριση μεθόδων</b><p>Θα εκτελέσω τις τρεις μεθόδους και έναν έλεγχο μόνο με κείμενο. Θα μετρήσω χωριστά τις περιπτώσεις όπου μια μεταγενέστερη οδηγία καθορίζει την πρώτη στροφή.</p></div>
+          <div><b>3η εβδομάδα · Εντοπισμός σφαλμάτων</b><p>Θα αλλάξουμε μόνο τον χάρτη ή τον αρχικό προσανατολισμό. Σε συνεχή πλάνα με βαθμονομημένη κάμερα θα δοκιμάσουμε χωριστά το WildGS-SLAM.</p></div>
+          <div><b>4η εβδομάδα · Τελική αξιολόγηση</b><p>Θα παραδώσω κώδικα αναπαραγωγής, παραδείγματα σφαλμάτων και διαφορά ακρίβειας με διάστημα εμπιστοσύνης από επαναδειγματοληψία κατοικιών. Αν λείπουν τα πλήρη δεδομένα, θα αναφέρω μόνο το πιλοτικό δείγμα.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="chapter" id="benchmarks">
+      <div class="kicker"><span>04</span> Σχετικά benchmarks και δεδομένα</div>
+      <h2>Πού θα δοκιμαστεί η μέθοδος;</h2>
+      <div class="resources">
+        <article><span>Κύρια αξιολόγηση</span><h3><a href="https://arxiv.org/html/2601.00092v2#S4.T2">Spatial4D-Bench ↗</a></h3><p>Στο Route Plan συμπληρώνουμε τις ενέργειες που λείπουν από οδηγίες σε βίντεο του RoomTour3D. Μόνο εδώ συγκρίνουμε την ακρίβεια με το δημοσιευμένο 32,83% του GPT-5, εφόσον το πρωτόκολλο είναι συγκρίσιμο.</p></article>
+        <article><span>Έλεγχος γενίκευσης</span><h3><a href="https://arxiv.org/html/2412.14171v1">VSI-Bench ↗</a></h3><p>Οι διαδρομές έχουν επισημανθεί από ανθρώπους. Θα ελέγξουμε αν η μέθοδος λειτουργεί και σε αυτά τα βίντεο χωρίς νέα ρύθμιση. Η βαθμολογία θα αναφερθεί χωριστά.</p></article>
+        <article><span>Έλεγχος της εικόνας</span><h3><a href="https://real-3dqa.github.io/">Real-3DQA ↗</a></h3><p>Μας δίνει δύο τρόπους να ελέγξουμε αν το μοντέλο χρησιμοποιεί την εικόνα. Αφαιρούμε τα καρέ ή αλλάζουμε την οπτική γωνία σε ελεγμένες σκηνές και εξετάζουμε αν η απόφαση παραμένει συνεπής.</p></article>
+        <article><span>Δεδομένα για τον χρόνο</span><h3><a href="https://github.com/WaldJohannaU/3RScan">3RScan ↗</a></h3><p>Οι επαναληπτικές σαρώσεις του ίδιου χώρου προσφέρονται για τον έλεγχο της ταυτότητας των αντικειμένων. Θα χρειαστεί να επιβεβαιώσουμε χωριστά αν κάθε πέρασμα ήταν βατό.</p></article>
+      </div>
+    </section>
+    <section class="chapter" id="armeni">
+      <div class="kicker"><span>05</span> Συναφείς εργασίες της καθηγήτριας Αρμένη</div>
+      <h2>Από τη γεωμετρία του κτιρίου στη διαδρομή του πεζού.</h2>
+      <p class="intro">Η δική μου συμβολή είναι η αναζήτηση διαδρομών με αβέβαιες συνδέσεις. Με την ομάδα Gradient Spaces θα ήθελα να εξετάσω ποια οπτικά στοιχεία αρκούν για να συνδέσουμε δύο δωμάτια με σιγουριά.</p>
+      <div class="papers">
+        <article><h3><a href="https://openaccess.thecvf.com/content_cvpr_2016/papers/Armeni_3D_Semantic_Parsing_CVPR_2016_paper.pdf">3D Semantic Parsing ↗</a><small>Αρμένη κ.ά. · CVPR 2016</small></h3><p>Η ανάλυση ενός κτιρίου σε δωμάτια και αντικείμενα δίνει τη βάση για να σημειώσουμε πόρτες, τοίχους και σημεία αναφοράς στους χάρτες ελέγχου.</p></article>
+        <article><h3><a href="https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf">3D Scene Graph ↗</a><small>Αρμένη κ.ά. · ICCV 2019</small></h3><p>Ο γράφος συνδέει κτίριο, δωμάτια, αντικείμενα και κάμερες. Προτείνω να καταγράφουμε για κάθε πιθανό πέρασμα ποια καρέ το στηρίζουν και ποιες στροφές επιτρέπει.</p></article>
+        <article><h3><a href="https://wildgs-slam.github.io/">WildGS-SLAM ↗</a><small>Zheng, Αρμένη και συνεργάτες · CVPR 2025</small></h3><p>Εκτιμά τη θέση και την κατεύθυνση της κάμερας ενώ χαρτογραφεί τον χώρο. Θα δοκιμάσουμε αν οι εκτιμήσεις αυτές ξεχωρίζουν δύο όμοιες πόρτες που οδηγούν σε διαφορετικά δωμάτια.</p></article>
+        <article><h3><a href="https://www.easteine.com/rescene4d/">ReScene4D ↗</a><small>Steiner, Αρμένη και συνεργάτες · CVPR 2026</small></h3><p>Αναγνωρίζει τα ίδια αντικείμενα σε σαρώσεις που απέχουν χρονικά. Για τη δρομολόγηση χρειάζεται και μία επιπλέον πληροφορία. Μπορούσε ο πεζός να περάσει τη συγκεκριμένη στιγμή;</p></article>
+      </div>
+    </section>
+    <section class="chapter" id="time">
+      <div class="kicker"><span>06</span> Έλεγχος της ίδιας διαδρομής στον χρόνο</div>
+      <div class="split">
+        <div>
+          <h2>Άνοιξαν ποτέ και οι δύο πόρτες μαζί;</h2>
+          <p>Η <a href="https://www.easteine.com/">Emily Steiner</a> μελετά πώς αλλάζουν οι εσωτερικοί χώροι στον χρόνο. Μια συνεργασία μαζί της θα μπορούσε να είναι ιδιαίτερα γόνιμη για να ξεχωρίσουμε την ταυτότητα μιας πόρτας από την κατάστασή της σε κάθε επίσκεψη.</p>
+          <p>Αν βρεθούν κατάλληλες λήψεις, προτείνω να ελέγξουμε χειροκίνητα <strong>10 ζεύγη παρατηρήσεων</strong>. Πόσες ανέφικτες διαδρομές προκύπτουν αν ενώσουμε όλες τις λήψεις σε έναν χάρτη; Πόσες αποφεύγουμε αν κρατήσουμε χωριστά τα στοιχεία κάθε επίσκεψης;</p>
+          <p class="scope">Ο έλεγχος αυτός είναι προαιρετικός και δεν συνυπολογίζεται στη βαθμολογία του Spatial4D-Bench.</p>
+        </div>
+        <div class="visits">
+          <div class="demotop"><span class="eyebrow">Προσομοίωση · Δύο διαδοχικές πόρτες</span><button type="button" id="resetTime">Επαναφορά</button></div>
+          <p>Για να φτάσεις στην έξοδο, πρέπει να περάσεις και τις δύο πόρτες στην ίδια επίσκεψη. Κάθε κλειστή πόρτα εμποδίζει τη διέλευση. Πάτησε σε μια πόρτα για να αλλάξεις την κατάστασή της.</p>
+          <table aria-label="Κατάσταση θυρών ανά επίσκεψη">
+            <thead><tr><th>Επίσκεψη</th><th>Πόρτα Α</th><th>Πόρτα Β</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Πρώτη</th><td><button type="button" data-door aria-pressed="true">Ανοιχτή</button></td><td><button type="button" data-door aria-pressed="false">Κλειστή</button></td></tr>
+              <tr><th scope="row">Δεύτερη</th><td><button type="button" data-door aria-pressed="false">Κλειστή</button></td><td><button type="button" data-door aria-pressed="true">Ανοιχτή</button></td></tr>
+            </tbody>
+          </table>
+          <p id="timeResult" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">Ιωάννης Τζαχρήστας &nbsp; / &nbsp; Route Plan <a href="#top">Στην αρχή ↑</a></footer>
 </body></html>

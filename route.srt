@@ -1,153 +1,157 @@
 1
-00:00:00,000 --> 00:00:04,463
-Imagine you're late for a train.
-You're standing by the clock.
+00:00:00,000 --> 00:00:07,048
+On Spatial4D-Bench, GPT-5 got fewer than
+one in three routes completely right.
 
 2
-00:00:04,583 --> 00:00:08,954
-The directions say, turn toward the bench.
-But there are two.
+00:00:07,088 --> 00:00:10,567
+I'd like to find out why,
+and improve that score.
 
 3
-00:00:09,295 --> 00:00:13,711
-The bench on the right looks like
-the better match. Let's try it.
+00:00:10,797 --> 00:00:16,458
+The benchmark has eighteen tasks.
+I'm focusing on one, called Route Plan.
 
 4
-00:00:13,997 --> 00:00:18,761
-We reach a closed gate.
-We made the wrong turn right at the start.
+00:00:16,639 --> 00:00:23,479
+Think of three dimensions of space, plus time.
+The camera reveals one part of a building at a time.
 
 5
-00:00:19,102 --> 00:00:23,962
-Now keep both possibilities open
-until we can see the platform.
+00:00:23,709 --> 00:00:29,277
+A model watches a walkthrough, then fills
+in missing turns across several rooms.
 
 6
-00:00:24,082 --> 00:00:28,831
-Only the upper gate leads through.
-So we turn left, then right.
+00:00:29,317 --> 00:00:36,835
+One wrong turn costs the whole answer.
+GPT-5 scored 32.83 percent.
 
 7
-00:00:29,172 --> 00:00:32,163
-Watch what happens when I switch the gates.
+00:00:37,276 --> 00:00:42,048
+Look at step seven in a route
+published by the benchmark authors.
 
 8
-00:00:32,448 --> 00:00:37,683
-Same clock. Same benches.
-Now the correct first turn is right.
+00:00:42,229 --> 00:00:48,540
+GPT-5 turns right. But to face
+the bedroom entrance, it has to turn left.
 
 9
-00:00:38,289 --> 00:00:42,609
-In a real walkthrough,
-the clues arrive at different times.
+00:00:48,770 --> 00:00:54,353
+At step eleven, it gets the final turn right.
+The route still scores zero.
 
 10
-00:00:42,730 --> 00:00:46,624
-In this example,
-the camera goes out onto a terrace.
+00:00:54,393 --> 00:00:57,163
+How could we catch that earlier mistake?
 
 11
-00:00:47,130 --> 00:00:54,204
-The person following the directions stays inside,
-moving from the kitchen toward a blue sofa.
+00:00:57,749 --> 00:01:03,703
+Here's a different example from Spatial4D-Bench.
+Start by facing the kitchen.
 
 12
-00:00:54,545 --> 00:00:59,961
-Which door connects those rooms?
-The answer determines both missing turns.
+00:01:03,743 --> 00:01:08,432
+The camera visits the terrace.
+But your directions keep you indoors.
 
 13
-00:01:00,302 --> 00:01:07,434
-This is Route Plan, part of Spatial4D-Bench.
-One wrong turn costs the entire answer.
+00:01:08,662 --> 00:01:13,263
+You need to pass a couch,
+then go through a doorway to a blue sofa.
 
 14
-00:01:07,554 --> 00:01:14,020
-The authors report just under
-thirty-three percent accuracy for GPT-5.
+00:01:13,303 --> 00:01:15,543
+Which two turns would you take?
 
 15
-00:01:14,626 --> 00:01:20,460
-Here's where computer vision matters.
-Look at these two simulated camera paths.
+00:01:15,985 --> 00:01:21,547
+Left, then right. To answer, you have
+to connect clues seen at different times.
 
 16
-00:01:20,580 --> 00:01:26,988
-The gate appears at the same place in each image.
-But the cameras are in different places.
+00:01:21,989 --> 00:01:28,348
+I built this station to isolate that problem.
+Two benches match the same instruction.
 
 17
-00:01:27,329 --> 00:01:32,379
-Follow the viewing lines. They tell us
-which gate we're actually looking at.
+00:01:28,578 --> 00:01:32,517
+Choose the stronger match,
+and you end up at a closed gate.
 
 18
-00:01:32,886 --> 00:01:38,185
-I'd build on Professor Armeni's work
-on three-dimensional scene graphs.
+00:01:32,892 --> 00:01:38,503
+Instead, keep both routes until the last clue.
+Only one reaches the platform.
 
 19
-00:01:38,306 --> 00:01:44,656
-I'd link each doorway to the rooms it connects,
-and to the frames that support that connection.
+00:01:38,543 --> 00:01:43,164
+That changes the first turn.
+This works on a simulated map.
 
 20
-00:01:45,261 --> 00:01:51,278
-I'd give the same model the same sixty-four
-frames, and compare three approaches.
+00:01:43,394 --> 00:01:47,337
+The research challenge is building
+that map from video.
 
 21
-00:01:51,399 --> 00:01:59,025
-Answer directly. Choose one landmark at a time.
-Or keep alternatives all the way to the destination.
+00:01:47,377 --> 00:01:54,712
+I'd build on Professor Armeni's scene graphs to link each
+doorway to the frames that show which rooms it connects.
 
 22
-00:01:59,366 --> 00:02:05,220
-For every mistake, I'd replace
-the estimated map with one checked by hand.
+00:01:54,941 --> 00:02:03,768
+I'd also like to explore with Emily Steiner whether her work
+on matching objects across scans could help identify a doorway.
 
 23
-00:02:05,340 --> 00:02:09,574
-If the first turn improves,
-we know where to look for the problem.
+00:02:04,210 --> 00:02:09,549
+Back on Route Plan, I'd give
+the same model the same sixty-four frames.
 
 24
-00:02:10,180 --> 00:02:14,186
-There's another trap.
-Imagine two doors in a row.
+00:02:09,589 --> 00:02:16,101
+I'd compare a direct answer, one match per landmark,
+and keeping alternatives until the end.
 
 25
-00:02:14,306 --> 00:02:20,986
-On the first visit, only the first door is open.
-On the second visit, only the second.
+00:02:16,330 --> 00:02:20,646
+Then I'd hide the frames that
+reveal the decisive doorway.
 
 26
-00:02:21,492 --> 00:02:27,084
-Combine those observations, and you've
-invented a route that never existed.
+00:02:20,827 --> 00:02:25,335
+Does accuracy fall more than
+when I hide unrelated frames?
 
 27
-00:02:27,425 --> 00:02:33,384
-Now open both doors on the first visit.
-This time, you really can get through.
+00:02:25,776 --> 00:02:30,543
+For the first wrong turn, I'd repeat
+the search with a hand-checked map.
 
 28
-00:02:33,725 --> 00:02:39,959
-Emily Steiner's work on tracking objects
-across visits could help us test this together.
+00:02:30,583 --> 00:02:34,042
+That helps separate a missed
+doorway from a planning error.
 
 29
-00:02:40,565 --> 00:02:46,533
-I'd aim to arrive with a working draft
-and a pilot, subject to data access.
+00:02:34,483 --> 00:02:39,727
+I'd aim to arrive with a draft and a pilot,
+if data access permits.
 
 30
-00:02:46,654 --> 00:02:52,642
-Over four weeks, we'd check the maps,
+00:02:39,767 --> 00:02:45,688
+Over four weeks, we'd verify maps,
 compare methods, and test on unseen homes.
 
 31
-00:02:52,983 --> 00:02:58,960
-The goal is simple. Can a glimpse of the last
-doorway help us get the first turn right?
+00:02:45,918 --> 00:02:54,481
+On Spatial4D-Bench, I'd count both corrections and new
+errors. What matters is the gain in fully correct routes.
+
+32
+00:02:54,521 --> 00:02:58,960
+Can evidence from the last doorway
+help us get step seven right?

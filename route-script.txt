@@ -1,55 +1,56 @@
-Route Plan  /  Three-minute narration
+Spatial4D-Bench | Route Plan
 Ioannis Tzachristas  ·  Technical University of Munich
 
 https://jtzach.github.io/3D-pedestrian-vision/
 
-The first turn
+Spatial4D-Bench
 
-0:00  Imagine you're late for a train. You're standing by the clock.
-0:04  The directions say, turn toward the bench. But there are two.
-0:09  The bench on the right looks like the better match. Let's try it.
-0:13  We reach a closed gate. We made the wrong turn right at the start.
-0:19  Now keep both possibilities open until we can see the platform.
-0:24  Only the upper gate leads through. So we turn left, then right.
-0:29  Watch what happens when I switch the gates.
-0:32  Same clock. Same benches. Now the correct first turn is right.
+0:00  On Spatial4D-Bench, GPT-5 got fewer than one in three routes completely right.
+0:07  I'd like to find out why, and improve that score.
+0:10  The benchmark has eighteen tasks. I'm focusing on one, called Route Plan.
+0:16  Think of three dimensions of space, plus time. The camera reveals one part of a building at a time.
+0:23  A model watches a walkthrough, then fills in missing turns across several rooms.
+0:29  One wrong turn costs the whole answer. GPT-5 scored 32.83 percent.
 
-The video challenge
+Where GPT-5 went wrong
 
-0:38  In a real walkthrough, the clues arrive at different times.
-0:42  In this example, the camera goes out onto a terrace.
-0:47  The person following the directions stays inside, moving from the kitchen toward a blue sofa.
-0:54  Which door connects those rooms? The answer determines both missing turns.
-1:00  This is Route Plan, part of Spatial4D-Bench. One wrong turn costs the entire answer.
-1:07  The authors report just under thirty-three percent accuracy for GPT-5.
+0:37  Look at step seven in a route published by the benchmark authors.
+0:42  GPT-5 turns right. But to face the bedroom entrance, it has to turn left.
+0:48  At step eleven, it gets the final turn right. The route still scores zero.
+0:54  How could we catch that earlier mistake?
 
-What the camera saw
+Try a Route Plan question
 
-1:14  Here's where computer vision matters. Look at these two simulated camera paths.
-1:20  The gate appears at the same place in each image. But the cameras are in different places.
-1:27  Follow the viewing lines. They tell us which gate we're actually looking at.
-1:32  I'd build on Professor Armeni's work on three-dimensional scene graphs.
-1:38  I'd link each doorway to the rooms it connects, and to the frames that support that connection.
+0:57  Here's a different example from Spatial4D-Bench. Start by facing the kitchen.
+1:03  The camera visits the terrace. But your directions keep you indoors.
+1:08  You need to pass a couch, then go through a doorway to a blue sofa.
+1:13  Which two turns would you take?
+1:15  Left, then right. To answer, you have to connect clues seen at different times.
 
-A fair test
+My proposed fix
 
-1:45  I'd give the same model the same sixty-four frames, and compare three approaches.
-1:51  Answer directly. Choose one landmark at a time. Or keep alternatives all the way to the destination.
-1:59  For every mistake, I'd replace the estimated map with one checked by hand.
-2:05  If the first turn improves, we know where to look for the problem.
+1:21  I built this station to isolate that problem. Two benches match the same instruction.
+1:28  Choose the stronger match, and you end up at a closed gate.
+1:32  Instead, keep both routes until the last clue. Only one reaches the platform.
+1:38  That changes the first turn. This works on a simulated map.
+1:43  The research challenge is building that map from video.
+1:47  I'd build on Professor Armeni's scene graphs to link each doorway to the frames that show which rooms it connects.
+1:54  I'd also like to explore with Emily Steiner whether her work on matching objects across scans could help identify a doorway.
 
-Two visits
+Testing the idea
 
-2:10  There's another trap. Imagine two doors in a row.
-2:14  On the first visit, only the first door is open. On the second visit, only the second.
-2:21  Combine those observations, and you've invented a route that never existed.
-2:27  Now open both doors on the first visit. This time, you really can get through.
-2:33  Emily Steiner's work on tracking objects across visits could help us test this together.
+2:04  Back on Route Plan, I'd give the same model the same sixty-four frames.
+2:09  I'd compare a direct answer, one match per landmark, and keeping alternatives until the end.
+2:16  Then I'd hide the frames that reveal the decisive doorway.
+2:20  Does accuracy fall more than when I hide unrelated frames?
+2:25  For the first wrong turn, I'd repeat the search with a hand-checked map.
+2:30  That helps separate a missed doorway from a planning error.
 
-The visit
+What counts as progress
 
-2:40  I'd aim to arrive with a working draft and a pilot, subject to data access.
-2:46  Over four weeks, we'd check the maps, compare methods, and test on unseen homes.
-2:52  The goal is simple. Can a glimpse of the last doorway help us get the first turn right?
+2:34  I'd aim to arrive with a draft and a pilot, if data access permits.
+2:39  Over four weeks, we'd verify maps, compare methods, and test on unseen homes.
+2:45  On Spatial4D-Bench, I'd count both corrections and new errors. What matters is the gain in fully correct routes.
+2:54  Can evidence from the last doorway help us get step seven right?
 
 3:00  End

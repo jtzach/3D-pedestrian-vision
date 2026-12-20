@@ -95,3 +95,45 @@ html.export #stage{padding:3% 5%}
 html.export #sceneTitle{font-size:4.85vw}
 html.export #sceneTag{font-size:1.20vw}
 html.export #sceneNote{font-size:1.9vw}
+
+/* The first comparison uses two individual actions from Wang et al., Figure 9. */
+.hero{grid-template-columns:1fr 1.13fr;gap:clamp(35px,5.2vw,80px)}
+.lead h1{font-size:clamp(43px,4.78vw,71px);letter-spacing:-.05em;line-height:1.07}
+.lead h1 em{font-size:.87em}
+.case-study{border:1px solid #d5dfe6;background:#f0f5fb;border-radius:20px;overflow:hidden;padding:22px 22px 0}
+.case-cite,.case-result{display:flex;align-items:center;gap:14px}
+.case-cite{justify-content:space-between;margin-bottom:17px;font-size:16px;font-weight:650}
+.case-cite a{font-size:13px;font-weight:500;white-space:nowrap}
+.case-study .tabs{background:#dde7f3}
+#turnChart{padding:18px 4px;max-width:640px;margin:auto}
+#turnChart svg{display:block;width:100%;height:auto}
+.case-result{background:white;border-top:1px solid var(--line);margin:0 -22px;padding:17px 22px;font-size:16px;color:var(--sub);min-height:84px}
+.case-result b{font-size:21px;white-space:nowrap;background:#fff0eb;padding:7px 12px;color:#a33d1d;border-radius:9px}
+.station-explanation{grid-template-columns:0.87fr 1.34fr;gap:6%}
+.station-explanation .demo p{margin-top:0;font-size:16px;color:var(--ink)}
+.station-explanation .demo #verdict{margin-top:10px;font-size:15px;color:var(--sub)}
+.station-explanation .demo #trace p{font-size:14px}
+.station-explanation .demo details{margin-top:7px}
+@media(max-width:949px){
+  .hero,.station-explanation{grid-template-columns:1fr;gap:26px}
+  .lead h1{font-size:clamp(44px,7vw,54px)}
+  .lead h1 br{display:none}.lead h1 em:before{content:" "}
+  .case-study{padding:17px 18px 0}.case-result{margin:0 -18px}
+  #turnChart{max-width:500px}
+}
+@media(max-width:660px){
+  .lead h1{font-size:clamp(35px,11vw,57px)}.lead h1 br{display:block}.lead h1 em:before{content:""}
+  .case-study{padding:14px 12px 0}.case-result{font-size:14px;margin:0 -12px;padding:13px;gap:11px}
+  .case-cite{font-size:14px;margin-bottom:12px;gap:6px;flex-wrap:wrap}
+  .case-cite a{font-size:12px}.case-result b{font-size:17px}
+  .case-study .tabs button{font-size:12px;padding:8px 3px}
+  #turnChart{padding:12px 0}
+  .station-explanation .demo p{font-size:15px}
+  #tourLabel{font-size:13px;white-space:nowrap;letter-spacing:-.035em}
+  #tourLabel img{display:none}
+}
+@media(max-width:735px) and (orientation:portrait){
+  #sceneTitle{font-size:clamp(27px,min(9vw,5.3dvh),46px)}
+}
+.cuecopy{min-width:0;container-type:inline-size}
+#stage[data-scene="intro"] #sceneTitle{font-size:13.6cqw;white-space:nowrap}

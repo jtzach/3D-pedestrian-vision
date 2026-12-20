@@ -3,39 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Can an indoor walkthrough help a model recover missing turns? A research proposal for Spatial4D-Bench Route Plan, with an interactive station and a reproducible decoder.">
-  <title>Recovering missing turns from video | Ioannis Tzachristas</title>
+  <meta name="description" content="Can a later glimpse of a doorway correct an earlier turn? A three-minute proposal to improve Route Plan accuracy on Spatial4D-Bench.">
+  <title>Spatial4D-Bench · Route Plan | Ioannis Tzachristas</title>
   <link rel="icon" type="image/svg+xml" href="route.svg">
   <link rel="stylesheet" href="proposal.css?v=en3">
   <script defer src="station.js?v=en3"></script>
   <script defer src="search.js?v=en2"></script>
   <script defer src="visits.js?v=en2"></script>
-  <link rel="stylesheet" href="route-player.css?v=1">
-  <script defer src="route-cues.js?v=1"></script>
-  <script defer src="route-player.js?v=1"></script>
+  <link rel="stylesheet" href="route-player.css?v=4d2">
+  <script defer src="route-cues.js?v=4d2"></script>
+  <script defer src="route-player.js?v=4d2"></script>
 </head>
 <body>
   <header><nav class="wrap" aria-label="Proposal sections">
     <a class="brand" href="#top"><img src="route.svg" width="34" height="34" alt=""> Ioannis Tzachristas</a>
     <span class="uni">Technical University of Munich</span>
-    <a class="jump" href="#task">Video</a><a class="jump" href="#method">Method</a><a class="jump" href="#study">Study plan</a><a class="jump" href="#benchmarks">Benchmarks</a><a class="jump" href="#armeni">Papers</a>
+    <a class="jump" href="#task">Route Plan</a><a class="jump" href="#method">Method</a><a class="jump" href="#study">Study plan</a><a class="jump" href="#benchmarks">Benchmarks</a><a class="jump" href="#armeni">Papers</a>
     <a class="code" href="https://github.com/jtzach/3D-pedestrian-vision">Code <span aria-hidden="true">↗</span></a>
   </nav></header>
   <main id="top" class="wrap">
     <div class="hero">
       <section class="lead">
-        <p class="eyebrow">Research proposal <b>/</b> Indoor vision</p>
-        <h1>The last gate decides the <em>first turn.</em></h1>
-        <p class="aim">Two benches fit the directions. Only one leads to the platform. Can checking the whole route improve a video model’s first turn?</p>
+        <p class="eyebrow">Research proposal <b>/</b> Route Plan</p>
+        <h1>Spatial4D-Bench<br><em>Can we fix step 7?</em></h1>
+        <p class="aim">GPT-5 got <strong>32.83%</strong> of Route Plan questions right. Can a doorway seen later in the video correct an earlier turn?</p>
         <div class="watch" id="demo">
-          <button type="button" id="tour" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.9a1.2 1.2 0 0 1 1.8-1l14 8a1.25 1.25 0 0 1 0 2.2l-14 8A1.2 1.2 0 0 1 5 20Z"/></svg>Play demo <span>3:00</span></button>
+          <button type="button" id="tour" aria-haspopup="dialog" title="Play the Spatial4D-Bench pitch with AI narration"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.9a1.2 1.2 0 0 1 1.8-1l14 8a1.25 1.25 0 0 1 0 2.2l-14 8A1.2 1.2 0 0 1 5 20Z"/></svg>Play demo <span>3:00</span></button>
           <button type="button" id="narrate" aria-haspopup="dialog">Narrate it myself</button>
         </div>
         <div class="scores">
           <div class="scoretitle">Route Plan accuracy <a href="https://arxiv.org/html/2601.00092v2#S4.T2" aria-label="Wang et al. Table 2">Wang et al., Table 2 ↗</a></div>
           <div class="score"><span>GPT-5</span><div class="track"><i style="width:32.83%"></i></div><b>32.83%</b></div>
           <div class="score"><span>Human reference</span><div class="track"><i style="width:91.67%"></i></div><b>91.67%</b></div>
-          <small>Published Spatial4D-Bench scores. The human result is the best on a sample. Our prototype uses synthetic maps and awaits full evaluation.</small>
+          <small>Published results. Best human score on a sample. Our method has yet to be evaluated on the full task.</small>
         </div>
         <div class="downloads" aria-label="Download the one-page proposal">
           <a href="Route-Plan-proposal.pdf">Proposal <span>PDF ↓</span></a>
@@ -44,34 +44,23 @@
           <a href="Route-Plan-silent.mp4" download>Silent video ↓</a>
         </div>
       </section>
-      <section class="demo" aria-label="Interactive synthetic station">
-        <div class="demotop">
-          <span class="eyebrow">Try it <b>/</b> Simulated station</span>
-          <button type="button" id="swap" title="Swap the open and closed gates">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Swap gates
-          </button>
+      <section class="case-study" aria-label="Published Spatial4D-Bench example">
+        <div class="case-cite"><span>Hallway to bathroom</span><a href="https://arxiv.org/html/2601.00092v2#S4.F9">Wang et al. · Fig. 9 ↗</a></div>
+        <div class="tabs" role="group" aria-label="Choose a turn from the authors’ example">
+          <button type="button" aria-pressed="true" data-step-case="7">Step 7 · Bedroom entrance</button>
+          <button type="button" aria-pressed="false" data-step-case="11">Step 11 · Final turn</button>
         </div>
-        <p class="prompt">At the clock, turn <b id="a">?</b> toward the bench, then <b id="b">?</b> toward the gate.</p>
-        <div id="map"><canvas id="scene" width="1600" height="928" role="img" aria-label="Two similar benches lead to opposite gates. Only one gate gives access to the platform."></canvas>
-          <button id="replay" type="button" aria-label="Replay route" title="Replay route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
-        </div>
-        <div class="demobottom">
-          <div class="tabs" role="group" aria-label="Route selection method"><button type="button" id="greedy" aria-pressed="false">Pick the closest match</button><button type="button" id="whole" aria-pressed="true">Check the full route</button></div>
-          <p id="verdict" aria-live="polite"></p>
-          <details id="trace"><summary>See the search</summary><div>
-            <p>The numbers are simulated match scores for the word “bench”. They stay fixed when the gates swap. Both benches fit the first clue.</p>
-            <table><thead><tr><th>Turn pair</th><th>Match</th><th>Final link</th></tr></thead><tbody id="pairs"></tbody></table>
-            <p id="count"></p>
-          </div></details>
-        </div>
+        <div id="turnChart"></div>
+        <div class="case-result"><b>0 / 1</b><span id="caseNote" role="status">GPT-5 chose right at step 7. The correct turn was left.</span></div>
       </section>
     </div>
     <section class="chapter" id="task">
-      <div class="kicker"><span>01</span> The task</div>
+      <div class="kicker"><span>01</span> Spatial4D-Bench · Try a Route Plan question</div>
       <div class="split">
         <div>
           <h2>The camera goes outside. You stay in.</h2>
-          <p>In this <a href="https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L2228-L2241">Spatial4D-Bench example</a>, start in living room 1 facing the kitchen. Ignore the terrace. Fill in the two turns.</p>
+          <p><strong>3D space, revealed over time.</strong> Of the benchmark’s 18 tasks, Route Plan asks you to connect views across rooms and recover every missing turn.</p>
+          <p>In this <a href="https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L2228-L2241">second example</a>, start in living room 1 facing the kitchen. Fill in both turns to reach the blue sofa.</p>
           <div class="route-line" aria-label="Kitchen, missing turn, couch, missing turn, blue sofa"><span>Kitchen</span><i>?</i><span>Couch</span><i>?</i><span>Blue sofa</span></div>
           <details class="example"><summary>Reveal the benchmark answer</summary>
             <p><strong>Left, then right</strong> (A, B). The <a href="https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189">official scorer</a> requires the entire sequence in order. A single wrong turn scores zero.</p>
@@ -88,7 +77,35 @@
     </section>
     <section class="chapter" id="method">
       <div class="kicker"><span>02</span> Proposed method</div>
-      <h2>Let the last clue rule out a route.</h2>
+      <div class="split station-explanation">
+        <div>
+          <h2>Let the last clue rule out a route.</h2>
+          <p>In this simulation, two benches fit the same instruction. The better visual match leads to a closed gate.</p>
+          <p>Try <strong>Pick the closest match</strong>, then <strong>Check the full route</strong>. Switch the gates to change the answer without moving a bench.</p>
+          <p class="scope">The solver uses a supplied map. The research challenge is to infer these connections from a walkthrough.</p>
+        </div>
+        <section class="demo" aria-label="Interactive synthetic station">
+          <div class="demotop">
+            <span class="eyebrow">Try it <b>/</b> Simulated station</span>
+            <button type="button" id="swap" title="Swap the open and closed gates">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Swap gates
+            </button>
+          </div>
+          <p class="prompt">At the clock, turn <b id="a">?</b> toward the bench, then <b id="b">?</b> toward the gate.</p>
+          <div id="map"><canvas id="scene" width="1600" height="928" role="img" aria-label="Two similar benches lead to opposite gates. Only one gate gives access to the platform."></canvas>
+            <button id="replay" type="button" aria-label="Replay route" title="Replay route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+          </div>
+          <div class="demobottom">
+            <div class="tabs" role="group" aria-label="Route selection method"><button type="button" id="greedy" aria-pressed="false">Pick the closest match</button><button type="button" id="whole" aria-pressed="true">Check the full route</button></div>
+            <p id="verdict" aria-live="polite"></p>
+            <details id="trace"><summary>See the search</summary><div>
+              <p>The numbers are simulated match scores for the word “bench”. They stay fixed when the gates swap. Both benches fit the first clue.</p>
+              <table><thead><tr><th>Turn pair</th><th>Match</th><th>Final link</th></tr></thead><tbody id="pairs"></tbody></table>
+              <p id="count"></p>
+            </div></details>
+          </div>
+        </section>
+      </div>
       <div class="steps">
         <div><h3>Locate the doorways</h3><p>Connect rooms through doors. Save the frames that support each connection.</p></div>
         <div><h3>Follow the traveller</h3><p>Keep both turns in play. Work back from the destination to find which one fits.</p></div>
@@ -140,7 +157,7 @@
         <div class="studylist">
           <div><b>Before the visit</b><p>A draft, working code and a 20-route pilot if data are available.</p></div>
           <div><b>Week 1 · Check the maps</b><p>Two reviewers independently label which rooms each door connects.</p></div>
-          <div><b>Week 2 · Compare the three methods</b><p>Add a text-only control to see what the words give away.</p></div>
+          <div><b>Week 2 · Compare the three methods</b><p>Hide doorway views, then unrelated views. Which hurts route accuracy more?</p></div>
           <div><b>Week 3 · Trace the first error</b><p>Retry with a hand-checked map. Does the wrong turn disappear?</p></div>
           <div><b>Week 4 · Evaluate on unseen homes</b><p>Report gains, new errors and uncertainty. Label partial results as a pilot.</p></div>
         </div>
@@ -194,11 +211,11 @@
   <dialog id="guide" aria-labelledby="tourLabel">
     <div class="cinema">
       <div class="cuebar">
-        <span id="tourLabel"><img src="route.svg" width="25" height="25" alt=""> Route Plan</span>
+        <span id="tourLabel"><img src="route.svg" width="25" height="25" alt=""> Spatial4D-Bench</span>
         <select id="chapters" aria-label="Jump to a chapter"></select>
         <button id="closeTour" type="button" aria-label="Close demo" title="Close demo (Esc)">×</button>
       </div>
-      <section id="stage" aria-label="Proposal demonstration">
+      <section id="stage" aria-label="Spatial4D-Bench Route Plan proposal">
         <div class="cuecopy">
           <div class="eyebrow" id="sceneTag"></div>
           <h2 id="sceneTitle"></h2>
@@ -219,7 +236,7 @@
         <span class="tourStatus" role="status" id="tourMessage"></span>
       </div>
     </div>
-    <audio id="voiceTrack" preload="none" src="route-tour.mp3"></audio>
+    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=4d2"></audio>
   </dialog>
   <footer class="wrap"><span>Ioannis Tzachristas · <a href="Route-Plan.mp4" download>Download the narrated demo</a></span> <a href="#top">Back to top ↑</a></footer>
 </body></html>

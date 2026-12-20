@@ -1,4 +1,12 @@
-# Recovering missing turns from a walkthrough
+# Spatial4D-Bench Route Plan · Recovering missing turns from video
+
+**Goal.** Improve the share of routes for which **every missing action is correct, in order**. [Wang et al., Table 2](https://arxiv.org/html/2601.00092v2#S4.T2) report **32.83% for GPT-5**, the best of eleven models tested, and **91.67% for the top human evaluator** on a sample. The sample covered 1,000 questions across tasks. The authors do not specify how many were Route Plan questions.
+
+**One wrong turn costs the whole answer.** In [Figure 9](https://arxiv.org/html/2601.00092v2#S4.F9), GPT-5 turns right at step 7. The traveller needs to turn left to face the bedroom doorway. GPT-5 correctly turns right at step 11, but the full route scores zero.
+
+**Can a later view correct an earlier turn?** Track which frames show each doorway and which rooms it connects. Keep competing turns until the destination rules one out. The [experiment](#experiment) counts how many complete answers this strategy corrects and how many it makes worse. A separate check hides the decisive frames, then compares the effect with hiding the same number of unrelated frames.
+
+The prototype uses synthetic geometry. **No improvement on Spatial4D-Bench has been measured.**
 
 [Read the proposal and try the station](https://jtzach.github.io/3D-pedestrian-vision/)
 
@@ -6,13 +14,9 @@
 
 Select **Narrate it myself** for a muted rehearsal with captions. This runs locally in the browser without microphone access. Both movies use a schematic in place of the externally hosted walkthrough. The English narration uses a synthetic voice generated locally with Kokoro-82M.
 
-Two similar doorways fit the first instruction in a walkthrough. Only one leads to the destination named in the final instruction. Can a model recover the first turn more accurately if it keeps both possibilities open until it has checked the entire route?
+## Reproduce the station example
 
-The proposed study targets **Route Plan on Spatial4D-Bench**. Each question uses one walkthrough video. A response earns credit only when **every missing action** is correct and in the right order.
-
-The interactive station and Python search are working prototypes. A 3D test links simulated camera observations to a supplied station graph. The simulation uses known camera intrinsics, a shared coordinate frame and scale, preprocessed instructions and discrete headings. All 55 software tests pass. Estimating the map and observations from real video and measuring benchmark accuracy remain research goals.
-
-## Reproduce the example
+The 3D test links simulated camera observations to a supplied station graph. It assumes known camera intrinsics, a shared coordinate frame and scale, preprocessed instructions and discrete headings. All 55 software tests pass. Inferring the graph from a real walkthrough remains an open problem.
 
 Python 3.8+ with no external packages is sufficient.
 
@@ -95,17 +99,17 @@ The [paired analysis script](solver/README.md#paired-error-analysis) joins compl
 * If full search helps only when orientation is supplied, focus on initial heading and turns after room transitions.
 * If added compute explains the difference or a one-match decoder is just as good, the proposed advantage of retaining alternatives is unsupported.
 
-## Optional 4D study across visits
+## Optional 4D check outside the benchmark
 
 Can a map suggest a route that was never available during either visit? Suppose the exit requires crossing two gates in sequence. Only the first gate is passable on visit one, and only the second on visit two. A map that pools every observed open passage could suggest crossing both.
 
-[Emily Steiner](https://www.easteine.com/) and colleagues study how to recognize the same objects across repeated 3D scans in [ReScene4D](https://www.easteine.com/rescene4d/). This motivates a separate routing question. Can we preserve each doorway’s identity while recording its passability for each visit?
+[Emily Steiner](https://www.easteine.com/) and colleagues match objects across scans in [ReScene4D](https://www.easteine.com/rescene4d/). A possible collaboration with her could explore how to track the same doorway while recording separately whether a pedestrian could pass through it on each visit.
 
 If suitable data and permissions are available, I propose **10 pairs of observations**, each showing the same space at two different times. Manually verify doorway identities and passage states at both times, flagging unobserved states as unknown. Compare a pooled map with maps that keep passage states separate by visit. For each method, count routes that were verifiably infeasible on both visits and report uncertain cases separately. The interactive two-gate simulation illustrates the mechanism. This optional study is independent of the Spatial4D-Bench score.
 
 ## Related evidence
 
-* [Wang et al., Spatial4D-Bench, Tables 2 and 5](https://arxiv.org/html/2601.00092v2) report 32.83% for GPT-5 on Route Plan, the highest of eleven models tested. The human reference of 91.67% is the highest evaluator score from a sample of 1,000 questions across tasks. The Route Plan count in that sample is unspecified. For Qwen3-VL-30B-A3B the reported 64-frame and text-only scores are 12.00% and 13.67%. That single comparison motivates a visual control.
+* [Wang et al., Spatial4D-Bench, Table 5](https://arxiv.org/html/2601.00092v2) report 12.00% for Qwen3-VL-30B-A3B with 64 frames and 13.67% with text alone. This comparison motivates the visual control.
 * [GraFT](https://arxiv.org/html/2609.03892v1), [CROSS](https://arxiv.org/html/2610.01999v1) and [GeoLift](https://arxiv.org/html/2610.33558v1) study map-based or geometric reasoning on other evaluations including VSI-Bench or ReVSI. Their figures are not Spatial4D-Bench scores.
 * [Kollar et al.](https://dspace.mit.edu/entities/publication/de23f6ca-7f64-4d15-a8c0-497b27423325) study joint path and landmark inference. [Speaker–Follower](https://proceedings.neurips.cc/paper/2018/hash/6a81681a7af700c6385d36577ebec359-Abstract.html) reranks candidate routes. This proposal tests a specific controlled comparison on multi-room video QA.
 

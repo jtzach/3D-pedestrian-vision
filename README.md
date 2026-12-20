@@ -2,6 +2,10 @@
 
 [Read the proposal and try the station](https://jtzach.github.io/3D-pedestrian-vision/)
 
+**Three-minute demo** · [Narrated video](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4) · [Silent video](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan-silent.mp4) · [Timed script](route-script.txt) · [Captions](route.srt)
+
+Select **Narrate it myself** for a muted rehearsal with captions. This runs locally in the browser without microphone access. Both movies use a schematic in place of the externally hosted walkthrough. The English narration uses a synthetic voice generated locally with Kokoro-82M.
+
 Two similar doorways fit the first instruction in a walkthrough. Only one leads to the destination named in the final instruction. Can a model recover the first turn more accurately if it keeps both possibilities open until it has checked the entire route?
 
 The proposed study targets **Route Plan on Spatial4D-Bench**. Each question uses one walkthrough video. A response earns credit only when **every missing action** is correct and in the right order.

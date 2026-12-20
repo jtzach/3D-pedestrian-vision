@@ -1,0 +1,55 @@
+Route Plan  /  Three-minute narration
+Ioannis Tzachristas  ·  Technical University of Munich
+
+https://jtzach.github.io/3D-pedestrian-vision/
+
+The first turn
+
+0:00  Imagine you're late for a train. You're standing by the clock.
+0:04  The directions say, turn toward the bench. But there are two.
+0:09  The bench on the right looks like the better match. Let's try it.
+0:13  We reach a closed gate. We made the wrong turn right at the start.
+0:19  Now keep both possibilities open until we can see the platform.
+0:24  Only the upper gate leads through. So we turn left, then right.
+0:29  Watch what happens when I switch the gates.
+0:32  Same clock. Same benches. Now the correct first turn is right.
+
+The video challenge
+
+0:38  In a real walkthrough, the clues arrive at different times.
+0:42  In this example, the camera goes out onto a terrace.
+0:47  The person following the directions stays inside, moving from the kitchen toward a blue sofa.
+0:54  Which door connects those rooms? The answer determines both missing turns.
+1:00  This is Route Plan, part of Spatial4D-Bench. One wrong turn costs the entire answer.
+1:07  The authors report just under thirty-three percent accuracy for GPT-5.
+
+What the camera saw
+
+1:14  Here's where computer vision matters. Look at these two simulated camera paths.
+1:20  The gate appears at the same place in each image. But the cameras are in different places.
+1:27  Follow the viewing lines. They tell us which gate we're actually looking at.
+1:32  I'd build on Professor Armeni's work on three-dimensional scene graphs.
+1:38  I'd link each doorway to the rooms it connects, and to the frames that support that connection.
+
+A fair test
+
+1:45  I'd give the same model the same sixty-four frames, and compare three approaches.
+1:51  Answer directly. Choose one landmark at a time. Or keep alternatives all the way to the destination.
+1:59  For every mistake, I'd replace the estimated map with one checked by hand.
+2:05  If the first turn improves, we know where to look for the problem.
+
+Two visits
+
+2:10  There's another trap. Imagine two doors in a row.
+2:14  On the first visit, only the first door is open. On the second visit, only the second.
+2:21  Combine those observations, and you've invented a route that never existed.
+2:27  Now open both doors on the first visit. This time, you really can get through.
+2:33  Emily Steiner's work on tracking objects across visits could help us test this together.
+
+The visit
+
+2:40  I'd aim to arrive with a working draft and a pilot, subject to data access.
+2:46  Over four weeks, we'd check the maps, compare methods, and test on unseen homes.
+2:52  The goal is simple. Can a glimpse of the last doorway help us get the first turn right?
+
+3:00  End

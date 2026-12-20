@@ -1,0 +1,97 @@
+/* Overview, study diagram and synchronized presentation */
+.watch,.route-line,.cuebar,.transportRow,#tourLabel,#tour{display:flex;align-items:center}
+.watch{gap:16px;margin-top:22px;flex-wrap:wrap}
+#tour,#narrate{font-size:15px;font-weight:600;white-space:nowrap}
+#tour{gap:9px;background:var(--blue);color:white;padding:13px 18px;border-radius:28px;box-shadow:0 6px 15px #1c4fd51a}
+#tour span{font-size:13px;border-left:1px solid #ffffff59;padding-left:9px}
+#tour:hover,#playTour:hover{background:#123ea8}
+#narrate{color:var(--blue);padding:8px 0}
+#narrate:hover,.transport a:hover{text-decoration:underline}
+.downloads{gap:15px;margin-top:11px}
+.downloads a:first-child{padding:7px 0;border:none;background:none}
+.scores{margin-top:22px}
+.route-line{flex-wrap:wrap;gap:12px;margin:22px 0;font-weight:600}
+.route-line i{border-radius:8px;font-style:normal;padding:4px 11px;background:#dce7ff;color:var(--blue)}
+.variants{list-style:none;padding:0;counter-reset:choice}
+.variants li{counter-increment:choice;display:flex;align-items:baseline;gap:12px;margin:10px 0}
+.variants li:before{content:counter(choice);min-width:26px;color:var(--blue);background:#e5edfe;border-radius:50%;text-align:center;font-weight:650}
+html:has(#guide[open]){overflow:hidden}
+#guide{padding:0;border:0;border-radius:20px;box-shadow:0 24px 80px #06183055;background:#fff;color:var(--ink);width:min(1180px,96vw);height:min(820px,94dvh);max-height:100dvh;max-width:100vw}
+#guide::backdrop{background:#0b1c33aa;backdrop-filter:blur(4px)}
+.cinema{display:grid;height:100%;grid-template-rows:auto minmax(0,1fr) auto auto}
+.cuebar,.transportRow{gap:16px}
+.cuebar{padding:14px 24px;border-bottom:1px solid var(--line);font-size:16px}
+#tourLabel{gap:10px;font-weight:700;letter-spacing:-.03em}
+#chapters{margin-left:auto;max-width:54%;border:0;background:#f1f5fa;color:var(--ink);font:inherit;font-weight:600;font-size:14px;padding:8px 10px;border-radius:8px;cursor:pointer}
+#closeTour{font-size:29px;line-height:1;font-weight:400;border-radius:50%;width:36px;height:36px;padding:0}
+#closeTour:hover,.transportRow button:hover{background:#eaf1fa}
+#stage{display:grid;grid-template-columns:0.87fr 1.65fr;align-items:center;gap:3.6%;padding:2% 4%;background:linear-gradient(112deg,#fbfcfd 0%,#f0f5fb 64%);min-height:0;overflow:hidden}
+.cuecopy{position:relative;z-index:1}
+#sceneTag{font-size:clamp(10px,1vw,13px);letter-spacing:.1em}
+#sceneTitle{margin:14px 0;font-size:clamp(32px,min(4.1vw,6.4vh),56px);line-height:1.04}
+#sceneNote{font-size:clamp(16px,min(1.7vw,2.7vh),21px);line-height:1.45;color:var(--sub)}
+#screen{position:relative;display:flex;justify-content:center;align-items:center;min-height:0;min-width:0;width:100%;height:100%}
+#screen>*{position:absolute;width:100%;height:100%;object-fit:contain;inset:0;display:block}
+#screen canvas{aspect-ratio:auto}
+#screen svg{overflow:visible}
+#screen video{background:transparent}
+.captions{padding:11px 6%;min-height:calc(2.8em + 22px);font-size:clamp(17px,1.76vw,22px);line-height:1.4;display:grid;place-items:center;text-align:center;color:#fff;background:#13243b}
+.captions:has([hidden]){display:none}
+#spoken{max-width:880px;text-wrap:balance}
+.transport{padding:4px 25px 16px}
+#seekTour{width:100%;accent-color:var(--blue);margin:0;display:block;cursor:pointer;height:29px}
+.transportRow{font-size:15px;font-weight:600}
+.transportRow button{padding:7px 11px;border:1px solid var(--line);border-radius:9px}
+#playTour{padding:8px 18px;background:var(--blue);color:#fff;border:0;min-width:86px}
+#tourTime{font-weight:500;font-variant-numeric:tabular-nums;color:var(--sub)}
+#muteTour{margin-left:auto}
+#ccTour[aria-pressed=true]{color:var(--blue);background:#eaf1ff;border-color:#96b6f9}
+.transport a{text-decoration:none}
+.tourStatus:not(:empty){display:block;font-size:14px;color:#963519}
+@media(min-width:661px) and (max-width:949px){
+  .watch{grid-column:1;grid-row:4}.scores{grid-column:2;grid-row:3/5}.watch{margin-top:6px;gap:10px}
+  #tour,#narrate{font-size:13px}#tour{padding:10px}
+}
+@media(max-width:735px) and (orientation:portrait){
+  #guide{width:100vw;height:100dvh;border-radius:0}
+  .cuebar{padding:10px 12px;gap:8px}
+  #tourLabel{font-size:14px;gap:6px}#tourLabel img{width:20px}
+  #chapters{max-width:49%;font-size:12px;padding:8px 4px}
+  #closeTour{width:29px}
+  #stage{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:6% 4% 4%}
+  #sceneTitle{font-size:clamp(28px,min(9.3vw,5.4dvh),46px);margin:9px 0;max-width:17em}
+  #sceneNote{font-size:clamp(15px,2.15dvh,19px)}
+  .captions{padding:10px 15px;font-size:clamp(15px,2.13dvh,19px);min-height:calc(4.2em + 20px)}
+  .transport{padding:2px 12px max(14px,env(safe-area-inset-bottom))}
+  .transportRow{font-size:13px;gap:7px;justify-content:space-between}
+  .transportRow button{padding:8px 7px}
+  #playTour{min-width:59px;padding:9px 7px}
+  #tourTime{font-size:12px;white-space:nowrap}
+  #muteTour{margin-left:0}
+}
+@media(max-width:660px){
+  .watch{gap:12px;margin-top:16px}#tour,#narrate{font-size:14px}#tour{padding:11px 12px;gap:7px}
+  .downloads{gap:6px 12px;margin-top:8px}.downloads a{font-size:12px}
+  .scores{margin-top:14px}
+}
+@media(max-width:365px){
+  .transportRow a{display:none}.watch{gap:8px}#tour,#narrate{font-size:13px}.downloads{gap:7px}
+}
+@media(max-height:560px) and (orientation:landscape){
+  #guide{width:100vw;height:100dvh;border-radius:0}
+  .cuebar{padding:2px 12px;font-size:13px}
+  #stage{padding:1% 3%}
+  #sceneTitle{font-size:clamp(22px,6.7vh,34px);margin:5px 0}
+  #sceneNote{font-size:14px}
+  .captions{padding:5px 4%;font-size:14px;min-height:3.5em}
+  .transport{padding:0 12px 4px}
+  .transportRow{font-size:13px}.transportRow button,#playTour{padding:4px 9px}
+  #seekTour{height:20px}
+}
+html.export #guide{width:100vw;height:100vh;max-height:100vh;border-radius:0}
+html.export .cinema{grid-template-rows:1fr}
+html.export .cuebar,html.export .captions,html.export .transport{display:none}
+html.export #stage{padding:3% 5%}
+html.export #sceneTitle{font-size:4.85vw}
+html.export #sceneTag{font-size:1.20vw}
+html.export #sceneNote{font-size:1.9vw}

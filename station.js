@@ -2,7 +2,7 @@
 "use strict";
 const navy="#142e4b",muted="#567598",white="#fff",blue="#184ce0",red="#c64b24",green="#087760";
 const pt=(x,y,h=0)=>[196+53*x+23*y,227+13*x-35*y-h];
-function paint(c,side,chosen,valid,t){
+function paint(c,side,chosen,valid,t,undecided=false){
   const r=c.canvas.width/1000;
   c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,1000,580);
   c.lineCap=c.lineJoin="round";
@@ -107,9 +107,14 @@ function paint(c,side,chosen,valid,t){
   const route=branch(chosen),old=branch(-chosen).slice(1);
   const pts=a=>a.map(v=>pt(...v));
   line(pts(old),white,10);line(pts(old),"#7791a6",5,[8,10]);
-  line(pts(route),white,17);line(pts(route),valid?blue:red,10);
-  line(pts(route),valid?"#a1c8ff":"#ffbd91",3,[3,21],-t*135);
-  for(let i=0;i<4;i++)dot(...pt(...route[i]),7,white,valid?blue:red,4);
+  if(undecided){
+    line(pts(route.slice(1)),white,10);line(pts(route.slice(1)),"#7791a6",5,[8,10]);
+    line(pts(route.slice(0,2)),white,17);line(pts(route.slice(0,2)),blue,9);
+  }else{
+    line(pts(route),white,17);line(pts(route),valid?blue:red,10);
+    line(pts(route),valid?"#a1c8ff":"#ffbd91",3,[3,21],-t*135);
+    for(let i=0;i<4;i++)dot(...pt(...route[i]),7,white,valid?blue:red,4);
+  }
   // Two copies of the same visible landmark.
   bench(3.43,3.7);bench(3.43,-4.14);
   for(const [y,d] of [[-4.67,.88],[-2.15,4.3],[3.79,.88]]){
@@ -141,16 +146,16 @@ function paint(c,side,chosen,valid,t){
   tag("Start",a-67,b-6,navy);
   tag("Clock",cx-76,cy,navy);
   tag("Bench  0.65",489,47,chosen===1?blue:navy);
-  tag("Bench  0.95",292,474,chosen===-1?(valid?blue:red):navy);
+  tag("Bench  0.95",292,474,!undecided&&chosen===-1?(valid?blue:red):navy);
   for(const [x,y] of [[.25,-2.14],[1.46,-3.18]])tree(x,y);
   // The travelling figure follows the selected route. Time uses scene distances.
   const lengths=route.slice(1).map(([x,y],i)=>Math.hypot(x-route[i][0],y-route[i][1]));
-  let offset=t*lengths.reduce((x,y)=>x+y);
+  let offset=undecided?lengths[0]:t*lengths.reduce((x,y)=>x+y);
   for(let i=0;i<lengths.length;i++){
     const k=lengths[i];
     if(offset<=k||i===lengths.length-1){
       const [x,y]=route[i],[u,v]=route[i+1];
-      person(x+(u-x)*offset/k,y+(v-y)*offset/k,valid?"#ef941a":red,true,t*72);break;
+      person(x+(u-x)*offset/k,y+(v-y)*offset/k,valid||undecided?"#ef941a":red,true,t*72);break;
     }
     offset-=k;
   }

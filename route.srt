@@ -1,0 +1,153 @@
+1
+00:00:00,000 --> 00:00:04,463
+Imagine you're late for a train.
+You're standing by the clock.
+
+2
+00:00:04,583 --> 00:00:08,954
+The directions say, turn toward the bench.
+But there are two.
+
+3
+00:00:09,295 --> 00:00:13,711
+The bench on the right looks like
+the better match. Let's try it.
+
+4
+00:00:13,997 --> 00:00:18,761
+We reach a closed gate.
+We made the wrong turn right at the start.
+
+5
+00:00:19,102 --> 00:00:23,962
+Now keep both possibilities open
+until we can see the platform.
+
+6
+00:00:24,082 --> 00:00:28,831
+Only the upper gate leads through.
+So we turn left, then right.
+
+7
+00:00:29,172 --> 00:00:32,163
+Watch what happens when I switch the gates.
+
+8
+00:00:32,448 --> 00:00:37,683
+Same clock. Same benches.
+Now the correct first turn is right.
+
+9
+00:00:38,289 --> 00:00:42,609
+In a real walkthrough,
+the clues arrive at different times.
+
+10
+00:00:42,730 --> 00:00:46,624
+In this example,
+the camera goes out onto a terrace.
+
+11
+00:00:47,130 --> 00:00:54,204
+The person following the directions stays inside,
+moving from the kitchen toward a blue sofa.
+
+12
+00:00:54,545 --> 00:00:59,961
+Which door connects those rooms?
+The answer determines both missing turns.
+
+13
+00:01:00,302 --> 00:01:07,434
+This is Route Plan, part of Spatial4D-Bench.
+One wrong turn costs the entire answer.
+
+14
+00:01:07,554 --> 00:01:14,020
+The authors report just under
+thirty-three percent accuracy for GPT-5.
+
+15
+00:01:14,626 --> 00:01:20,460
+Here's where computer vision matters.
+Look at these two simulated camera paths.
+
+16
+00:01:20,580 --> 00:01:26,988
+The gate appears at the same place in each image.
+But the cameras are in different places.
+
+17
+00:01:27,329 --> 00:01:32,379
+Follow the viewing lines. They tell us
+which gate we're actually looking at.
+
+18
+00:01:32,886 --> 00:01:38,185
+I'd build on Professor Armeni's work
+on three-dimensional scene graphs.
+
+19
+00:01:38,306 --> 00:01:44,656
+I'd link each doorway to the rooms it connects,
+and to the frames that support that connection.
+
+20
+00:01:45,261 --> 00:01:51,278
+I'd give the same model the same sixty-four
+frames, and compare three approaches.
+
+21
+00:01:51,399 --> 00:01:59,025
+Answer directly. Choose one landmark at a time.
+Or keep alternatives all the way to the destination.
+
+22
+00:01:59,366 --> 00:02:05,220
+For every mistake, I'd replace
+the estimated map with one checked by hand.
+
+23
+00:02:05,340 --> 00:02:09,574
+If the first turn improves,
+we know where to look for the problem.
+
+24
+00:02:10,180 --> 00:02:14,186
+There's another trap.
+Imagine two doors in a row.
+
+25
+00:02:14,306 --> 00:02:20,986
+On the first visit, only the first door is open.
+On the second visit, only the second.
+
+26
+00:02:21,492 --> 00:02:27,084
+Combine those observations, and you've
+invented a route that never existed.
+
+27
+00:02:27,425 --> 00:02:33,384
+Now open both doors on the first visit.
+This time, you really can get through.
+
+28
+00:02:33,725 --> 00:02:39,959
+Emily Steiner's work on tracking objects
+across visits could help us test this together.
+
+29
+00:02:40,565 --> 00:02:46,533
+I'd aim to arrive with a working draft
+and a pilot, subject to data access.
+
+30
+00:02:46,654 --> 00:02:52,642
+Over four weeks, we'd check the maps,
+compare methods, and test on unseen homes.
+
+31
+00:02:52,983 --> 00:02:58,960
+The goal is simple. Can a glimpse of the last
+doorway help us get the first turn right?

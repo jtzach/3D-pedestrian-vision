@@ -1,25 +1,16 @@
-# Μπορεί η τελευταία πόρτα να αποκαλύψει την πρώτη στροφή;
+# Recovering missing turns from a walkthrough
 
-[Δείτε την πρόταση και δοκιμάστε τη διαδρομή στον σταθμό](https://jtzach.github.io/3D-pedestrian-vision/)
+[Read the proposal and try the station](https://jtzach.github.io/3D-pedestrian-vision/)
 
-Σε ένα βίντεο περιήγησης βλέπουμε δύο παρόμοιες πόρτες. Και οι δύο ταιριάζουν στην πρώτη οδηγία. Μόνο η μία όμως οδηγεί στον προορισμό που αναφέρει η τελευταία οδηγία. **Θα βρει το μοντέλο περισσότερες σωστές διαδρομές αν κρατήσει και τις δύο εκδοχές μέχρι το τέλος;**
+Two similar doorways fit the first instruction in a walkthrough. Only one leads to the destination named in the final instruction. Can a model recover the first turn more accurately if it keeps both possibilities open until it has checked the entire route?
 
-Στόχος είναι να βελτιώσουμε την επίδοση στο **Route Plan του Spatial4D-Bench**. Για να μετρήσει μια απάντηση ως σωστή, πρέπει να συμπληρωθούν **όλα τα κενά με τις σωστές ενέργειες, στη σωστή σειρά**.
+The proposed study targets **Route Plan on Spatial4D-Bench**. Each question uses one walkthrough video. A response earns credit only when **every missing action** is correct and in the right order.
 
-**Τι λειτουργεί ήδη.** Ο διαδραστικός σταθμός και ο αλγόριθμος αναζήτησης σε Python χρησιμοποιούν συνθετικά δεδομένα. Ο γράφος του σταθμού, οι υποψήφιες συνδέσεις και οι παρατηρήσεις της κάμερας δίνονται στο πρόγραμμα. Οι 55 δοκιμές λογισμικού περνούν επιτυχώς. Η αυτόματη εξαγωγή αυτών των στοιχείων από πραγματικό βίντεο και η μέτρηση της ακρίβειας στο Route Plan παραμένουν ερευνητικοί στόχοι.
+The interactive station and Python search are working prototypes. A 3D test links simulated camera observations to a supplied station graph. The simulation uses known camera intrinsics, a shared coordinate frame and scale, preprocessed instructions and discrete headings. All 55 software tests pass. Estimating the map and observations from real video and measuring benchmark accuracy remain research goals.
 
-## Δοκιμή στον σταθμό
+## Reproduce the example
 
-> Στο ρολόι στρίψε `___` προς το παγκάκι. Στρίψε `___` προς την πύλη και συνέχισε μέχρι την αποβάθρα.
-
-Υπάρχουν δύο παρόμοια παγκάκια. Στην προσομοίωση, το αριστερό έχει βαθμό αντιστοίχισης 0,65 και το δεξί 0,95. Οι τιμές έχουν οριστεί εκ των προτέρων. Αν επιλέξουμε αμέσως την ισχυρότερη αντιστοίχιση, θα στρίψουμε δεξιά. Και οι δύο διαδρομές φτάνουν σε πύλη. Αλλάζοντας μόνο την πύλη που οδηγεί στην αποβάθρα, αλλάζει η σωστή απάντηση και στα δύο κενά.
-
-| Ανοιχτή πύλη στον χάρτη | Άμεση επιλογή με βάση το παγκάκι | Έλεγχος όλης της διαδρομής | Ποιος φτάνει στην αποβάθρα; |
-| --- | --- | --- | --- |
-| Επάνω | Δεξιά, αριστερά | Αριστερά, δεξιά | Μόνο όποιος ελέγχει όλη τη διαδρομή |
-| Κάτω | Δεξιά, αριστερά | Δεξιά, αριστερά | Και οι δύο |
-
-Για να αναπαραγάγετε το παράδειγμα, αρκεί η Python 3.8 ή νεότερη, χωρίς πρόσθετα πακέτα.
+Python 3.8+ with no external packages is sufficient.
 
 ```sh
 cd solver
@@ -32,91 +23,86 @@ python gate_geometry.py --tour A
 python -m unittest -v
 ```
 
-Ο [αλγόριθμος αναζήτησης](solver/README.md) διακρίνει τα σημεία αναφοράς που έχουν το ίδιο όνομα και χειρίζεται σκάλες. Για κάθε συνδυασμό σημείου, ορόφου, προσανατολισμού και απαντήσεων στα προηγούμενα κενά, κρατά τη διαδρομή με την υψηλότερη βαθμολογία. Στην ιστοσελίδα εξετάζονται ανεξάρτητα και τα 25 δυνατά ζεύγη ενεργειών. Στο ρολόι απομένουν 25 ζεύγη, στο παγκάκι 10, στην πύλη 2 και στην αποβάθρα 1. Η [δεύτερη υλοποίηση](solver/README.md#when-is-each-turn-determined) εντοπίζει πότε κάθε στροφή αποκτά μοναδική λύση. Εδώ και οι δύο καθορίζονται μόλις στην έκτη οδηγία.
+At the clock, two paths lead to visually similar benches. The match scores 0.65 and 0.95 are fixed illustrative inputs. A local rule prefers the second. Both turn sequences reach a gate. Only one continues to the platform. Swapping the final link leaves the wording and local evidence unchanged.
 
-### Τι ακριβώς είδε η κάμερα;
+| Map | Local decision | Full sequence | Last instruction |
+| --- | --- | --- | --- |
+| Upper gate open | Right, left | Left, right | Only the full search reaches the platform |
+| Lower gate open | Right, left | Right, left | Both reach the platform |
 
-Ο [έλεγχος των 12 συνθετικών καρέ](solver/README.md#what-can-the-observations-establish) αφαιρεί κάθε φορά τις παρατηρήσεις ενός καρέ από τον ίδιο χάρτη.
+The [decoder](solver/README.md) retains the best supporting path per landmark instance, floor, heading and answer prefix. It handles repeated labels and stairs. The browser independently enumerates all 25 turn pairs. The [compact search](solver/README.md#when-is-each-turn-determined) also identifies when each turn becomes unavoidable. In this example both turns remain open until instruction 6. The code assumes a supplied graph and cannot certify walkability from pixels.
 
-* **Χωρίς το καρέ 7** δεν βλέπουμε ότι η κάτω πύλη είναι κλειστή. Έχουμε επιβεβαιώσει την επάνω διαδρομή, αλλά παραμένουν δυνατές και οι δύο.
-* **Χωρίς το καρέ 12** γνωρίζουμε ότι η κάτω πύλη είναι κλειστή. Απομένει μόνο η επάνω διαδρομή, αλλά λείπει η παρατήρηση που επιβεβαιώνει ότι φτάνει στην αποβάθρα.
+**Which observation settles the answer?** The [frame audit](solver/README.md#what-can-the-observations-establish) tests 12 simulated observations one frame at a time. Hide frame 7, which shows the lower gate closed. The upper route is still visible, yet both turn sequences are now possible. Hide frame 12 instead. Only the upper route remains possible, but there is no evidence it reaches the platform. This distinction motivates an experiment on what video coverage the model needs.
 
-Η [δοκιμή σε 3D](solver/README.md#which-gate-did-the-camera-see) ελέγχει σε ποια πύλη αντιστοιχεί κάθε παρατήρηση. Στο πρώτο ζεύγος προσομοιώσεων αλλάζουν μόνο οι θέσεις της κάμερας. Στο δεύτερο αλλάζουν μόνο οι συντεταγμένες των σημείων στην εικόνα. Σε κάθε ζεύγος η σωστή απάντηση αντιστρέφεται. Σε ξεχωριστή δοκιμή αλλάζουμε την οπτική γωνία μέσα στον ίδιο χώρο και ελέγχουμε ότι οι στροφές του πεζού μένουν ίδιες.
-
-Οι προσομοιώσεις χρησιμοποιούν γνωστές παραμέτρους κάμερας, κοινό σύστημα συντεταγμένων και κοινή κλίμακα. Οι συνθετικές θέσεις και οι προσανατολισμοί ακολουθούν τη [μορφή αρχείου του WildGS-SLAM](https://github.com/GradientSpaces/WildGS-SLAM/blob/be187eabbe6862cef3cfe87031ee2e64ad8c4cec/src/utils/eval_traj.py#L197-L209). Ο αλγόριθμος δέχεται ήδη αναλυμένες οδηγίες και διακριτούς προσανατολισμούς. Η δυνατότητα διέλευσης εξαρτάται από τις συνδέσεις και τις παρατηρήσεις που του δίνουμε.
+**Which gate was observed?** The [3D test](solver/README.md#which-gate-did-the-camera-see) reads the [WildGS-SLAM camera pose format](https://github.com/GradientSpaces/WildGS-SLAM/blob/be187eabbe6862cef3cfe87031ee2e64ad8c4cec/src/utils/eval_traj.py#L197-L209). In one pair of simulations, only the camera positions distinguish the two answers. In another pair, only the image points distinguish them. Both tests require associating a passage state with the right location. A separate control moves the camera within one unchanged scene and checks that the traveller’s turns stay the same.
 
 <a name="experiment"></a>
 
-## Πειραματικό πρωτόκολλο
+## Experiment
 
-Για κάθε ερώτηση θα χρησιμοποιήσουμε **ένα βίντεο, το ίδιο πολυτροπικό μοντέλο και τα ίδια 64 καρέ με την ίδια σειρά**, σύμφωνα με τον κώδικα αξιολόγησης των δημιουργών. Θα συγκρίνουμε τρεις τρόπους απάντησης.
+The matched comparison uses **one model and the same 64 frames in the same order** for each question.
 
-| Μέθοδος | Πώς επιλέγεται η διαδρομή |
+| Method | Decision rule |
 | --- | --- |
-| Απευθείας απάντηση | Το μοντέλο βλέπει τα καρέ, την ερώτηση και τις επιλογές και επιστρέφει γράμματα. |
-| Μία υπόθεση | Σε κάθε ενδιάμεσο σημείο κρατάμε μόνο την καλύτερη αντιστοίχιση θέσης και προσανατολισμού. |
-| Πολλές υποθέσεις | Κρατάμε τις εναλλακτικές αντιστοιχίσεις, π.χ. ποια πόρτα βλέπουμε και προς τα πού κοιτάζει ο πεζός, μέχρι να ελέγξουμε και τον προορισμό. |
+| Direct answer | Ask the model for the ordered option letters from the video, instructions and choices. |
+| One hypothesis | At each intermediate landmark, commit to the best matching location and heading. |
+| Multiple hypotheses | Keep plausible doorway matches and headings until the destination can rule out earlier turns. |
 
-Η **κύρια σύγκριση** μετρά αν η αναζήτηση με πολλές υποθέσεις και αυστηρό έλεγχο των ενδείξεων βελτιώνει την ακρίβεια έναντι της απευθείας απάντησης σε κατοικίες που δεν χρησιμοποιήθηκαν κατά την ανάπτυξη. Η **δεύτερη σύγκριση** απομονώνει την επίδραση της διατήρησης εναλλακτικών. Εδώ οι δύο μέθοδοι αναζήτησης χρησιμοποιούν ακριβώς τον ίδιο εκτιμώμενο γράφο και τον ίδιο κανόνα βαθμολόγησης.
+**Primary hypothesis.** On held-out homes, keeping alternatives until the destination improves whole-sequence accuracy over the direct answer. A second comparison gives both search methods the same estimated map and scoring rule to isolate the effect of keeping alternatives. A positive point estimate alone would be preliminary evidence.
 
-### Δεδομένα και διαχωρισμός κατοικιών
+**Data availability.** The [project release](https://spatial4d-bench.github.io/spatial4d/) lists a mini version. The [evaluation repo](https://github.com/spatial4d-bench/spatial4d/tree/90e9049d48208c6ca1503a5575fb13e6453f4094) provides code and expects separately obtained QA and media. Before running, verify permission, available split, unique IDs, video readability, answer option mapping, blank counts, room tags and home identifiers. Report the actual denominator and release version. If only a subset is available, label the study as a pilot and avoid comparisons to the full leaderboard. Use the three public examples for development only.
 
-Η [σελίδα του Spatial4D-Bench](https://spatial4d-bench.github.io/spatial4d/) αναφέρει μια μικρή έκδοση του συνόλου δεδομένων. Το [αποθετήριο αξιολόγησης](https://github.com/spatial4d-bench/spatial4d/tree/90e9049d48208c6ca1503a5575fb13e6453f4094) προϋποθέτει χωριστή πρόσβαση στις ερωτήσεις, τις απαντήσεις και τα βίντεο.
+**Splitting.** Reserve entire dwellings. If homes cannot be matched reliably, group by source walkthrough, report the limitation and check for near duplicates. Freeze parsing rules, thresholds, prompts, fallback and candidate count before evaluation. Keep labels and published answers out of the system inputs.
 
-Πριν ξεκινήσει το πείραμα θα ελέγξουμε τους όρους χρήσης, τη διαθέσιμη έκδοση και το τμήμα του συνόλου στο οποίο έχουμε πρόσβαση. Θα ελέγξουμε επίσης τη μοναδικότητα των αναγνωριστικών, την αναπαραγωγή των βίντεο, την αντιστοίχιση γραμμάτων και ενεργειών, το πλήθος των κενών, τις ετικέτες των δωματίων και τα αναγνωριστικά των κατοικιών. Θα δημοσιεύσουμε την έκδοση και τον ακριβή αριθμό ερωτήσεων που αξιολογήθηκαν. Αν υπάρχει πρόσβαση μόνο σε υποσύνολο, θα παρουσιάσουμε πιλοτικά αποτελέσματα χωρίς σύγκριση με την πλήρη κατάταξη. Τα τρία δημόσια παραδείγματα προορίζονται αποκλειστικά για την ανάπτυξη.
+### Proposed four-week study
 
-Θα κρατήσουμε ολόκληρες κατοικίες για την τελική αξιολόγηση. Αν δεν μπορούμε να ταυτοποιήσουμε αξιόπιστα τις κατοικίες, θα ομαδοποιήσουμε τις ερωτήσεις ανά αρχικό βίντεο περιήγησης, θα ελέγξουμε για σχεδόν πανομοιότυπα βίντεο και θα αναφέρουμε τον περιορισμό. Πριν από την αξιολόγηση θα οριστικοποιήσουμε τις οδηγίες προς το μοντέλο, τους κανόνες ανάλυσης, τα κατώφλια, το πλήθος των υποψηφίων και τον κανόνα επιστροφής στην απευθείας απάντηση. Οι σωστές απαντήσεις θα παραμείνουν κρυφές σε όλα τα στάδια πρόβλεψης.
+**Before the visit**, I aim to prepare a working draft, reproducible code and, if suitable data are available, a pilot on **20 development routes**. I would use those routes to check how often multiple doorways fit the same instruction and whether later clues resolve the ambiguity. Their homes would be excluded from the final evaluation.
 
-### Από τα καρέ στις απαντήσεις
+| Week | Work and deliverable |
+| --- | --- |
+| 1 · Check the maps | Define when two views show the same doorway. Have two annotators independently mark which rooms it connects, without seeing model predictions or answer keys. Record disagreements and gaps in coverage. |
+| 2 · Compare methods | Run the three methods and a text-only control on development data. Separate questions where a later instruction determines the first turn. |
+| 3 · Diagnose errors | Change only the map or only the initial heading to identify where errors arise. Test WildGS-SLAM separately on suitable continuous, calibrated shots. Freeze the evaluation protocol. |
+| 4 · Evaluate | Run the frozen methods on held-out homes, report paired accuracy differences and first errors, and prepare reproducible code and worked failure cases. If only a subset is available, report pilot findings with their exact scope. |
 
-1. **Απευθείας πρόβλεψη.** Θα αποθηκεύσουμε πρώτα την απάντηση του μοντέλου για κάθε ερώτηση. Θα καταγράψουμε τις ρυθμίσεις παραγωγής, τις αρχικές τιμές της γεννήτριας τυχαίων αριθμών, το όριο των tokens, τις κλήσεις και τον χρόνο εκτέλεσης.
-2. **Χάρτης.** Αρχικά θα κατασκευάσουμε έναν απλό γράφο από τις διαθέσιμες ετικέτες δωματίων και τις προβλέψεις για τα σημεία αναφοράς σε κάθε καρέ. Στα συνεχή πλάνα θα εκτιμήσουμε την κίνηση της κάμερας και τις πιθανές θέσεις των θυρών. Σε κατάλληλα βαθμονομημένες λήψεις θα δοκιμάσουμε το [WildGS-SLAM](https://wildgs-slam.github.io/). Θα καταγράψουμε αλλαγές πλάνου, ελλιπή στοιχεία βαθμονόμησης και αποτυχίες παρακολούθησης. Κάθε δοκιμή με περισσότερα από 64 καρέ θα αναφερθεί χωριστά.
-3. **Αντιστοίχιση.** Για κάθε ανίχνευση θα κρατήσουμε τις πιθανές αντιστοιχίσεις της με φυσικά αντικείμενα και τα αναγνωριστικά των καρέ που τις στηρίζουν. Θα διατηρήσουμε την αβεβαιότητα για τον προσανατολισμό και τις αλλαγές ορόφου. Μια πόρτα που δεν φαίνεται παραμένει άγνωστη. Σε ξεχωριστό έλεγχο θα συγκρίνουμε τις προβλεπόμενες συνδέσεις με συνδέσεις που έχουν επαληθευτεί από ανθρώπους στις ίδιες ερωτήσεις.
-4. **Αναζήτηση.** Θα εξαγάγουμε από την ερώτηση τις γνωστές οδηγίες, τον αρχικό προσανατολισμό, τον προορισμό και τις επιτρεπόμενες ενέργειες. Θα παρακολουθούμε τη θέση του πεζού ανεξάρτητα από την πορεία της κάμερας. Στην εκδοχή που χρησιμοποιεί βαθμολογίες, κάθε πλήρης ακολουθία ενεργειών παίρνει τη βαθμολογία της ισχυρότερης διαδρομής που τη στηρίζει.
-5. **Απόφαση.** Στην κύρια σύγκριση, το `evidence.py` απαιτεί τουλάχιστον μία επιβεβαιωμένη διαδρομή για κάθε πιθανό συνδυασμό αρχικής θέσης και προσανατολισμού. Όλες οι δυνατές διαδρομές, ακόμη κι αν συμπεριλάβουμε τις αβέβαιες συνδέσεις, πρέπει να δίνουν την ίδια ακολουθία. Διαφορετικά θα χρησιμοποιήσουμε την αποθηκευμένη απευθείας απάντηση. Θα μετατρέψουμε τις ενέργειες στα γράμματα της συγκεκριμένης ερώτησης, διατηρώντας τη σειρά και τις επαναλήψεις.
+### From video to answers
 
-### Πώς θα ξεχωρίσουμε την επίδραση της αναζήτησης;
+1. Start with one available video-language model. Use the same ordered 64 frames following the reference runner for the matched comparison. Record decoding settings, seeds, token budget, calls and runtime. A second pass over a denser video is a separate condition.
+2. Within continuous shots, estimate camera motion and candidate doorway locations. Use [WildGS-SLAM](https://wildgs-slam.github.io/) on suitable calibrated sequences. Record cuts, missing intrinsics and tracking failures. Where tracking requires extra frames, report this outside the matched 64-frame comparison. Test a lightweight graph from room tags and frame-level landmark predictions first.
+3. Link detections to possible instances and retain the evidence frame IDs. Keep uncertain headings and floor transitions. Do not equate missing video coverage with a closed door. In a separate audit, compare human-checked and predicted connections on exactly the same questions.
+4. Parse fixed clauses, start orientation, named destination and allowed actions. Advance the traveller independently of the camera path. Rank complete sequences by the strongest supporting path. The current code uses supplied link scores and preserves source frame IDs. Keep this ranking as an ablation, since a strong visual match can still have a viable rival.
+5. Precompute the direct answer on every item. The conservative rule in `evidence.py` requires a confirmed path for each plausible starting pose and a single common sequence across all paths when unknown links are admitted. Otherwise use the direct answer. Map turns to that question's option letters, preserving order and repetitions. Score all items and report overrides, fallbacks and errors relative to direct answers. The basic `route_solver.py` demo also exposes a deterministic guess for inspecting failures.
 
-Στη [σύγκριση τοπικής και πλήρους αναζήτησης](solver/README.md#matched-search-comparison) θα κρατήσουμε σταθερά το βίντεο, το κείμενο, τις πιθανές συνδέσεις, τις βαθμολογίες τους και τις αρχικές θέσεις. Και οι δύο μέθοδοι θα επιστρέφουν στην ίδια απευθείας απάντηση σε περίπτωση ισοβαθμίας, αδυναμίας ολοκλήρωσης ή διαφωνίας μεταξύ αρχικών θέσεων. Θα καταγράψουμε χωριστά τις ενδιάμεσες ισοβαθμίες και τη συχνότητα επιστροφής ανά μέθοδο. Η διαγνωστική εικασία του `route_solver.py` δεν θα χρησιμοποιηθεί στη σύγκριση.
+**Comparisons.** First compare direct video with full search under the conservative rule. Then isolate search by comparing [ranked full and local search](solver/README.md#matched-search-comparison) on identical estimated maps. Use the same direct fallback for both on a tie, no completion or disagreement across starting poses. Record intermediate local ties separately and report fallback rates by condition. Include text only, a compute-matched direct retry and a whole-route reranker given a fixed list of candidate paths. Track whether the correct route is absent from that list. Human annotations measure diagnostic headroom, never the main result.
 
-Θα δοκιμάσουμε επίσης απάντηση μόνο από το κείμενο, επανάληψη της απευθείας πρόβλεψης με ίσο υπολογιστικό κόστος και επανακατάταξη μιας σταθερής λίστας πλήρων διαδρομών. Θα μετρήσουμε πόσο συχνά λείπει η σωστή διαδρομή από τη λίστα.
+**Measurement.** The [offline adapter](solver/README.md#official-route-plan-scoring) uses the [official ordered Route Plan rule](https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189). Request the same letter format from each method and separate parsing failures from reasoning errors. Predeclare both comparisons, count wins and losses on paired questions and report a 95% paired bootstrap interval resampling homes. With too few independent homes, show raw paired counts per home and treat them as exploratory. Also report first incorrect blank, graph coverage, fallback rate and error types. Publish negative results.
 
-### Τι θα μετρήσουμε;
+**Controls.** Keep video and text fixed when comparing graph decoders. Use a separate diagnostic inspired by [Real-3DQA](https://real-3dqa.github.io/) to test a different camera view with unchanged traveller heading, a changed final doorway that reverses an earlier turn, and two interpretations with identical answers. Because Spatial4D-Bench tags rooms, first measure how often ambiguities actually occur. A deliberately ambiguous station is a mechanism test, not a diagnosis of the benchmark.
 
-Ο [τοπικός κώδικας αξιολόγησης](solver/README.md#official-route-plan-scoring) εφαρμόζει τον [επίσημο κανόνα του Route Plan](https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189). Θα ζητήσουμε την ίδια μορφή απάντησης με γράμματα από όλες τις μεθόδους και θα διαχωρίσουμε τα σφάλματα μορφοποίησης από τα σφάλματα συλλογισμού.
+**When would full search help?** Before looking at model outputs, have annotators who cannot see the answer key mark possible links on a held-out sample. Check map disagreements and missing coverage. For each turn fixed by these maps, count the instructions between the blank and the first clause that forces the action. Compare the gain from full search on questions settled at the next landmark versus those requiring later clues. Report cases with multiple or no supported answers separately. Preserve all questions in the main score. Only use hand-checked maps for diagnosis.
 
-* **Κύριο μέτρο** είναι το ποσοστό των ερωτήσεων με απολύτως σωστή ακολουθία. Θα συμπεριλάβουμε όλες τις ερωτήσεις, με κάθε απούσα πρόβλεψη να μετρά ως λάθος.
-* **Ανά ερώτηση** θα καταγράψουμε το πρώτο λανθασμένο κενό, την κάλυψη του γράφου, το είδος του σφάλματος και αν η αναζήτηση άλλαξε ή διατήρησε την απευθείας απάντηση.
-* **Για κάθε σύγκριση** θα μετρήσουμε πόσες απαντήσεις διορθώθηκαν και πόσες έγιναν λανθασμένες. Θα ορίσουμε εκ των προτέρων τις δύο συγκρίσεις και θα δώσουμε διάστημα εμπιστοσύνης 95% για τη διαφορά ακρίβειας με επαναδειγματοληψία ολόκληρων κατοικιών (paired bootstrap). Αν οι ανεξάρτητες κατοικίες είναι πολύ λίγες, θα παρουσιάσουμε τους αριθμούς ανά κατοικία ως διερευνητικά ευρήματα. Μια θετική διαφορά από μόνη της αποτελεί προκαταρκτική ένδειξη. Θα δημοσιεύσουμε και τυχόν αρνητικά αποτελέσματα.
+**Which frames matter?** On a separate diagnostic sample, hide the views of a doorway that rule out a competing route. Compare with hiding the same number of nearby views unrelated to the route. Recompute the visual predictions in both cases. Record whether the predicted sequence changes and whether confidence falls even when the answer stays correct. The station exercise only removes link observations on a fixed map. Rerunning the visual model tests whether its behaviour actually depends on seeing that doorway.
 
-Το [πρόγραμμα ανάλυσης ανά ζεύγος προβλέψεων](solver/README.md#paired-error-analysis) αντιστοιχίζει τις προβλέψεις με βάση το αναγνωριστικό της ερώτησης και εκτελεί την επαναδειγματοληψία τοπικά, χωρίς κλήση σε εξωτερικό μοντέλο.
+The [paired analysis script](solver/README.md#paired-error-analysis) joins completed predictions by question ID and resamples entire homes. It checks ordered answers and counts missing predictions as failures. It does not call an external model.
 
-### Πότε θα περιμέναμε βελτίωση;
+## What would we learn?
 
-**Πόσο συχνή είναι η αμφισημία;** Το Spatial4D-Bench χρησιμοποιεί ετικέτες δωματίων. Θα μετρήσουμε πρώτα σε πόσες ερωτήσεις παραμένουν πολλαπλές ερμηνείες. Ο σταθμός σχεδιάστηκε σκόπιμα ώστε η πρώτη στροφή να είναι αμφίσημη. Σε χωριστή δοκιμή εμπνευσμένη από το [Real-3DQA](https://real-3dqa.github.io/) θα αλλάξουμε την οπτική γωνία με σταθερό προσανατολισμό του πεζού, θα αλλάξουμε την τελευταία διέλευση ώστε να αντιστραφεί η πρώτη στροφή και θα εξετάσουμε δύο διαφορετικές διαδρομές που δίνουν την ίδια απάντηση.
+* If hand-checked maps improve over estimated maps, inspect visual grounding, camera pose and doorway associations.
+* If full search helps only when orientation is supplied, focus on initial heading and turns after room transitions.
+* If added compute explains the difference or a one-match decoder is just as good, the proposed advantage of retaining alternatives is unsupported.
 
-**Πότε λύνεται κάθε κενό;** Πριν δουν αποτελέσματα του μοντέλου, αξιολογητές χωρίς πρόσβαση στις λύσεις θα σημειώσουν τις πιθανές συνδέσεις σε δείγμα από τις κατοικίες αξιολόγησης. Θα ελέγξουμε τις μεταξύ τους διαφωνίες και τα σημεία που λείπουν από το βίντεο. Για κάθε στροφή που καθορίζεται μονοσήμαντα θα μετρήσουμε πόσες οδηγίες μεσολαβούν μέχρι να αποκλειστεί η τελευταία εναλλακτική. Θα συγκρίνουμε το όφελος της πλήρους αναζήτησης όταν αρκεί το επόμενο σημείο αναφοράς και όταν χρειάζονται μεταγενέστερες ενδείξεις. Οι περιπτώσεις με πολλές λύσεις ή χωρίς τεκμηριωμένη λύση θα αναλυθούν χωριστά και θα παραμείνουν στο κύριο αποτέλεσμα. Οι χειροκίνητα ελεγμένοι χάρτες θα χρησιμοποιηθούν μόνο για διάγνωση.
+## Optional 4D study across visits
 
-**Ποια καρέ επηρεάζουν την πρόβλεψη;** Σε ξεχωριστό δείγμα θα αποκρύψουμε τις λήψεις μιας πόρτας που αποκλείουν μια ανταγωνιστική διαδρομή. Ως έλεγχο θα αποκρύψουμε ισάριθμες γειτονικές λήψεις άσχετες με τη διαδρομή. Θα εκτελέσουμε ξανά το οπτικό μοντέλο και στις δύο συνθήκες και θα μετρήσουμε αν αλλάζει η ακολουθία ή μειώνεται η βεβαιότητα ακόμη και όταν η απάντηση παραμένει σωστή. Στον συνθετικό σταθμό αφαιρούμε μόνο παρατηρήσεις από σταθερό γράφο.
+Can a map suggest a route that was never available during either visit? Suppose the exit requires crossing two gates in sequence. Only the first gate is passable on visit one, and only the second on visit two. A map that pools every observed open passage could suggest crossing both.
 
-## Πώς θα ερμηνεύσουμε τα αποτελέσματα;
+[Emily Steiner](https://www.easteine.com/) and colleagues study how to recognize the same objects across repeated 3D scans in [ReScene4D](https://www.easteine.com/rescene4d/). This motivates a separate routing question. Can we preserve each doorway’s identity while recording its passability for each visit?
 
-* Αν βοηθούν οι χειροκίνητα ελεγμένοι χάρτες, θα εστιάσουμε στην αντιστοίχιση των αντικειμένων με τις θέσεις τους, στην εκτίμηση της θέσης και του προσανατολισμού της κάμερας και στην ταυτοποίηση των θυρών.
-* Αν η πλήρης αναζήτηση βοηθά μόνο όταν δίνουμε τον προσανατολισμό, θα εξετάσουμε την αρχική κατεύθυνση του πεζού και τις στροφές κατά τις μεταβάσεις μεταξύ δωματίων.
-* Αν η πρόσθετη υπολογιστική προσπάθεια εξηγεί τη βελτίωση ή αν η μία υπόθεση αποδίδει εξίσου καλά, τα αποτελέσματα δεν θα στηρίζουν το προτεινόμενο όφελος της διατήρησης εναλλακτικών.
+If suitable data and permissions are available, I propose **10 pairs of observations**, each showing the same space at two different times. Manually verify doorway identities and passage states at both times, flagging unobserved states as unknown. Compare a pooled map with maps that keep passage states separate by visit. For each method, count routes that were verifiably infeasible on both visits and report uncertain cases separately. The interactive two-gate simulation illustrates the mechanism. This optional study is independent of the Spatial4D-Bench score.
 
-## Προαιρετική επέκταση σε 4D, εκτός Spatial4D-Bench
+## Related evidence
 
-Μια πόρτα μπορεί να παραμένει η ίδια, ενώ η δυνατότητα διέλευσης αλλάζει. Αφετηρία για αυτό το χωριστό πείραμα είναι η εργασία της [Emily Steiner](https://www.easteine.com/) και των συνεργατών της στο [ReScene4D](https://www.easteine.com/rescene4d/) για την αναγνώριση των ίδιων αντικειμένων σε διαδοχικές τρισδιάστατες σαρώσεις ενός χώρου.
+* [Wang et al., Spatial4D-Bench, Tables 2 and 5](https://arxiv.org/html/2601.00092v2) report 32.83% for GPT-5 on Route Plan, the highest of eleven models tested. The human reference of 91.67% is the highest evaluator score from a sample of 1,000 questions across tasks. The Route Plan count in that sample is unspecified. For Qwen3-VL-30B-A3B the reported 64-frame and text-only scores are 12.00% and 13.67%. That single comparison motivates a visual control.
+* [GraFT](https://arxiv.org/html/2609.03892v1), [CROSS](https://arxiv.org/html/2610.01999v1) and [GeoLift](https://arxiv.org/html/2610.33558v1) study map-based or geometric reasoning on other evaluations including VSI-Bench or ReVSI. Their figures are not Spatial4D-Bench scores.
+* [Kollar et al.](https://dspace.mit.edu/entities/publication/de23f6ca-7f64-4d15-a8c0-497b27423325) study joint path and landmark inference. [Speaker–Follower](https://proceedings.neurips.cc/paper/2018/hash/6a81681a7af700c6385d36577ebec359-Abstract.html) reranks candidate routes. This proposal tests a specific controlled comparison on multi-room video QA.
 
-Εφόσον βρεθούν κατάλληλα δεδομένα με άδεια χρήσης, θα επιλέξουμε **10 ζεύγη παρατηρήσεων**, το καθένα από τον ίδιο χώρο σε δύο χρονικές στιγμές. Θα επαληθεύσουμε χειροκίνητα την ταυτότητα και την κατάσταση κάθε διόδου σε κάθε λήψη. Για παράδειγμα, μια διαδρομή απαιτεί να περάσουμε διαδοχικά από δύο πύλες. Στην πρώτη επίσκεψη είναι ανοιχτή μόνο η πρώτη πύλη και στη δεύτερη μόνο η δεύτερη. Αν ενώσουμε τις δύο παρατηρήσεις χωρίς να κρατήσουμε τον χρόνο τους, η διαδρομή φαίνεται εφικτή ενώ δεν ήταν εφικτή σε καμία επίσκεψη.
-
-Θα συγκρίνουμε έναν ενιαίο χάρτη με χάρτες που διατηρούν χωριστά την κατάσταση κάθε διόδου ανά επίσκεψη. Θα μετρήσουμε πόσο συχνά κάθε μέθοδος προτείνει τέτοιες ανέφικτες διαδρομές. Τα παραδείγματα της διαδραστικής προσομοίωσης θα παραμείνουν χωριστά από τις πραγματικές παρατηρήσεις και τη βαθμολογία του Route Plan.
-
-## Σχετικές εργασίες
-
-* Οι [Wang κ.ά., Spatial4D-Bench, πίνακες 2 και 5](https://arxiv.org/html/2601.00092v2) αναφέρουν **32,83%** για το GPT-5 στο Route Plan, την υψηλότερη επίδοση μεταξύ των έντεκα μοντέλων που εξέτασαν. Το **91,67%** είναι η καλύτερη επίδοση ανθρώπου αξιολογητή σε δείγμα 1.000 ερωτήσεων από όλες τις εργασίες. Δεν διευκρινίζεται πόσες αφορούσαν το Route Plan. Για το Qwen3-VL-30B-A3B αναφέρουν 12,00% με 64 καρέ και 13,67% μόνο με κείμενο. Η συγκεκριμένη σύγκριση δίνει έναν λόγο να ελέγξουμε χωριστά τη συμβολή της εικόνας.
-* Οι εργασίες [GraFT](https://arxiv.org/html/2609.03892v1), [CROSS](https://arxiv.org/html/2610.01999v1) και [GeoLift](https://arxiv.org/html/2610.33558v1) εξετάζουν τη χρήση χαρτών ή γεωμετρίας σε άλλες αξιολογήσεις, μεταξύ των οποίων το VSI-Bench και το ReVSI. Οι επιδόσεις τους αφορούν εκείνες τις αξιολογήσεις.
-* Οι [Kollar κ.ά.](https://dspace.mit.edu/entities/publication/de23f6ca-7f64-4d15-a8c0-497b27423325) εκτιμούν από κοινού τη διαδρομή και τα σημεία αναφοράς. Η μέθοδος [Speaker–Follower](https://proceedings.neurips.cc/paper/2018/hash/6a81681a7af700c6385d36577ebec359-Abstract.html) επανακατατάσσει υποψήφιες διαδρομές. Εδώ θα ελέγξουμε ειδικά αν η διατήρηση εναλλακτικών μέχρι τον προορισμό βοηθά στη συμπλήρωση οδηγιών από βίντεο με πολλά δωμάτια.
-
-Η ιστοσελίδα παραπέμπει στο [βίντεο περιήγησης των δημιουργών](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4) στην αρχική του διεύθυνση. Το αποθετήριο δεν διανέμει το βίντεο, τα βάρη μοντέλων ή τα δεδομένα του Spatial4D-Bench.
+The site links the [authors’ walkthrough](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4) from its original host. The video, model weights and benchmark files are not distributed here.

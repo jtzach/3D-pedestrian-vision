@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="340" viewBox="0 0 640 340" role="img" aria-labelledby="title description">
-  <title id="title">Ίδια σημεία στην εικόνα, διαφορετικές θέσεις της κάμερας</title>
-  <desc id="description">Στην περιήγηση A η πάνω πύλη είναι ανοιχτή και η κάτω πύλη κλειστή. Στην περιήγηση B τα σημεία στην εικόνα παραμένουν ίδια, αλλά οι θέσεις της κάμερας στα δύο πλάνα αντιστρέφονται. Και στις δύο κατόψεις ο επιβάτης κοιτάζει προς τα πάνω.</desc>
+  <title id="title">Two camera paths assign the same observations to opposite gates</title>
+  <desc id="description">In tour A the cameras see the upper gate open and the lower gate closed. In tour B the open and closed observations are the same, but the camera positions are exchanged. The traveller faces up in each plan.</desc>
   <defs>
     <style>
       @media (max-width:380px) {
         text { font-size:26px }
         #open text, #closed text { font-size:23px }
-        #base text { font-size:22px }
       }
     </style>
     <g id="view">
@@ -19,21 +18,21 @@
     </g>
     <g id="open" color="#04765c">
       <use href="#view"/>
-      <rect x="-56" y="-17" width="112" height="35" rx="8" fill="#dcf4ea"/>
-      <text fill="currentColor" y="7">Ανοιχτή</text>
-      <text fill="currentColor" y="135">Πλάνο 2</text>
+      <rect x="-47" y="-17" width="94" height="35" rx="8" fill="#dcf4ea"/>
+      <text fill="currentColor" y="7">Open</text>
+      <text fill="currentColor" y="135">Clip 2</text>
     </g>
     <g id="closed" color="#a23b18">
       <use href="#view"/>
-      <rect x="-56" y="-17" width="112" height="35" rx="8" fill="#fbe8de"/>
-      <text fill="currentColor" y="7">Κλειστή</text>
-      <text fill="currentColor" y="135">Πλάνο 1</text>
+      <rect x="-47" y="-17" width="94" height="35" rx="8" fill="#fbe8de"/>
+      <text fill="currentColor" y="7">Closed</text>
+      <text fill="currentColor" y="135">Clip 1</text>
     </g>
     <g id="base">
       <rect x="1" y="1" width="302" height="338" rx="16" stroke="#cfdae9" stroke-width="2" fill="#fff"/>
       <path d="M18 53H286 M18 276H286" stroke="#d9e3ed" stroke-width="1.5"/>
       <g fill="#4a637c" font-weight="400" font-size="18">
-        <text x="86" y="81">Πάνω πύλη</text><text x="218" y="81">Κάτω πύλη</text>
+        <text x="86" y="81">Upper</text><text x="218" y="81">Lower</text>
       </g>
       <path d="M152 235V165 M144 173L152 165L160 173" stroke="#657f9b" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     </g>
@@ -41,15 +40,15 @@
   <g font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="600" text-anchor="middle" fill="#13243b">
     <g>
       <use href="#base"/>
-      <text x="152" y="35" font-size="23">Περιήγηση A</text>
+      <text x="152" y="35" font-size="23">Tour A</text>
       <use href="#open" x="86" y="112"/><use href="#closed" x="218" y="112"/>
-      <text x="152" y="315" font-size="25" fill="#1c4fd5">Αριστερά → δεξιά</text>
+      <text x="152" y="315" font-size="25" fill="#1c4fd5">Left → right</text>
     </g>
     <g transform="translate(336 0)">
       <use href="#base"/>
-      <text x="152" y="35" font-size="23">Περιήγηση B</text>
+      <text x="152" y="35" font-size="23">Tour B</text>
       <use href="#closed" x="86" y="112"/><use href="#open" x="218" y="112"/>
-      <text x="152" y="315" font-size="25" fill="#1c4fd5">Δεξιά → αριστερά</text>
+      <text x="152" y="315" font-size="25" fill="#1c4fd5">Right → left</text>
     </g>
   </g>
 </svg>

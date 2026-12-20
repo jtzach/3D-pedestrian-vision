@@ -179,3 +179,10 @@ article h3 a:hover{text-decoration:underline}
   .visits th,.visits td{padding:6px 3px}
   .tabs button{line-height:1.3}
 }
+.downloads{display:flex;gap:14px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.downloads a{font-size:14px;font-weight:600;text-decoration:none;padding:7px 0}
+.downloads a:first-child{padding:9px 16px;border:1px solid #b2c6e8;border-radius:22px;background:#f4f8ff}
+.downloads span{font-size:12px;margin-left:6px;white-space:nowrap}
+.downloads a:hover{color:#0a2b8a;text-decoration:underline}
+@media(min-width:661px) and (max-width:949px){.downloads{grid-column:1/-1}}
+@media(max-width:660px){.downloads{margin-top:12px}.downloads a{font-size:13px}}

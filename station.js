@@ -17,7 +17,7 @@ function paint(c,side,chosen,valid,t){
     c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill();
     if(s){c.strokeStyle=s;c.lineWidth=d;c.stroke();}
   }
-  function tag(label,x,y,bg=navy,fg=white,size=23){
+  function tag(label,x,y,bg=navy,fg=white,size=21){
     c.font="bold "+size+"px Arial";const w=c.measureText(label).width+26;
     c.beginPath();c.roundRect(x-w/2,y-size/2-8,w,size+16,8);
     c.fillStyle=bg;c.fill();c.fillStyle=fg;c.textAlign="center";c.textBaseline="middle";
@@ -130,7 +130,7 @@ function paint(c,side,chosen,valid,t){
     const [x,y]=pt(8,center,0);
     const labelY=sign===1?y-76:y+61;
     line([[x,y+(sign===1?-32:14)],[x,labelY]],color,2);
-    tag(open?"Ανοιχτή":"Κλειστή",x,labelY,color);
+    tag(open?"Open":"Closed",x,labelY,color);
     if(open)dot(...pt(9.8,center),11,blue,white,4);
   }
   // Station clock marks the first ambiguous turn.
@@ -138,10 +138,10 @@ function paint(c,side,chosen,valid,t){
   pole(2.15,.42,0,65,6,navy);dot(cx,cy,20,white,navy,5);
   line([[cx,cy-13],[cx,cy],[cx+9,cy+3]],navy,3);
   const [a,b]=pt(0,0);dot(a,b,10,navy,white,3);
-  tag("Αφετηρία",a-87,b-6,navy);
-  tag("Ρολόι",cx-76,cy,navy);
-  tag("Παγκάκι  0,65",489,47,chosen===1?blue:navy);
-  tag("Παγκάκι  0,95",292,474,chosen===-1?(valid?blue:red):navy);
+  tag("Start",a-67,b-6,navy);
+  tag("Clock",cx-76,cy,navy);
+  tag("Bench  0.65",489,47,chosen===1?blue:navy);
+  tag("Bench  0.95",292,474,chosen===-1?(valid?blue:red):navy);
   for(const [x,y] of [[.25,-2.14],[1.46,-3.18]])tree(x,y);
   // The travelling figure follows the selected route. Time uses scene distances.
   const lengths=route.slice(1).map(([x,y],i)=>Math.hypot(x-route[i][0],y-route[i][1]));

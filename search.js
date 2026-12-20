@@ -43,30 +43,28 @@
   const c=$("scene").getContext("2d"),reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
   let greedy=false,side=1,raf;
   const visible={lower:true,upper:true};
-  const directions={left:"αριστερά",right:"δεξιά",back:"μεταβολή",up:"ανέβα τις σκάλες",down:"κατέβα τις σκάλες"};
-  const turns=v=>v.pair.map(action=>directions[action]).join(" → ");
-  const gateState=open=>open?"Ανοιχτή":"Κλειστή";
   function audit(rows){
     for(const v of rows){
       const key=v.sign===1?"upper":"lower",btn=$(key);
       btn.setAttribute("aria-pressed",visible[key]);
       btn.classList.toggle("closed",visible[key]&&!v.valid);
-      btn.querySelector("strong").textContent=visible[key]?gateState(v.valid):"Κρυφή";
+      btn.querySelector("strong").textContent=visible[key]?(v.valid?"Open":"Closed"):"Hidden";
     }
     const {status,possible,confirmed}=checkFrames(rows,visible.lower,visible.upper);
     const title=document.createElement("b");
+    const turns=v=>v.pair.join(" → ");
     let reason;
     if(status==="supported"){
-      title.textContent="Η μόνη λύση είναι «"+turns(confirmed[0])+"».";
-      reason="Το ένα καρέ δείχνει την ανοιχτή πύλη και το άλλο αποκλείει τη δεύτερη διαδρομή. Κρύψε το καρέ με την κλειστή πύλη («Καρέ "+(confirmed[0].sign===1?"07":"12")+"»).";
+      title.textContent="Only "+turns(confirmed[0])+" is supported.";
+      reason="One frame shows a way through. The other rules out the rival route. Try hiding the closed gate.";
     }else if(status==="insufficient"){
-      title.textContent="Απομένει μία διαδρομή, αλλά δεν ξέρουμε αν είναι βατή.";
-      reason="Η μόνη πιθανή λύση είναι «"+turns(possible[0])+"». Δεν βλέπουμε αν η πύλη είναι ανοιχτή.";
+      title.textContent="One possibility, no confirmed crossing.";
+      reason="Only "+turns(possible[0])+" could work. The camera never shows whether that gate opens.";
     }else{
-      title.textContent="Δύο ακολουθίες στροφών παραμένουν πιθανές.";
-      reason=confirmed.length?"Η διαδρομή «"+turns(confirmed[0])+"» περνά από ανοιχτή πύλη. Ίσως όμως είναι ανοιχτή και η πύλη που δεν βλέπουμε.":"Καμία πύλη δεν φαίνεται. Η καλύτερη αντιστοίχιση για το παγκάκι δείχνει «δεξιά → αριστερά», αλλά δεν ξέρουμε αν υπάρχει ανοιχτή πύλη.";
+      title.textContent="Two possible turn sequences.";
+      reason=confirmed.length?"We can verify "+turns(confirmed[0])+", but the unseen gate could also be open. The answer is no longer unique.":"Neither crossing is visible. The bench scores favour right → left, but they cannot tell us whether either gate opens.";
     }
-    $("proof").replaceChildren(title," "+reason);
+    $("proof").replaceChildren(title,reason);
   }
   for(const key of Object.keys(visible))$(key).onclick=()=>{
     visible[key]=!visible[key];audit(decode(side,greedy).rows);
@@ -75,23 +73,23 @@
     const {selected,rows,total,surviving}=decode(side,greedy);
     audit(rows);
     const {pair,valid,sign}=selected;
-    $("a").textContent=directions[pair[0]];$("b").textContent=directions[pair[1]];
+    $("a").textContent=pair[0];$("b").textContent=pair[1];
     $("greedy").setAttribute("aria-pressed",greedy);
     $("whole").setAttribute("aria-pressed",!greedy);
     const local=rows.find(v=>v.sign===-1);
-    const result=valid?"Άφιξη στην αποβάθρα.":"Λάθος πύλη.";
-    const reason=!valid?"Η διαδρομή με την καλύτερη αντιστοίχιση για το παγκάκι (0,95) οδηγεί σε κλειστή πύλη. Δοκίμασε τον έλεγχο ολόκληρης της διαδρομής.":local.valid?"Η διαδρομή με την καλύτερη αντιστοίχιση για το παγκάκι (0,95) οδηγεί τώρα στην αποβάθρα. Οι δύο μέθοδοι συμφωνούν.":"Μόνο η διαδρομή που περνά από το παγκάκι με τη χαμηλότερη βαθμολογία (0,65) οδηγεί σε ανοιχτή πύλη. Η τελευταία οδηγία καθορίζει την πρώτη στροφή.";
+    const result=valid?"Platform reached.":"Wrong gate.";
+    const reason=!valid?"The stronger bench match (0.95) leads to a closed gate. Try checking the full route.":local.valid?"The stronger bench match (0.95) now leads to the platform. Both methods agree.":"Only the weaker bench match (0.65) leads through an open gate. The final clue fixes the first turn.";
     const lead=document.createElement("b");lead.textContent=result+" ";
     $("verdict").replaceChildren(lead,reason);
     $("pairs").replaceChildren();
     for(const v of rows){
       const tr=document.createElement("tr");
-      for(const cell of [turns(v),v.score.toFixed(2).replace(".",","),gateState(v.valid)]){
+      for(const cell of [v.pair.join(" → "),v.score.toFixed(2),v.valid?"Open":"Closed"]){
         const td=document.createElement("td");td.textContent=cell;tr.append(td);
       }
       $("pairs").append(tr);
     }
-    $("count").textContent="Με πέντε επιλογές ανά κενό προκύπτουν "+total+" συνδυασμοί. Οι "+surviving.bench+" οδηγούν σε παγκάκι, οι "+surviving.gate+" σε πύλη και μόνο "+surviving.platform+" στην αποβάθρα. Μέχρι την τελευταία οδηγία και οι δύο στροφές παραμένουν αβέβαιες.";
+    $("count").textContent="Five actions per blank give "+total+" pairs. "+surviving.bench+" fit the bench clue, "+surviving.gate+" reach a gate and only "+surviving.platform+" reaches the platform. Both turns stay uncertain until the last instruction.";
     cancelAnimationFrame(raf);
     const start=performance.now();
     function draw(now){
@@ -111,9 +109,9 @@
   function compareTours(sharedPath){
     $("samePoints").setAttribute("aria-pressed",!sharedPath);
     $("samePath").setAttribute("aria-pressed",sharedPath);
-    map.alt=sharedPath?"Η κάμερα ακολουθεί την ίδια διαδρομή. Στην περιήγηση C είναι ανοιχτή η πάνω πύλη και στρίβεις αριστερά και μετά δεξιά. Στην D είναι ανοιχτή η κάτω πύλη και στρίβεις δεξιά και μετά αριστερά.":firstAlt;
-    map.src=sharedPath?"gate-pixels.svg":"gate-poses.svg";
-    answer.textContent=sharedPath?"Στις περιηγήσεις C και D οι θέσεις της κάμερας είναι ίδιες και στα δύο πλάνα. Οι συντεταγμένες των σημείων στην εικόνα δείχνουν ποια πύλη είναι ανοιχτή. Η πρώτη στροφή αλλάζει και πάλι.":firstText;
+    map.alt=sharedPath?"The same camera path sees the upper gate open in tour C and the lower gate open in tour D. The turns change from left then right to right then left.":firstAlt;
+    map.src=sharedPath?"gate-pixels.svg?v=en2":"gate-poses.svg?v=en2";
+    answer.textContent=sharedPath?"In C and D both clips use the same camera positions. Now the image coordinates tell us which gate is open. The first turn still reverses.":firstText;
   }
   $("samePoints").onclick=()=>compareTours(false);
   $("samePath").onclick=()=>compareTours(true);

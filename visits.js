@@ -6,22 +6,21 @@
   function show() {
     buttons.forEach((button, i) => {
       button.setAttribute("aria-pressed", String(values[i]));
-      button.textContent = values[i] ? "Ανοιχτή" : "Κλειστή";
-      const door = i % 2 ? "Β" : "Α";
-      const visit = i < 2 ? "Πρώτη" : "Δεύτερη";
-      button.setAttribute("aria-label", visit + " επίσκεψη, πόρτα " + door + ", " + button.textContent.toLowerCase());
+      button.textContent = values[i] ? "Open" : "Closed";
+      const door = i % 2 ? "B" : "A";
+      const visit = i < 2 ? "First" : "Second";
+      button.setAttribute("aria-label", visit + " visit, door " + door + ", " + button.textContent.toLowerCase());
     });
     const [a1, b1, a2, b2] = values;
     const one = a1 && b1, two = a2 && b2;
     const merged = (a1 || a2) && (b1 || b2);
     const title = document.createElement("b");
-    title.textContent = one && two ? "Περνάς και στις δύο επισκέψεις." :
-      one ? "Περνάς μόνο στην πρώτη επίσκεψη." :
-      two ? "Περνάς μόνο στη δεύτερη επίσκεψη." : "Δεν περνάς σε καμία επίσκεψη.";
-    const why = !merged ? "Μία τουλάχιστον πόρτα παραμένει κλειστή και στις δύο λήψεις." :
-      one && two ? "Και οι δύο πόρτες είναι ανοιχτές κάθε φορά." :
-      one || two ? "Ο ενιαίος χάρτης δείχνει διαδρομή, αλλά δεν αποκαλύπτει πότε ήταν βατή." :
-      "Ο ενιαίος χάρτης δείχνει λανθασμένα ότι περνάς. Συνδυάζει την ανοιχτή πόρτα της πρώτης επίσκεψης με την άλλη πόρτα της δεύτερης.";
+    title.textContent = one && two ? "Both visits." :
+      one ? "First visit only." : two ? "Second visit only." : "Neither visit.";
+    const why = !merged ? "At least one door stayed closed across both visits. Even a merged map rules out this route." :
+      one && two ? "Both doors were open on each visit. The merged map agrees." :
+      one || two ? "A merged map shows a route, but loses the evidence of when you could use it." :
+      "A merged map invents a route. It combines the open door from the first visit with the other open door from the second.";
     document.getElementById("timeResult").replaceChildren(title, " " + why);
   }
   buttons.forEach((button, i) => button.addEventListener("click", () => {

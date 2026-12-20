@@ -1,176 +1,180 @@
 <!doctype html>
-<html lang="el">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Πώς αναγνωρίζουμε από ένα βίντεο ποιοι χώροι ενός κτιρίου επικοινωνούν; Ερευνητική πρόταση για το Route Plan του Spatial4D-Bench με δύο διαδραστικά παραδείγματα.">
-  <title>Ποια είναι η πρώτη στροφή; | Ιωάννης Τζαχρήστας</title>
+  <meta name="description" content="Can an indoor walkthrough help a model recover missing turns? A research proposal for Spatial4D-Bench Route Plan, with an interactive station and a reproducible decoder.">
+  <title>Recovering missing turns from video | Ioannis Tzachristas</title>
   <link rel="icon" type="image/svg+xml" href="route.svg">
-  <link rel="stylesheet" href="proposal.css?v=el1">
-  <script defer src="station.js?v=el1"></script>
-  <script defer src="search.js?v=el1"></script>
-  <script defer src="visits.js?v=el1"></script>
+  <link rel="stylesheet" href="proposal.css?v=en2">
+  <script defer src="station.js?v=en2"></script>
+  <script defer src="search.js?v=en2"></script>
+  <script defer src="visits.js?v=en2"></script>
 </head>
 <body>
-  <header><nav class="wrap" aria-label="Πλοήγηση">
-    <a class="brand" href="#top"><img src="route.svg" width="34" height="34" alt=""> Ιωάννης Τζαχρήστας</a>
-    <span class="uni">Πολυτεχνείο Μονάχου · TUM</span>
-    <a class="jump" href="#task">Βίντεο</a><a class="jump" href="#method">Μέθοδος</a><a class="jump" href="#study">Πείραμα</a><a class="jump" href="#benchmarks">Αξιολόγηση</a><a class="jump" href="#armeni">Εργασίες</a>
-    <a class="code" href="https://github.com/jtzach/3D-pedestrian-vision">Κώδικας <span aria-hidden="true">↗</span></a>
+  <header><nav class="wrap" aria-label="Proposal sections">
+    <a class="brand" href="#top"><img src="route.svg" width="34" height="34" alt=""> Ioannis Tzachristas</a>
+    <span class="uni">Technical University of Munich</span>
+    <a class="jump" href="#task">Video</a><a class="jump" href="#method">Method</a><a class="jump" href="#study">Study plan</a><a class="jump" href="#benchmarks">Benchmarks</a><a class="jump" href="#armeni">Papers</a>
+    <a class="code" href="https://github.com/jtzach/3D-pedestrian-vision">Code <span aria-hidden="true">↗</span></a>
   </nav></header>
   <main id="top" class="wrap">
     <div class="hero">
       <section class="lead">
-        <p class="eyebrow">Ερευνητική πρόταση <b>/</b> Όραση υπολογιστών</p>
-        <h1>Η τελευταία πύλη αλλάζει την <em>πρώτη στροφή.</em></h1>
-        <p class="aim">Στο ρολόι βλέπεις δύο παρόμοια παγκάκια. Προς τα πού στρίβεις; Η απάντηση εξαρτάται από το ποια πύλη θα βρεις ανοιχτή πιο κάτω. Στόχος μου είναι να βελτιώσω την ακρίβεια στο <strong>Route Plan</strong> του <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a>, ελέγχοντας ολόκληρη τη διαδρομή πριν επιλέξω την πρώτη στροφή.</p>
+        <p class="eyebrow">Research proposal <b>/</b> Indoor vision</p>
+        <h1>The last gate decides the <em>first turn.</em></h1>
+        <p class="aim">Two benches fit the directions. Only one leads to an open gate. Can a model recover the first turn by checking where each route ends? I propose to test this on <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a>’s <strong>Route Plan</strong> task.</p>
         <div class="scores">
-          <div class="scoretitle">Πλήρως σωστές διαδρομές <a href="https://arxiv.org/html/2601.00092v2#S4.T2" aria-label="Wang και συνεργάτες, Πίνακας 2">Wang κ.ά., Πίνακας 2 ↗</a></div>
-          <div class="score"><span>GPT-5</span><div class="track"><i style="width:32.83%"></i></div><b>32,83%</b></div>
-          <div class="score"><span>Άνθρωπος</span><div class="track"><i style="width:91.67%"></i></div><b>91,67%</b></div>
-          <small>Δημοσιευμένες επιδόσεις. Η ανθρώπινη επίδοση είναι η καλύτερη σε δείγμα ερωτήσεων. Η προτεινόμενη μέθοδος δεν έχει ακόμη βαθμολογηθεί στο πλήρες σύνολο.</small>
+          <div class="scoretitle">Exact turn sequences <a href="https://arxiv.org/html/2601.00092v2#S4.T2" aria-label="Wang et al. Table 2">Wang et al., Table 2 ↗</a></div>
+          <div class="score"><span>GPT-5</span><div class="track"><i style="width:32.83%"></i></div><b>32.83%</b></div>
+          <div class="score"><span>Human reference</span><div class="track"><i style="width:91.67%"></i></div><b>91.67%</b></div>
+          <small>Published results. The human score is the best on a sample of questions. The prototype has yet to be evaluated on the full task.</small>
+        </div>
+        <div class="downloads" aria-label="Download the one-page proposal">
+          <a href="Route-Plan-proposal.pdf">One-page proposal <span>PDF ↓</span></a>
+          <a href="Route-Plan-proposal.docx" download>Word ↓</a>
         </div>
       </section>
-      <section class="demo" aria-label="Διαδραστική προσομοίωση σταθμού">
+      <section class="demo" aria-label="Interactive synthetic station">
         <div class="demotop">
-          <span class="eyebrow">Προσομοίωση σταθμού</span>
-          <button type="button" id="swap" title="Άνοιξε την άλλη πύλη και κλείσε την πρώτη">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Αλλαγή πυλών
+          <span class="eyebrow">Try it <b>/</b> Simulated station</span>
+          <button type="button" id="swap" title="Swap the open and closed gates">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Swap gates
           </button>
         </div>
-        <p class="prompt">Στο ρολόι στρίψε <b id="a">?</b> προς το παγκάκι. Μετά στρίψε <b id="b">?</b> προς την πύλη και συνέχισε ως την αποβάθρα.</p>
-        <div id="map"><canvas id="scene" width="1600" height="928" role="img" aria-label="Δύο παγκάκια οδηγούν σε διαφορετικές πύλες. Μόνο η μία οδηγεί στην αποβάθρα."></canvas>
-          <button id="replay" type="button" aria-label="Επανάληψη διαδρομής" title="Επανάληψη διαδρομής"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+        <p class="prompt">At the clock turn <b id="a">?</b> toward the bench. Turn <b id="b">?</b> toward the gate and continue to the platform.</p>
+        <div id="map"><canvas id="scene" width="1600" height="928" role="img" aria-label="Two similar benches lead to opposite gates. Only one gate gives access to the platform."></canvas>
+          <button id="replay" type="button" aria-label="Replay route" title="Replay route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
         </div>
         <div class="demobottom">
-          <div class="tabs" role="group" aria-label="Τρόπος επιλογής διαδρομής"><button type="button" id="greedy" aria-pressed="false">Καλύτερη οπτική αντιστοίχιση</button><button type="button" id="whole" aria-pressed="true">Έλεγχος όλης της διαδρομής</button></div>
+          <div class="tabs" role="group" aria-label="Route selection method"><button type="button" id="greedy" aria-pressed="false">Closest visual match</button><button type="button" id="whole" aria-pressed="true">Check full route</button></div>
           <p id="verdict" aria-live="polite"></p>
-          <details id="trace"><summary>Πώς επιλέχθηκε η διαδρομή;</summary><div>
-            <p>Οι υποθετικές βαθμολογίες δείχνουν πόσο ταιριάζει κάθε παγκάκι στην περιγραφή. Παραμένουν ίδιες όταν αλλάζεις τις πύλες.</p>
-            <table><thead><tr><th>Στροφές</th><th>Βαθμός</th><th>Πύλη</th></tr></thead><tbody id="pairs"></tbody></table>
+          <details id="trace"><summary>See the search</summary><div>
+            <p>The numbers are simulated match scores for the word “bench”. They stay fixed when the gates swap. Both benches fit the first clue.</p>
+            <table><thead><tr><th>Turn pair</th><th>Match</th><th>Final link</th></tr></thead><tbody id="pairs"></tbody></table>
             <p id="count"></p>
           </div></details>
         </div>
       </section>
     </div>
     <section class="chapter" id="task">
-      <div class="kicker"><span>01</span> Το πραγματικό παράδειγμα</div>
+      <div class="kicker"><span>01</span> The task</div>
       <div class="split">
         <div>
-          <h2>Η κάμερα βγαίνει στη βεράντα. Εσύ μένεις μέσα.</h2>
-          <p>Στο <a href="https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L2228-L2241">παράδειγμα των ερευνητών</a> ξεκινάς από το σαλόνι 1 κοιτάζοντας την κουζίνα. Πλησίασέ την, στρίψε <strong>___</strong> προς τον καναπέ, στρίψε <strong>___</strong> και πέρασε την πόρτα για να φτάσεις στον σκούρο μπλε καναπέ του σαλονιού 3.</p>
-          <p>Το μοντέλο πρέπει να καταλάβει ποια δωμάτια συνδέει η πόρτα και προς τα πού κοιτάζει ο πεζός. Η πορεία της κάμερας μπορεί να είναι διαφορετική.</p>
-          <details class="example"><summary>Δες τη σωστή απάντηση</summary>
-            <p><strong>Αριστερά και μετά δεξιά</strong> (A, B). Στον <a href="https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189">επίσημο κώδικα αξιολόγησης</a> η σειρά B, A και η ελλιπής απάντηση A παίρνουν μηδέν. Πρέπει να είναι σωστή κάθε στροφή, με τη σωστή σειρά.</p>
+          <h2>One wrong turn costs the entire answer.</h2>
+          <p>In this <a href="https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L2228-L2241">published example</a>, start in living room 1 facing the kitchen. Approach the kitchen, turn <strong>?</strong> toward a couch, turn <strong>?</strong> again and pass through a door to the navy sofa in living room 3.</p>
+          <p>The camera goes out onto the terrace. The traveller stays indoors. To recover the missing turns, the model must work out which rooms the doorway connects and which way the <em>traveller</em> is facing.</p>
+          <details class="example"><summary>Reveal the benchmark answer</summary>
+            <p><strong>Left, then right</strong> (A, B). On this example, the <a href="https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189">official scorer</a> accepted A, B and gave zero for both B, A and A alone. The station above is a separate simulation.</p>
           </details>
         </div>
         <figure>
-          <video controls playsinline preload="metadata" aria-label="Περιήγηση του RoomTour3D από το Spatial4D-Bench">
+          <video controls playsinline preload="metadata" aria-label="Original RoomTour3D walkthrough from the Spatial4D-Bench project">
             <source src="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4#t=34.4" type="video/mp4">
           </video>
-          <div class="stamps" aria-label="Μετάβαση σε σημείο του βίντεο"><button data-time="26.2">0:26 Βεράντα</button><button data-time="34.4">0:34 Κουζίνα</button><button data-time="41.3">0:41 Καναπές</button><button data-time="49.5">0:49 Μπλε καναπές</button></div>
-          <figcaption>RoomTour3D μέσω Spatial4D-Bench &nbsp; <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4">Πρωτότυπο βίντεο ↗</a></figcaption>
+          <div class="stamps" aria-label="Seek in original video"><button data-time="26.2">0:26 Terrace</button><button data-time="34.4">0:34 Kitchen</button><button data-time="41.3">0:41 Couch</button><button data-time="49.5">0:49 Navy sofa</button></div>
+          <figcaption>RoomTour3D via Spatial4D-Bench &nbsp; <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4">Open original clip ↗</a></figcaption>
         </figure>
       </div>
     </section>
     <section class="chapter" id="method">
-      <div class="kicker"><span>02</span> Η προτεινόμενη μέθοδος</div>
-      <h2>Κρατάμε και τις δύο εκδοχές ως την τελευταία οδηγία.</h2>
+      <div class="kicker"><span>02</span> Proposed method</div>
+      <h2>Keep both routes until the last clue.</h2>
       <div class="steps">
-        <div><h3>1. Αναγνωρίζουμε τις πόρτες</h3><p>Το μοντέλο εντοπίζει πόρτες και σημεία αναφοράς στα καρέ. Αν μια πόρτα μπορεί να αντιστοιχεί σε δύο διαφορετικά περάσματα, κρατάμε και τις δύο συνδέσεις στον χάρτη των δωματίων.</p></div>
-        <div><h3>2. Ακολουθούμε τον πεζό</h3><p>Για κάθε πιθανή αρχική θέση και κατεύθυνση εξετάζουμε τις επιτρεπτές στροφές. Από τον προορισμό επιστρέφουμε προς την αφετηρία και εντοπίζουμε ποια οδηγία αποκλείει κάθε εναλλακτική.</p></div>
-        <div><h3>3. Ελέγχουμε τη βεβαιότητα</h3><p>Δεχόμαστε τη λύση αν υπάρχει επιβεβαιωμένη διαδρομή από κάθε πιθανή αφετηρία και όλες οι δυνατές διαδρομές δίνουν τις ίδιες στροφές. Αλλιώς κρατάμε την αρχική απάντηση του μοντέλου και καταγράφουμε την αβεβαιότητα.</p></div>
+        <div><h3>Locate the doorways</h3><p>Match each doorway across frames. Build a graph of rooms and passages. If two doorways match the same clue, keep both connections and the frames that support them.</p></div>
+        <div><h3>Follow the traveller</h3><p>Start from the instructed position and heading. Search the possible turns, then work backwards from the destination. For each blank, find the first instruction that rules out every competing action.</p></div>
+        <div><h3>Check the evidence</h3><p>Require a confirmed route from every plausible starting pose. All possible routes must agree on the turns, even if an unseen passage is open. Otherwise, use the direct video answer and record the fallback.</p></div>
       </div>
       <details class="read">
-        <summary>Κρύψε ένα καρέ. Είναι ακόμη βέβαιη η πρώτη στροφή;</summary>
-        <p>Εδώ η κάθε πύλη μπορεί να ανοίξει ανεξάρτητα. Πάτησε σε ένα καρέ για να το αφαιρέσεις ή να το επαναφέρεις.</p>
+        <summary>Hide one frame. Is the first turn still certain?</summary>
+        <p>Assume each gate can open independently. Select a frame to hide or restore its evidence.</p>
         <div class="audit">
-          <div class="frames" role="group" aria-label="Διαθέσιμες παρατηρήσεις των πυλών">
-            <button type="button" id="lower" aria-pressed="true"><span>Καρέ 07 · Κάτω πύλη</span><strong></strong></button>
-            <button type="button" id="upper" aria-pressed="true"><span>Καρέ 12 · Πάνω πύλη</span><strong></strong></button>
+          <div class="frames" role="group" aria-label="Visible gate observations">
+            <button type="button" id="lower" aria-pressed="true"><span>Frame 07 · Lower</span><strong></strong></button>
+            <button type="button" id="upper" aria-pressed="true"><span>Frame 12 · Upper</span><strong></strong></button>
           </div>
           <p id="proof" role="status"></p>
         </div>
-        <p class="note">Στο <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#what-can-the-observations-establish">πρωτότυπο σε Python</a> ο χάρτης και οι παρατηρήσεις δίνονται ως είσοδος. Σε 360 συνθετικές περιπτώσεις η αναζήτηση συμφώνησε με την εξαντλητική απαρίθμηση. Η αυτόματη εξαγωγή του χάρτη από πραγματικό βίντεο παραμένει υπό μελέτη.</p>
+        <p class="note">The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#what-can-the-observations-establish">Python prototype</a> uses supplied observations. Its route search agrees with exhaustive enumeration on 360 synthetic cases. Extracting the map from video and measuring accuracy on Spatial4D-Bench remain research goals.</p>
       </details>
       <details class="read" id="geometry">
-        <summary>Ποια πύλη είδε η κάμερα; Σύγκρινε τέσσερις περιηγήσεις.</summary>
+        <summary>Which gate did the camera see? Compare four simulated tours.</summary>
         <div class="geometry">
-          <img id="tourMap" src="gate-poses.svg" width="640" height="340" loading="lazy" alt="Στην περιήγηση A είναι ανοιχτή η πάνω πύλη, άρα στρίβεις αριστερά και μετά δεξιά. Στη Β είναι ανοιχτή η κάτω πύλη και η σειρά αντιστρέφεται.">
+          <img id="tourMap" src="gate-poses.svg?v=en2" width="640" height="340" loading="lazy" alt="The open gate lies on the upper route in tour A, giving left then right. It lies on the lower route in tour B, giving right then left.">
           <div>
-            <div class="tabs" role="group" aria-label="Σύγκριση περιηγήσεων με ένα κοινό στοιχείο">
-              <button type="button" id="samePoints" aria-pressed="true">Ίδια σημεία στην εικόνα</button>
-              <button type="button" id="samePath" aria-pressed="false">Ίδια πορεία κάμερας</button>
+            <div class="tabs" role="group" aria-label="Compare tours with one input held constant">
+              <button type="button" id="samePoints" aria-pressed="true">Same image points</button>
+              <button type="button" id="samePath" aria-pressed="false">Same camera path</button>
             </div>
-            <p>Το πρώτο πλάνο δείχνει κλειστή πύλη και το δεύτερο ανοιχτή. Οι τελείες δείχνουν τις θέσεις της κάμερας. Οι γραμμές θέασης τέμνονται στην αντίστοιχη πύλη.</p>
-            <p id="tourResult" role="status">Στις περιηγήσεις A και B οι πύλες φαίνονται στις ίδιες συντεταγμένες στην εικόνα. Μόνο η πορεία της κάμερας αποκαλύπτει ποια διαδρομή είναι ανοιχτή.</p>
-            <p class="note">Η <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#which-gate-did-the-camera-see">τρισδιάστατη δοκιμή</a> διαβάζει τη μορφή αρχείων του WildGS-SLAM. Οι θέσεις και οι κατευθύνσεις της κάμερας εδώ είναι συνθετικές.</p>
+            <p>Clip 1 always shows a closed gate and clip 2 an open gate. The dots mark camera positions. The viewing rays meet at each gate.</p>
+            <p id="tourResult" role="status">In A and B the gates appear at identical image coordinates. Only the camera paths tell us which route is open.</p>
+            <p class="note">The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#which-gate-did-the-camera-see">3D test</a> reads the pose format exported by WildGS-SLAM. It uses synthetic poses and supplied detections.</p>
           </div>
         </div>
       </details>
     </section>
     <section class="chapter" id="study">
-      <div class="kicker"><span>03</span> Σχέδιο μελέτης · Τέσσερις εβδομάδες</div>
+      <div class="kicker"><span>03</span> Four-week study plan</div>
       <div class="split">
         <div>
-          <h2>Πότε βοηθά η δεύτερη εκδοχή;</h2>
-          <p>Με το ίδιο μοντέλο και τα ίδια <strong>64 καρέ ανά βίντεο</strong> συγκρίνουμε την άμεση απάντηση, την επιλογή μίας μόνο αντιστοίχισης ανά σημείο και την αναζήτηση με πολλαπλές αντιστοιχίσεις στον ίδιο χάρτη.</p>
-          <p>Μετράμε πόσες <strong>ολόκληρες διαδρομές</strong> γίνονται σωστές και πόσες από σωστές γίνονται λανθασμένες. Για κάθε λάθος καταγράφουμε την πρώτη λανθασμένη στροφή και επαναλαμβάνουμε την αναζήτηση με χειροκίνητα ελεγμένο χάρτη. Έτσι ξεχωρίζουμε τα σφάλματα χαρτογράφησης από τα λάθη στην επιλογή στροφής.</p>
+          <h2>When does a second possibility help?</h2>
+          <p>Use the <strong>same model and the same 64 frames</strong> for each question. Compare the model’s direct answer with two searches on the same estimated map. One commits to the best landmark match at each step. The other keeps competing matches until it reaches the destination.</p>
+          <p>Score the <strong>entire sequence</strong> of turns. For every failure, locate the first wrong turn and retry with a hand-checked map. Does the error disappear once the model knows which rooms connect?</p>
           <details class="read">
-            <summary>Τι θα θεωρήσουμε βελτίωση;</summary>
-            <p>Για τις ίδιες Ν ερωτήσεις υπολογίζουμε τη διαφορά σε ποσοστιαίες μονάδες.</p>
-            <p class="equation">Δ = 100 × (διορθώσεις − νέα λάθη) / Ν</p>
-            <p>Θα αναφέρουμε ισχυρή ένδειξη βελτίωσης έναντι της άμεσης απάντησης μόνο αν το κάτω όριο του διαστήματος εμπιστοσύνης 95% είναι θετικό. Για να αποδώσουμε το όφελος στις εναλλακτικές, πρέπει να υπερτερούν και έναντι της μίας αντιστοίχισης με τον ίδιο χάρτη και υπολογιστικό κόστος.</p>
+            <summary>What would count as an improvement?</summary>
+            <p>Across the same N questions, count how many wrong answers become correct and how many correct answers become wrong. The change in percentage points is</p>
+            <p class="equation">Gain = 100 × (corrections − new errors) / N.</p>
+            <p>Resample entire homes to estimate a paired 95% confidence interval. Strong evidence requires the lower bound to exceed zero against direct answers. To credit the alternatives, also compare against a single match with the same map and compute budget. With too few independent homes, report exploratory results.</p>
           </details>
-          <a class="paperlink" href="https://github.com/jtzach/3D-pedestrian-vision#experiment">Αναλυτικό πειραματικό πρωτόκολλο ↗</a>
+          <a class="paperlink" href="https://github.com/jtzach/3D-pedestrian-vision#experiment">Read the experimental protocol ↗</a>
         </div>
         <div class="studylist">
-          <div><b>Πριν από την επίσκεψη</b><p>Στόχος μου είναι να φέρω πρώτο προσχέδιο της εργασίας, λειτουργικό κώδικα και, εφόσον έχω πρόσβαση, 20 διαδρομές για ανάπτυξη. Θα κρατήσω διαφορετικές κατοικίες για την τελική δοκιμή.</p></div>
-          <div><b>1η εβδομάδα · Έλεγχος του χάρτη</b><p>Με την ομάδα θα ορίσουμε πότε δύο λήψεις δείχνουν την ίδια πόρτα. Δύο αξιολογητές θα σημειώσουν ανεξάρτητα ποια δωμάτια συνδέει, χωρίς να δουν τις προβλέψεις.</p></div>
-          <div><b>2η εβδομάδα · Σύγκριση μεθόδων</b><p>Θα εκτελέσω τις τρεις μεθόδους και έναν έλεγχο μόνο με κείμενο. Θα μετρήσω χωριστά τις περιπτώσεις όπου μια μεταγενέστερη οδηγία καθορίζει την πρώτη στροφή.</p></div>
-          <div><b>3η εβδομάδα · Εντοπισμός σφαλμάτων</b><p>Θα αλλάξουμε μόνο τον χάρτη ή τον αρχικό προσανατολισμό. Σε συνεχή πλάνα με βαθμονομημένη κάμερα θα δοκιμάσουμε χωριστά το WildGS-SLAM.</p></div>
-          <div><b>4η εβδομάδα · Τελική αξιολόγηση</b><p>Θα παραδώσω κώδικα αναπαραγωγής, παραδείγματα σφαλμάτων και διαφορά ακρίβειας με διάστημα εμπιστοσύνης από επαναδειγματοληψία κατοικιών. Αν λείπουν τα πλήρη δεδομένα, θα αναφέρω μόνο το πιλοτικό δείγμα.</p></div>
+          <div><b>Before the visit</b><p>I aim to bring a working paper draft, reproducible code and a pilot on 20 development routes, subject to data access. I will reserve different homes for the final test.</p></div>
+          <div><b>Week 1 · Check the maps</b><p>Agree on when two views show the same doorway. Two annotators independently mark the rooms it connects without seeing predictions or answer keys.</p></div>
+          <div><b>Week 2 · Compare the three methods</b><p>Run a text-only control as well. Check whether the benefit concentrates on routes where a later clue resolves an earlier turn.</p></div>
+          <div><b>Week 3 · Trace the first error</b><p>Replace only the map or only the initial heading. Test camera tracking on suitable continuous shots. Freeze the evaluation protocol.</p></div>
+          <div><b>Week 4 · Evaluate on unseen homes</b><p>Deliver reproducible code, paired accuracy estimates and worked failure cases. If full data are unavailable, report the pilot size and its limits.</p></div>
         </div>
       </div>
     </section>
     <section class="chapter" id="benchmarks">
-      <div class="kicker"><span>04</span> Σχετικά benchmarks και δεδομένα</div>
-      <h2>Πού θα δοκιμαστεί η μέθοδος;</h2>
+      <div class="kicker"><span>04</span> Benchmarks and datasets</div>
+      <h2>What does each test tell us?</h2>
       <div class="resources">
-        <article><span>Κύρια αξιολόγηση</span><h3><a href="https://arxiv.org/html/2601.00092v2#S4.T2">Spatial4D-Bench ↗</a></h3><p>Στο Route Plan συμπληρώνουμε τις ενέργειες που λείπουν από οδηγίες σε βίντεο του RoomTour3D. Μόνο εδώ συγκρίνουμε την ακρίβεια με το δημοσιευμένο 32,83% του GPT-5, εφόσον το πρωτόκολλο είναι συγκρίσιμο.</p></article>
-        <article><span>Έλεγχος γενίκευσης</span><h3><a href="https://arxiv.org/html/2412.14171v1">VSI-Bench ↗</a></h3><p>Οι διαδρομές έχουν επισημανθεί από ανθρώπους. Θα ελέγξουμε αν η μέθοδος λειτουργεί και σε αυτά τα βίντεο χωρίς νέα ρύθμιση. Η βαθμολογία θα αναφερθεί χωριστά.</p></article>
-        <article><span>Έλεγχος της εικόνας</span><h3><a href="https://real-3dqa.github.io/">Real-3DQA ↗</a></h3><p>Μας δίνει δύο τρόπους να ελέγξουμε αν το μοντέλο χρησιμοποιεί την εικόνα. Αφαιρούμε τα καρέ ή αλλάζουμε την οπτική γωνία σε ελεγμένες σκηνές και εξετάζουμε αν η απόφαση παραμένει συνεπής.</p></article>
-        <article><span>Δεδομένα για τον χρόνο</span><h3><a href="https://github.com/WaldJohannaU/3RScan">3RScan ↗</a></h3><p>Οι επαναληπτικές σαρώσεις του ίδιου χώρου προσφέρονται για τον έλεγχο της ταυτότητας των αντικειμένων. Θα χρειαστεί να επιβεβαιώσουμε χωριστά αν κάθε πέρασμα ήταν βατό.</p></article>
+        <article><span>Primary evaluation</span><h3><a href="https://arxiv.org/html/2601.00092v2#S4.T2">Spatial4D-Bench ↗</a></h3><p>Recover the missing actions in RoomTour3D walkthroughs. Compare with the published GPT-5 score of 32.83% only on the matching Route Plan split and protocol.</p></article>
+        <article><span>Transfer to new videos</span><h3><a href="https://arxiv.org/html/2412.14171v1">VSI-Bench ↗</a></h3><p>Try the same method on human-annotated Route Plan questions without retuning. Report a separate score to see whether the method transfers.</p></article>
+        <article><span>Use of visual evidence</span><h3><a href="https://real-3dqa.github.io/">Real-3DQA ↗</a></h3><p>Borrow two controls. Remove the images to measure how much the words give away. Then vary the viewpoint in controlled scenes and check whether turns change as expected.</p></article>
+        <article><span>Repeated observations</span><h3><a href="https://github.com/WaldJohannaU/3RScan">3RScan ↗</a></h3><p>Repeated scans offer a way to match objects across visits. We would need to verify separately whether each passage was usable at each visit.</p></article>
       </div>
     </section>
     <section class="chapter" id="armeni">
-      <div class="kicker"><span>05</span> Συναφείς εργασίες της καθηγήτριας Αρμένη</div>
-      <h2>Από τη γεωμετρία του κτιρίου στη διαδρομή του πεζού.</h2>
-      <p class="intro">Η δική μου συμβολή είναι η αναζήτηση διαδρομών με αβέβαιες συνδέσεις. Με την ομάδα Gradient Spaces θα ήθελα να εξετάσω ποια οπτικά στοιχεία αρκούν για να συνδέσουμε δύο δωμάτια με σιγουριά.</p>
+      <div class="kicker"><span>05</span> Related work by Iro Armeni and colleagues</div>
+      <h2>Which rooms does this door connect?</h2>
+      <p class="intro">I bring route search under uncertainty. With Gradient Spaces, I would like to identify the visual evidence needed to trust a connection between rooms. Four papers inform that experiment.</p>
       <div class="papers">
-        <article><h3><a href="https://openaccess.thecvf.com/content_cvpr_2016/papers/Armeni_3D_Semantic_Parsing_CVPR_2016_paper.pdf">3D Semantic Parsing ↗</a><small>Αρμένη κ.ά. · CVPR 2016</small></h3><p>Η ανάλυση ενός κτιρίου σε δωμάτια και αντικείμενα δίνει τη βάση για να σημειώσουμε πόρτες, τοίχους και σημεία αναφοράς στους χάρτες ελέγχου.</p></article>
-        <article><h3><a href="https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf">3D Scene Graph ↗</a><small>Αρμένη κ.ά. · ICCV 2019</small></h3><p>Ο γράφος συνδέει κτίριο, δωμάτια, αντικείμενα και κάμερες. Προτείνω να καταγράφουμε για κάθε πιθανό πέρασμα ποια καρέ το στηρίζουν και ποιες στροφές επιτρέπει.</p></article>
-        <article><h3><a href="https://wildgs-slam.github.io/">WildGS-SLAM ↗</a><small>Zheng, Αρμένη και συνεργάτες · CVPR 2025</small></h3><p>Εκτιμά τη θέση και την κατεύθυνση της κάμερας ενώ χαρτογραφεί τον χώρο. Θα δοκιμάσουμε αν οι εκτιμήσεις αυτές ξεχωρίζουν δύο όμοιες πόρτες που οδηγούν σε διαφορετικά δωμάτια.</p></article>
-        <article><h3><a href="https://www.easteine.com/rescene4d/">ReScene4D ↗</a><small>Steiner, Αρμένη και συνεργάτες · CVPR 2026</small></h3><p>Αναγνωρίζει τα ίδια αντικείμενα σε σαρώσεις που απέχουν χρονικά. Για τη δρομολόγηση χρειάζεται και μία επιπλέον πληροφορία. Μπορούσε ο πεζός να περάσει τη συγκεκριμένη στιγμή;</p></article>
+        <article><h3><a href="https://openaccess.thecvf.com/content_cvpr_2016/papers/Armeni_3D_Semantic_Parsing_CVPR_2016_paper.pdf">3D Semantic Parsing ↗</a><small>Armeni et al. · CVPR 2016</small></h3><p>The authors divide a building into rooms and identify structural elements and objects. I would use that hierarchy to annotate walls, doors and landmarks on the reference maps.</p></article>
+        <article><h3><a href="https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf">3D Scene Graph ↗</a><small>Armeni et al. · ICCV 2019</small></h3><p>The graph relates buildings, rooms, objects and cameras. I would add a record for each possible passage showing which frames support it and which turns it permits.</p></article>
+        <article><h3><a href="https://wildgs-slam.github.io/">WildGS-SLAM ↗</a><small>Zheng et al. · CVPR 2025</small></h3><p>The method tracks a camera as it maps a scene. On continuous, calibrated shots, I would test whether those camera positions distinguish two similar doors leading to different rooms.</p></article>
+        <article><h3><a href="https://www.easteine.com/rescene4d/">ReScene4D ↗</a><small>Steiner et al. · CVPR 2026</small></h3><p>ReScene4D matches the same objects across scans taken at different times. Routing adds a question about each observation. Could a pedestrian actually pass through the door at that time?</p></article>
       </div>
     </section>
     <section class="chapter" id="time">
-      <div class="kicker"><span>06</span> Έλεγχος της ίδιας διαδρομής στον χρόνο</div>
+      <div class="kicker"><span>06</span> Checking the same route across visits</div>
       <div class="split">
         <div>
-          <h2>Άνοιξαν ποτέ και οι δύο πόρτες μαζί;</h2>
-          <p>Η <a href="https://www.easteine.com/">Emily Steiner</a> μελετά πώς αλλάζουν οι εσωτερικοί χώροι στον χρόνο. Μια συνεργασία μαζί της θα μπορούσε να είναι ιδιαίτερα γόνιμη για να ξεχωρίσουμε την ταυτότητα μιας πόρτας από την κατάστασή της σε κάθε επίσκεψη.</p>
-          <p>Αν βρεθούν κατάλληλες λήψεις, προτείνω να ελέγξουμε χειροκίνητα <strong>10 ζεύγη παρατηρήσεων</strong>. Πόσες ανέφικτες διαδρομές προκύπτουν αν ενώσουμε όλες τις λήψεις σε έναν χάρτη; Πόσες αποφεύγουμε αν κρατήσουμε χωριστά τα στοιχεία κάθε επίσκεψης;</p>
-          <p class="scope">Ο έλεγχος αυτός είναι προαιρετικός και δεν συνυπολογίζεται στη βαθμολογία του Spatial4D-Bench.</p>
+          <h2>Were both doors ever open together?</h2>
+          <p><a href="https://www.easteine.com/">Emily Steiner</a> studies how indoor spaces change over time. A collaboration with her could help us distinguish a door’s persistent identity from its changing state.</p>
+          <p>If suitable scans are available, I propose checking <strong>10 pairs of observations</strong> by hand. Compare a map that merges all observations with one that tracks passage states by visit. How often does each suggest a route that was unusable on both visits?</p>
+          <p class="scope">This optional check sits outside the Spatial4D-Bench score. The example uses simulated observations.</p>
         </div>
         <div class="visits">
-          <div class="demotop"><span class="eyebrow">Προσομοίωση · Δύο διαδοχικές πόρτες</span><button type="button" id="resetTime">Επαναφορά</button></div>
-          <p>Για να φτάσεις στην έξοδο, πρέπει να περάσεις και τις δύο πόρτες στην ίδια επίσκεψη. Κάθε κλειστή πόρτα εμποδίζει τη διέλευση. Πάτησε σε μια πόρτα για να αλλάξεις την κατάστασή της.</p>
-          <table aria-label="Κατάσταση θυρών ανά επίσκεψη">
-            <thead><tr><th>Επίσκεψη</th><th>Πόρτα Α</th><th>Πόρτα Β</th></tr></thead>
+          <div class="demotop"><span class="eyebrow">Simulation · Two doors in sequence</span><button type="button" id="resetTime">Reset</button></div>
+          <p>You need to pass through both doors on the same visit. A closed door blocks the route. Select a door to change its state.</p>
+          <table aria-label="Door states by visit">
+            <thead><tr><th>Visit</th><th>Door A</th><th>Door B</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Πρώτη</th><td><button type="button" data-door aria-pressed="true">Ανοιχτή</button></td><td><button type="button" data-door aria-pressed="false">Κλειστή</button></td></tr>
-              <tr><th scope="row">Δεύτερη</th><td><button type="button" data-door aria-pressed="false">Κλειστή</button></td><td><button type="button" data-door aria-pressed="true">Ανοιχτή</button></td></tr>
+              <tr><th scope="row">First</th><td><button type="button" data-door aria-pressed="true">Open</button></td><td><button type="button" data-door aria-pressed="false">Closed</button></td></tr>
+              <tr><th scope="row">Second</th><td><button type="button" data-door aria-pressed="false">Closed</button></td><td><button type="button" data-door aria-pressed="true">Open</button></td></tr>
             </tbody>
           </table>
           <p id="timeResult" role="status"></p>
@@ -178,5 +182,5 @@
       </div>
     </section>
   </main>
-  <footer class="wrap">Ιωάννης Τζαχρήστας &nbsp; / &nbsp; Route Plan <a href="#top">Στην αρχή ↑</a></footer>
+  <footer class="wrap">Ioannis Tzachristas &nbsp; / &nbsp; Route Plan <a href="#top">Back to top ↑</a></footer>
 </body></html>

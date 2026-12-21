@@ -29,7 +29,7 @@
     } else if (hash==='#study'||hash==='#protocol'){
       // Earlier proposals link here for the detailed study design.
       location.replace('https://github.com/jtzach/3D-pedestrian-vision#experiment');
-    } else if (['#step7','#routes','#more-scans','#controls'].includes(hash)){
+    } else if (['#step7','#routes','#more-scans','#controls','#plans','#station'].includes(hash)){
       const details=document.querySelector(hash);
       details.open=true;
       details.scrollIntoView();
@@ -95,6 +95,6 @@
   for(const b of visits)b.onclick=()=>{select(b.dataset.visit);render(visit);};
   $('tour').addEventListener('click',stop);
   render('A');select('A');
-  function ready(){paint();drawViews($('pairFrames'),'A',.82);}
+  function ready(){paint();}
   ready();document.fonts.ready.then(ready);
 })();

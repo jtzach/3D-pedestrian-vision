@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>4D scene understanding for pedestrian routing | Ioannis Tzachristas</title>
-  <meta name="description" content="Can a model infer a floor plan from a walkthrough, recover missing turns and update a pedestrian route when the building changes?">
+  <title>From video to floor plan to route | Ioannis Tzachristas</title>
+  <meta name="description" content="Can a floor plan prevent a wrong turn? Try a VSI-Bench question and compare video-based navigation tasks in this research proposal by Ioannis Tzachristas at TUM.">
   <link rel="icon" type="image/svg+xml" href="route.svg">
   <link rel="preload" href="fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="route-player.css?v=path1">
-  <link rel="stylesheet" href="study.css?v=path3">
+  <link rel="stylesheet" href="study.css?v=vsi1">
   <script defer src="scene-views.js?v=path1"></script>
+  <script defer src="vsi-draw.js?v=vsi1"></script>
   <script defer src="figure9/trace.js?v=path1"></script>
-  <script defer src="route-cues.js?v=map1"></script>
-  <script defer src="route-player.js?v=map1"></script>
-  <script defer src="navigation.js?v=path4"></script>
+  <script defer src="route-cues.js?v=vsi1"></script>
+  <script defer src="route-player.js?v=vsi1"></script>
+  <script defer src="vsi-study.js?v=vsi1"></script>
+  <script defer src="navigation.js?v=vsi1"></script>
 </head>
 <body id="top">
   <header>
@@ -22,9 +24,9 @@
       <button type="button" class="menu" aria-controls="sections" aria-expanded="false">Menu</button>
       <div id="sections">
         <a href="#overview" aria-current="location">Overview</a>
-        <a href="#armeni">Research</a>
         <a href="#architecture">Method</a>
         <a href="#benchmarks">Benchmarks</a>
+        <a href="#armeni">4D study</a>
         <a href="#materials">Materials</a>
       </div>
     </nav>
@@ -33,148 +35,84 @@
     <section class="hero" id="overview">
       <div class="lead">
         <p class="label">Research proposal · Technical University of Munich</p>
-        <h1>4D scene <br>understanding <br>from video</h1>
-        <p class="intro">Can a model sketch a floor plan from a video and use it to work out which way to turn? If we film the building again after a barrier moves, can it tell which routes are still open?</p>
+        <h1>Can a floor plan <br>prevent a <br>wrong turn?</h1>
+        <p class="intro">In <a href="#route-plan">VSI-Bench</a>, a model watches a room tour and fills in missing turns. I want to test whether sketching the room first helps it keep track of which way it is facing.</p>
         <div class="links" id="demo">
           <button id="tour" type="button" aria-haspopup="dialog">Watch demo <span>3:00</span></button>
-          <a href="Route-Plan-proposal.pdf?v=map1">Proposal PDF</a>
-          <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/paths">Code</a>
+          <a href="Route-Plan-proposal.pdf?v=vsi1">Proposal PDF</a>
+          <a href="#architecture">Method</a>
         </div>
       </div>
-      <figure class="observations" aria-labelledby="sampleQuestion">
-        <h3 id="sampleQuestion">Could a passenger reach the platform in 24 m?</h3>
-        <div id="visitsIllustration"></div>
-        <div class="switch" role="group" aria-label="Inspect the station on each visit, or change the evidence">
-          <button type="button" data-view="A" aria-pressed="true">Visit A</button>
-          <button type="button" data-view="B" aria-pressed="false">Visit B</button>
-          <button type="button" data-view="pooled" aria-pressed="false">Merge visits</button>
-          <button type="button" data-view="swap" aria-pressed="false">Swap dates</button>
-          <button type="button" data-view="masked" aria-pressed="false">Hide a gate</button>
+      <figure class="quiz" id="route-plan" aria-labelledby="sampleQuestion">
+        <p class="label">VSI-Bench · Route Plan · 5128</p>
+        <h3 id="sampleQuestion">Which turns lead to the dining table?</h3>
+        <div id="quizFrame">
+          <div id="questionView"></div>
+          <div id="movieView" hidden>
+            <video playsinline muted controls preload="none" id="roomVideo" poster="vsi/start.jpg" src="vsi/room.mp4" aria-label="Three short silent excerpts from the original room tour"></video>
+            <div><p class="label" id="vLabel">View 1 of 3</p><strong id="vLandmark">Stool and plant</strong><small id="vTime"></small><p>These are views of the room. The camera takes its own path.</p></div>
+          </div>
         </div>
-        <p id="verdict4d" role="status"></p>
-        <figcaption>Simulated station · <a href="#cameras">Compare the camera views</a></figcaption>
+        <div class="switch" aria-label="Room evidence" role="group">
+          <button type="button" data-quiz="frames" aria-pressed="true">Frames</button>
+          <button type="button" data-quiz="movie" aria-pressed="false">Play video · 0:18</button>
+          <button type="button" data-quiz="plan" aria-pressed="false">Floor plan</button>
+        </div>
+        <p class="prompt">Start at the stool facing the speakers. Walk to the plant, onto the rug, to the wicker chair and finally to the table.</p>
+        <div class="choices" aria-label="Choose the turns at the plant, rug and chair, in that order" role="group" id="quizChoices"></div>
+        <figcaption id="quizResult" aria-live="polite"></figcaption>
+        <button id="resetQuiz" type="button" hidden>Try again</button>
       </figure>
     </section>
-
-    <section class="chapter" id="armeni">
-      <p class="label">Related work at Gradient Spaces Lab</p>
-      <h2>What changed between visits?</h2>
-      <div class="context-grid">
-        <div>
-          <p>In their <a href="https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring">Stanford CIFE project</a>, Iro Armeni and Emily Steiner ask how scans taken at intervals can help people track changes on a construction site.</p>
-          <p>I would ask what those changes mean for pedestrians. A model could draw the corridors correctly and still send someone through a barrier by combining observations from different days.</p>
-        </div>
-        <figure id="cameras">
-          <canvas width="1440" height="800" aria-label="Two simulated camera views of the station passages"></canvas>
-          <div class="switch" role="group" aria-label="Select and replay a simulated visit">
-            <button type="button" data-visit="A" aria-pressed="true">Visit A</button>
-            <button type="button" data-visit="B" aria-pressed="false">Visit B</button>
-            <button type="button" id="motion">Play views</button>
-          </div>
-          <figcaption>Simulated views from two points along the path.</figcaption>
-        </figure>
-      </div>
-      <div class="papers">
-        <article>
-          <h3><a href="https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf">3D Scene Graph</a></h3>
-          <small>Iro Armeni et al. · ICCV 2019</small>
-          <p>Armeni and colleagues link rooms, objects and camera views. I would use those links to trace each route decision back to the frames that support it.</p>
-        </article>
-        <article>
-          <h3><a href="https://www.easteine.com/rescene4d/">ReScene4D</a></h3>
-          <small>Emily Steiner et al. · CVPR 2026</small>
-          <p>ReScene4D tracks the same objects across 3D scans. I would test whether correcting the model’s matches across videos also fixes the route it recommends.</p>
-        </article>
-      </div>
-    </section>
-
     <section class="chapter" id="architecture">
-      <p class="label">Proposed method</p>
+      <p class="label">Proposed experiment · VSI-Bench Route Plan</p>
       <h2>From video to floor plan to route</h2>
-      <p class="summary">I would ask the same route question three ways, using the video alone, adding a floor plan the model sketches from it, then supplying a verified plan. Which wrong turns disappear when the layout is correct?</p>
+      <p class="summary">Give the same model the same frames and directions. Compare its answer from video alone, with its own sketch, and with an independently checked plan. Which errors disappear when the layout is correct?</p>
       <figure id="diagram">
         <div class="art">
           <div class="panel">
-            <h3>1. Match the passages</h3>
-            <canvas id="pairFrames" width="1440" height="800" aria-label="Simulated frames from visit A. Gate 1 is open and gate 2 is blocked."></canvas>
-            <p>Find the same gates across videos and keep the frames that show their condition.</p>
+            <h3>1. Locate the landmarks</h3>
+            <div id="methodPhotos"></div>
+            <p>Find each object across views. Keep a link to the frames where it appears.</p>
           </div>
           <div class="panel">
-            <h3>2. Sketch the floor plan</h3>
-            <svg viewBox="0 0 300 167" role="img" aria-label="Schematic floor plan. The lower corridor runs through gates 1 and 2. A second corridor bypasses both. Only gate 1 opens on visit A and only gate 2 on visit B.">
-              <g text-anchor="middle" fill="#30312f" font-size="15" font-weight="570">
-                <path d="M5 86H15V8H285V86H295V110H5Z" fill="#edf3f3"/>
-                <rect x="44" y="34" width="212" height="52" fill="#fff"/>
-                <path d="M5 86H15V8H285V86H295M5 110H295M44 34H256V86H44ZM97 34V51M203 34V51" stroke="#424c50" stroke-width="2.5" fill="none"/>
-                <text x="150" y="26" fill="#375b6c">Bypass</text>
-                <text x="97" y="72">Gate 1</text><text x="203" y="72">Gate 2</text>
-                <text x="28" y="103">E</text><text x="272" y="103">P</text>
-                <path d="M97 82v10m0 12v10m106-32v10m0 12v10" stroke="#30312f" stroke-width="4"/>
-                <path d="M76 98h148" fill="none" stroke="#607774" stroke-width="1.5" stroke-dasharray="3 4"/>
-                <text x="5" y="134" text-anchor="start">Visit A</text><text x="5" y="159" text-anchor="start">Visit B</text>
-                <g fill="#00695c"><text x="97" y="134">Open</text><text x="203" y="159">Open</text></g>
-                <g fill="#a63724"><text x="203" y="134">Blocked</text><text x="97" y="159">Blocked</text></g>
-              </g>
-            </svg>
-            <p>Map how the spaces connect. Mark each passage open, blocked or unknown for each visit.</p>
+            <h3>2. Sketch the room</h3>
+            <div id="methodMap"></div>
+            <p>Place the landmarks on one plan before seeing the question. Leave uncertain locations unmarked.</p>
           </div>
           <div class="panel">
-            <h3>3. Verify the path</h3>
-            <svg viewBox="0 0 300 167" role="img" aria-label="On both visits the shortest verified path is 40 metres. The pooled map wrongly gives 24 metres.">
-              <g font-size="16" font-weight="570">
-                <text x="0" y="22" fill="#00695c">Both visits · 40 m</text>
-                <path d="M27 108V50H273V108" stroke="#00695c" stroke-width="5" fill="none"/>
-                <path d="M183 43l9 7-9 7" stroke="#00695c" fill="none" stroke-width="4"/>
-                <path d="M27 108H273" stroke="#a63724" stroke-dasharray="6 5" stroke-width="3"/>
-                <path d="M141 99l18 18m0-18l-18 18" stroke="#a63724" stroke-width="4"/>
-                <circle cx="27" cy="108" r="15"/><circle cx="273" cy="108" r="15"/>
-                <g text-anchor="middle" fill="white"><text x="27" y="114">E</text><text x="273" y="114">P</text></g>
-                <text x="0" y="155" fill="#a63724">Pooled visits · 24 m</text>
-              </g>
-            </svg>
-            <p>Neither visit shows both gates open. Combining visits invents a shortcut and misses a 16 m detour.</p>
+            <h3>3. Recover the turns</h3>
+            <div id="methodTurns"></div>
+            <p>Update the walker’s heading after each turn. The whole sequence must match to earn a point.</p>
           </div>
         </div>
-        <figcaption><span>The station demo uses a supplied layout and gate states. Inferring both from video is the proposed experiment.</span><a href="Scene-study.png?v=map1" download>Figure ↓</a></figcaption>
+        <figcaption><span>Question 5128 · The sketch illustrates the published answer. Building it from video is the proposed work.</span><a href="Scene-study.png?v=vsi1" download>Figure ↓</a></figcaption>
       </figure>
       <details class="fold" id="plans">
-        <summary>What would the model draw, and how would we test it?</summary>
+        <summary>How will I test whether the sketch helps?</summary>
         <div class="more">
-          <p>Before seeing the route question, the model would mark rooms, connections and directions on a partial floor plan. Each passage would point to the frames where it appears. A reviewer would prepare an independent plan without marking the answer.</p>
-          <p>On a single walkthrough, I would score the missing actions in <a href="#benchmarks">Route Plan</a>. Across visits, I would check for blocked passages on the suggested path and compare it with the shortest usable route. Independent distance measurements would let me report the extra walk in metres, as part of my transportation research at TUM.</p>
-        </div>
-      </details>
-      <details class="fold" id="controls">
-        <summary>What if a camera misses a passage?</summary>
-        <div class="more">
-          <p>Hide gate 1 in visit B. The 40 m bypass remains usable. A 24 m route is possible only if the hidden gate is open. The correct answer gives the verified route and acknowledges the uncertainty.</p>
-          <p>Run a shortest path search twice. Allow unknown links for the lower bound and require observed open links for the upper bound. If both distances are finite and equal, the shortest distance is known. <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/paths">Check all 27 station configurations</a></p>
+          <p>Use all 194 local questions for re-evaluation and report the 114 filtered questions separately. Keep the frame selection, answer options and model budget fixed. On a reviewed subset, replace the sketch with an independent plan that shows no route. Count both corrected answers and new errors.</p>
+          <p>Group results by the number of missing turns. Check object placement and heading against the reviewed plans, then correct each separately. A remaining error could also come from interpreting the question. I have already explored the released material, including a ten-question pilot. Fresh recordings would provide a separate test. <a href="https://github.com/jtzach/3D-pedestrian-vision#experiment">Study design</a></p>
         </div>
       </details>
     </section>
-
     <section id="benchmarks" class="chapter">
-      <p class="label">Related benchmark</p>
-      <h2 id="route-plan">Spatial4D-Bench <span aria-hidden="true">· </span>Route Plan</h2>
-      <div class="route-context">
-        <div>
-          <p><a href="https://arxiv.org/html/2601.00092v2#S3.SS3">Wang et al.</a> at Huawei and partner universities give a model a first-person video, a starting point and heading, a destination and incomplete directions through several rooms. For each gap, the model chooses a turn or goes up or down stairs. <a href="https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189">Every action must match in order.</a></p>
-          <p>The benchmark scores the missing actions. I would test whether drawing a floor plan first improves that score. Finding the shortest usable path across <strong>two visits</strong> is a separate experiment.</p>
-        </div>
-        <figure>
-          <table aria-label="Published Route Plan accuracy">
-            <thead><tr><th scope="col">Route Plan</th><th scope="col">Accuracy</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">GPT-5</th><td>32.83%</td></tr>
-              <tr><th scope="row">Best human evaluator</th><td>91.67%</td></tr>
-            </tbody>
-          </table>
-          <figcaption><a href="https://arxiv.org/html/2601.00092v2#S4.T2">Wang et al., Table 2</a>. The authors evaluated humans on a sample. Both scores refer to the original task.</figcaption>
+      <p class="label">Benchmark guide</p>
+      <h2>What does each task measure?</h2>
+      <div id="atlas">
+        <div id="benchList" role="group" aria-label="Choose a benchmark"></div>
+        <figure id="benchFigure" aria-live="polite">
+          <div id="benchVisual"></div>
+          <figcaption>
+            <h3 id="benchTask"></h3><p id="benchCopy"></p>
+            <div class="source"><a href="#benchmarks" id="benchPaper">Paper</a><a href="#benchmarks" id="benchData">Data</a><button type="button" id="benchNext">Next example →</button></div>
+          </figcaption>
         </figure>
       </div>
+      <p class="source atlasLegend">Diagrams illustrate task formats. Counts refer to questions. <a href="Benchmark-guide.png?v=vsi1" download>All diagrams ↓</a></p>
       <details id="step7" class="fold">
-      <summary>Worked example · The turn GPT-5 missed at step 7</summary>
-      <p class="support-note">In Figure 9, the route runs from a hallway to a bathroom. GPT-5 chose right twice. The reference is left at step 7 and right at step 11, so the complete answer scores zero.</p>
+      <summary>Spatial4D-Bench · The turn GPT-5 missed at step 7</summary>
+      <p class="support-note">Wang et al. report <a href="https://arxiv.org/html/2601.00092v2#S4.T2">32.83% for GPT-5</a> on Route Plan. In Figure 9, the route runs from a hallway to a bathroom. GPT-5 chose right twice. The reference is left at step 7 and right at step 11, so the complete answer scores zero.</p>
       <div class="spatial">      <figure class="case-study">
         <div id="turnChart"></div>
         <figcaption>
@@ -183,7 +121,7 @@
             <button type="button" aria-pressed="false" data-step-case="11">Step 11 · Bathroom</button>
           </div>
           <p id="caseNote" aria-live="polite"></p>
-          <div class="source"><a href="https://arxiv.org/html/2601.00092v2#S4.F9">Spatial4D-Bench, Fig. 9</a><button type="button" id="watchProof" aria-haspopup="dialog">Watch example <span>0:25</span></button></div>
+          <div class="source"><a href="https://arxiv.org/html/2601.00092v2#S4.F9">Spatial4D-Bench, Fig. 9</a><a href="figure9/walk.mp4">View excerpt · 0:11</a></div>
         </figcaption>
       </figure><div class="proofInside">
         <div>
@@ -200,21 +138,8 @@
           <div id="remaining" role="status"></div>
         </div>
     </details>
-      <h3 class="data-title">Data for the proposed study</h3>
-      <div class="sources4d">
-        <p><a href="https://waldjohannau.github.io/RIO/">3RScan</a><small>ICCV 2019</small><span>Repeated scans let us match the same physical object across visits.</span></p>
-        <p><a href="https://3dssg.github.io/">3DSSG</a><small>CVPR 2020</small><span>Object attributes let us check how often the same door changes state.</span></p>
-        <p><a href="https://lifelong-robotic-vision.github.io/dataset/scene.html">OpenLORIS</a><small>ICRA 2020</small><span>Repeated robot trajectories offer a way to test viewpoint matching. Pedestrian access requires separate checks.</span></p>
-      </div>
-      <details class="fold" id="more-scans">
-        <summary>Preliminary analysis · 96 scan pairs with changing door labels</summary>
-        <div class="more">
-          <p>I screened 1,556 pairs of training scans across 385 environments. In 394 pairs, at least one matched door had unambiguous open or closed labels on both visits. Of these, 96 pairs from 26 environments showed a change.</p>
-          <p>Only two pairs, both from one environment, showed doors changing in opposite directions. The labels alone cannot tell us whether the doors lie on one path or a person could pass. That is why the pilot needs independent route checks. <a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/paths/scan_counts.py">Reproduce the counts</a></p>
-        </div>
-      </details>
       <details class="fold" id="routes">
-        <summary>Six route planning benchmarks and related lab work</summary>
+        <summary>Published scores and lab connections · Six earlier references</summary>
         <p class="support-note">These tasks evaluate route planning and navigation. The proposed study asks whether every passage on a route was open during the same visit.</p>
       <table class="benches" aria-describedby="benchmarkNotes">
         <caption class="sr">Selected route planning results and related methods at Gradient Spaces Lab</caption>
@@ -284,28 +209,104 @@
       </div>
       </details>
     </section>
+    <section class="chapter" id="armeni">
+      <p class="label">4D scene understanding · Gradient Spaces Lab</p>
+      <h2>Would the same turns still work tomorrow?</h2>
+      <p class="summary">Iro Armeni and Emily Steiner’s <a href="https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring">Stanford CIFE project</a> studies how buildings change during construction. I would film the same junction twice, before and after a temporary desk moves. Can the model update the directions to the desk while keeping the route to a fixed landmark unchanged?</p>
+      <figure id="paired">
+        <h3>At the junction, which way do you turn?</h3>
+        <div class="switch" aria-label="Select a destination" role="group">
+          <button type="button" data-goal="desk">Temporary desk</button>
+          <button type="button" data-goal="lift">Lift</button>
+        </div>
+        <div id="visitPlans"></div>
+        <figcaption id="pairedText" role="status"></figcaption>
+      </figure>
+      <div class="papers">
+        <article>
+          <h3><a href="https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf">3D Scene Graph</a></h3>
+          <small>Iro Armeni et al. · ICCV 2019</small>
+          <p>Armeni and colleagues link rooms, objects and camera views. I would use those links to trace each route decision back to the frames that support it.</p>
+        </article>
+        <article>
+          <h3><a href="https://www.easteine.com/rescene4d/">ReScene4D</a></h3>
+          <small>Emily Steiner et al. · CVPR 2026</small>
+          <p>ReScene4D tracks the same objects across 3D scans. I would test whether correcting the model’s matches across videos also fixes the route it recommends.</p>
+        </article>
+      </div>
+      <p class="studyLink">My contribution from TUM would be to verify the turns on a pedestrian network and measure the extra walking distance when a model misses a closure.</p>
+      <details class="fold" id="station">
+        <summary>Station example · Can a model invent a shortcut?</summary>
+      <div class="context-grid visitGrid">
+        <figure id="cameras">
+          <canvas width="1440" height="800" aria-label="Two simulated camera views of the station passages"></canvas>
+          <div class="switch" role="group" aria-label="Select and replay a simulated visit">
+            <button type="button" data-visit="A" aria-pressed="true">Visit A</button>
+            <button type="button" data-visit="B" aria-pressed="false">Visit B</button>
+            <button type="button" id="motion">Play views</button>
+          </div>
+          <figcaption>Simulated station · The barrier moves between visits.</figcaption>
+        </figure>
+      <figure class="observations" aria-labelledby="stationQuestion">
+        <h3 id="stationQuestion">Could a passenger reach the platform in 24 m?</h3>
+        <div id="visitsIllustration"></div>
+        <div class="switch" role="group" aria-label="Inspect the station on each visit, or change the evidence">
+          <button type="button" data-view="A" aria-pressed="true">Visit A</button>
+          <button type="button" data-view="B" aria-pressed="false">Visit B</button>
+          <button type="button" data-view="pooled" aria-pressed="false">Merge visits</button>
+          <button type="button" data-view="swap" aria-pressed="false">Swap dates</button>
+          <button type="button" data-view="masked" aria-pressed="false">Hide a gate</button>
+        </div>
+        <p id="verdict4d" role="status"></p>
+
+      </figure>
+      </div>
+      </details>
+      <details class="fold" id="controls">
+        <summary>What if a camera misses a passage?</summary>
+        <div class="more">
+          <p>Hide gate 1 in visit B. The 40 m bypass remains usable. A 24 m route is possible only if the hidden gate is open. The correct answer gives the verified route and acknowledges the uncertainty.</p>
+          <p>Run a shortest path search twice. Allow unknown links for the lower bound and require observed open links for the upper bound. If both distances are finite and equal, the shortest distance is known. <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/paths">Check all 27 station configurations</a></p>
+        </div>
+      </details>
+      <details class="fold" id="more-scans">
+        <summary>Preliminary analysis · 96 scan pairs with changing door labels</summary>
+<div>      <h3 class="data-title">Data for the proposed study</h3>
+      <div class="sources4d">
+        <p><a href="https://waldjohannau.github.io/RIO/">3RScan</a><small>ICCV 2019</small><span>Repeated scans let us match the same physical object across visits.</span></p>
+        <p><a href="https://3dssg.github.io/">3DSSG</a><small>CVPR 2020</small><span>Object attributes let us check how often the same door changes state.</span></p>
+        <p><a href="https://lifelong-robotic-vision.github.io/dataset/scene.html">OpenLORIS</a><small>ICRA 2020</small><span>Repeated robot trajectories offer a way to test viewpoint matching. Pedestrian access requires separate checks.</span></p>
+      </div>
+</div>
+        <div class="more">
+          <p>I screened 1,556 pairs of training scans across 385 environments. In 394 pairs, at least one matched door had unambiguous open or closed labels on both visits. Of these, 96 pairs from 26 environments showed a change.</p>
+          <p>Only two pairs, both from one environment, showed doors changing in opposite directions. The labels alone cannot tell us whether the doors lie on one path or a person could pass. That is why the pilot needs independent route checks. <a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/paths/scan_counts.py">Reproduce the counts</a></p>
+        </div>
+      </details>
+    </section>
     <section id="materials" class="chapter">
       <p class="label">Materials</p>
       <h2>Proposal and demonstrations</h2>
       <div class="resources">
-        <div><h3>Research visit proposal</h3><a href="Route-Plan-proposal.pdf?v=map1">PDF · 2 pages</a> <a href="Route-Plan-proposal.docx?v=map1" download>Word</a></div>
-        <div><h3>Three-minute presentation</h3><a href="Route-Plan.mp4?v=map1" download>Video</a> <button type="button" id="narrate" aria-haspopup="dialog">Play silently</button> <a href="route-script.txt?v=map1">Script</a></div>
-        <div><h3>Supplement</h3><a href="examples.html">Spatial examples</a> <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/paths">Route verifier</a></div>
+        <div><h3>Research visit proposal</h3><a href="Route-Plan-proposal.pdf?v=vsi1">PDF · 2 pages</a> <a href="Route-Plan-proposal.docx?v=vsi1" download>Word</a></div>
+        <div><h3>Three-minute presentation</h3><a href="Route-Plan.mp4?v=vsi1" download>Video</a> <button type="button" id="narrate" aria-haspopup="dialog">Play silently</button> <a href="route-script.txt?v=vsi1">Script</a></div>
+        <div><h3>Supplement</h3><a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/BENCHMARKS.md">Sources and counts</a> <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/paths">Route verifier</a></div>
       </div>
       <details class="fold credits"><summary>Media credits and downloads</summary>
-        <div class="more"><p>The station, distances and camera views are simulated. The separate scan analysis uses 3RScan and 3DSSG annotations (Wald et al.). The single-visit excerpt and marked frames are adapted from <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a> (Wang et al.) via <a href="https://roomtour3d.github.io/">RoomTour3D</a> (Han et al.). Frames annotated and excerpted from the <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4">source video</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Synthetic narration generated with Kokoro.</p>
-        <p><a href="Route-Plan-silent.mp4?v=map1" download>Silent video</a> · <a href="route.srt?v=map1" download>Captions</a> · <a href="fonts/OFL.txt">Source Sans 3 license</a></p></div>
+        <div class="more"><p>VSI-Bench question 5128, adapted from Yang et al. (CVPR 2025). The room images and three six-second excerpts come from ARKitScenes video 47331644, Baruch et al. (2021), © 2021 Apple Inc. The landmark sketch was drawn from the published answer. <a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/vsi/README.md">Source and edits</a> · <a href="vsi/LICENSE-ARKitScenes.txt">Apple license</a> · <a href="vsi/LICENSE-Apache-2.0.txt">Apache 2.0</a></p>
+        <p>The station, distances and camera views are simulated. The separate scan analysis uses 3RScan and 3DSSG annotations (Wald et al.). The separate Figure 9 excerpt and marked frames are adapted from <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a> (Wang et al.) via <a href="https://roomtour3d.github.io/">RoomTour3D</a> (Han et al.). Frames annotated and excerpted from the <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4">source video</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Synthetic narration generated with Kokoro.</p>
+        <p><a href="Route-Plan-silent.mp4?v=vsi1" download>Silent video</a> · <a href="route.srt?v=vsi1" download>Captions</a> · <a href="fonts/OFL.txt">Source Sans 3 license</a></p></div>
       </details>
     </section>
   </main>
   <dialog id="guide" aria-labelledby="tourLabel">
     <div class="cinema">
       <div class="cuebar">
-        <span id="tourLabel">4D scenes</span>
+        <span id="tourLabel">VSI-Bench</span>
         <select id="chapters" aria-label="Jump to a chapter"></select>
         <button id="closeTour" type="button" aria-label="Close demo" title="Close demo (Esc)">×</button>
       </div>
-      <section id="stage" aria-label="4D scene understanding for pedestrian routing">
+      <section id="stage" aria-label="From video to floor plan to route">
         <div class="cuecopy">
           <div class="eyebrow" id="sceneTag"></div>
           <h2 id="sceneTitle"></h2>
@@ -321,12 +322,12 @@
           <span id="tourTime">0:00 / 3:00</span>
           <button type="button" id="muteTour" aria-label="Mute narration" aria-pressed="false">Narration</button>
           <button type="button" id="ccTour" aria-label="Captions" aria-pressed="true" title="Toggle captions">CC</button>
-          <a href="route-script.txt?v=map1" download>Script ↓</a>
+          <a href="route-script.txt?v=vsi1" download>Script ↓</a>
         </div>
         <span class="tourStatus" role="status" id="tourMessage"></span>
       </div>
     </div>
-    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=map1"></audio>
+    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=vsi1"></audio>
   </dialog>
   <footer class="wrap"><span>Ioannis Tzachristas · Technical University of Munich</span><a href="#top">Back to top ↑</a></footer>
 </body>

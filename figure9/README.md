@@ -1,6 +1,6 @@
 # Recovering step 7 from the Figure 9 home
 
-[Watch the case](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4?v=map1#t=115.120,140.333) · [See the evidence controls](https://jtzach.github.io/3D-pedestrian-vision/#step7) · [Source walkthrough](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4#t=31,42)
+[Watch the case](https://jtzach.github.io/3D-pedestrian-vision/figure9/walk.mp4) · [See the evidence controls](https://jtzach.github.io/3D-pedestrian-vision/#step7) · [Source walkthrough](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4#t=31,42)
 
 **The guided solver returns left at step 7 and right at step 11.** Both match [Wang et al., Figure 9](https://arxiv.org/html/2601.00092v2#S4.F9). GPT-5 chose right twice. The important distinction is between where a door appears on screen and the direction you must face to enter it.
 
@@ -53,4 +53,4 @@ python figure9/match_fig9.py source.tar path/to/videos
 
 ## Credits
 
-The [walkthrough](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4) comes from Wang et al., [Spatial4D-Bench Route Plan](https://spatial4d-bench.github.io/spatial4d/), via Han et al., [RoomTour3D](https://roomtour3d.github.io/). The [authors’ Route Plan terms](https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L1573-L1580) apply. The excerpt is trimmed to 31–42 seconds and re-encoded. The demos adjust playback speed, freeze frames, add markings, diagrams, captions and optional synthesized narration. The excerpt, frames, annotated media and both adapted demos are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The [walkthrough](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4) comes from Wang et al., [Spatial4D-Bench Route Plan](https://spatial4d-bench.github.io/spatial4d/), via Han et al., [RoomTour3D](https://roomtour3d.github.io/). The [authors’ Route Plan terms](https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L1573-L1580) apply. The excerpt is trimmed to 31–42 seconds and re-encoded. The excerpt, frames and annotated Figure 9 media are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

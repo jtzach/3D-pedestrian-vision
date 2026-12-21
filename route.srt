@@ -1,163 +1,169 @@
 1
-00:00:00,000 --> 00:00:05,325
-Can you get from the station entrance
-to the platform in twenty four metres?
+00:00:00,000 --> 00:00:05,051
+Imagine standing by this radiator,
+facing the large speakers.
 
 2
-00:00:05,708 --> 00:00:12,180
-Here the plan is given. The shortcut crosses
-two gates. The longer route avoids them.
+00:00:05,091 --> 00:00:07,747
+How would you get to the dining table?
 
 3
-00:00:12,364 --> 00:00:18,122
-Could a model sketch a floor plan from
-video and use it to reason about a route?
+00:00:08,112 --> 00:00:12,251
+This is a real route
+question from VSI-Bench.
 
 4
-00:00:18,323 --> 00:00:23,303
-Or would it combine two visits into
-a shortcut that was never open?
+00:00:12,291 --> 00:00:16,793
+The model watches a walkthrough,
+then fills in the missing turns.
 
 5
-00:00:23,676 --> 00:00:27,489
-Here are two simulated views
-from the first visit.
+00:00:16,962 --> 00:00:20,232
+Start at the stool and walk
+straight to the plant.
 
 6
-00:00:27,529 --> 00:00:31,268
-Gate one is open. Gate two is blocked.
+00:00:20,272 --> 00:00:25,528
+The next landmarks are the rug,
+the wicker chair, and finally the table.
 
 7
-00:00:31,452 --> 00:00:34,627
-On the next visit, the barrier has moved.
+00:00:25,697 --> 00:00:30,281
+Each option fills in all three turns,
+starting at the plant.
 
 8
-00:00:34,667 --> 00:00:38,572
-Now gate two is open,
-but gate one is blocked.
+00:00:30,321 --> 00:00:34,214
+Look at the last two.
+They differ by just one turn.
 
 9
-00:00:38,756 --> 00:00:43,154
-A map that remembers every
-opening suggests the shortcut.
+00:00:34,566 --> 00:00:38,276
+I drew this sketch to illustrate
+the published answer.
 
 10
-00:00:43,337 --> 00:00:49,010
-Check each visit separately, and the shortest
-path is forty metres both times.
+00:00:38,316 --> 00:00:44,295
+The research challenge is to infer
+a partial floor plan from the video itself.
 
 11
-00:00:49,050 --> 00:00:52,241
-That is sixteen extra metres of walking.
+00:00:44,464 --> 00:00:47,984
+At the plant, turn left
+and walk onto the rug.
 
 12
-00:00:52,615 --> 00:00:57,839
-Here is a test where all the individual
-observations stay the same.
+00:00:48,153 --> 00:00:51,802
+Now turn right and continue
+to the wicker chair.
 
 13
-00:00:57,879 --> 00:01:01,153
-Swap the visit labels on the second gate.
+00:00:51,971 --> 00:00:55,731
+At the chair, turn left
+to reach the dining table.
 
 14
-00:01:01,193 --> 00:01:05,092
-Now the whole shortcut
-is open on the first visit.
+00:00:55,900 --> 00:00:59,132
+Left, right, left. That's option D.
 
 15
-00:01:05,276 --> 00:01:11,580
-Go back to the original videos and hide
-the barrier at gate one on the second visit.
+00:00:59,172 --> 00:01:02,272
+Only the complete sequence earns credit.
 
 16
-00:01:11,763 --> 00:01:14,764
-We can still verify the longer path.
+00:01:02,624 --> 00:01:08,232
+VSI-Bench includes one hundred
+and ninety-four route questions.
 
 17
-00:01:14,804 --> 00:01:19,148
-But we need another view to know
-whether the shorter one was open.
+00:01:08,272 --> 00:01:14,623
+Seventy-six have one missing turn, eighty
+have two, and thirty-eight have three or more.
 
 18
-00:01:19,521 --> 00:01:24,931
-I would build on Iro Armeni’s work
-on three dimensional scene graphs.
+00:01:14,792 --> 00:01:18,916
+First, ask the model
+to answer directly from video.
 
 19
-00:01:24,971 --> 00:01:31,401
-I would map passages from video and link each
-one to the frames that show when it was open.
+00:01:18,956 --> 00:01:24,661
+Then ask it to sketch the landmarks
+and trace a route, using the same frames.
 
 20
-00:01:31,585 --> 00:01:38,844
-Emily Steiner and colleagues developed ReScene
-4D to track objects across separate scans.
+00:01:24,701 --> 00:01:29,489
+Finally, give it an independently
+checked plan of the same room.
 
 21
-00:01:38,884 --> 00:01:44,036
-Could we match the same passage
-across visits, even when a barrier moves?
+00:01:29,658 --> 00:01:32,879
+Suppose the model gets the last turn wrong.
 
 22
-00:01:44,419 --> 00:01:50,271
-Their joint work on querying construction
-sites raises a practical question.
+00:01:32,919 --> 00:01:38,819
+Does correcting the chair's position fix the
+error, or does it still turn the wrong way?
 
 23
-00:01:50,311 --> 00:01:54,746
-As a building changes,
-which paths can people still use?
+00:01:39,184 --> 00:01:46,104
+I would repeat the comparison on the debiased
+subset of one hundred and fourteen routes.
 
 24
-00:01:55,120 --> 00:01:59,431
-Here is a real walkthrough
-from Spatial 4D Bench.
+00:01:46,456 --> 00:01:52,332
+Spatial4D-Bench extends the challenge
+to routes through several rooms.
 
 25
-00:01:59,615 --> 00:02:05,644
-For this example, I chose two landmarks.
-A separate model marked their edges.
+00:01:52,501 --> 00:02:01,149
+Clinical3D-Bench asks for missing turns along
+shortest walkable paths in simulated hospital rooms.
 
 26
-00:02:05,828 --> 00:02:09,132
-The two openings face almost the same way.
+00:02:01,501 --> 00:02:09,390
+Iro Armeni’s work on three dimensional scene
+graphs connects objects, rooms and camera views.
 
 27
-00:02:09,172 --> 00:02:13,767
-After a right turn, a left turn
-lines us up with the bedroom.
+00:02:09,559 --> 00:02:16,048
+In ReScene4D, Emily Steiner and colleagues
+track objects across separate scans.
 
 28
-00:02:13,807 --> 00:02:19,959
-The guided solver gets this turn right.
-This tests geometry within one visit.
+00:02:16,088 --> 00:02:22,222
+Could we recognize the same passages across
+visits and see which turns have changed?
 
 29
-00:02:20,333 --> 00:02:25,908
-Before the visit, I would prepare
-a working draft and a recording protocol.
+00:02:22,587 --> 00:02:27,993
+In this simulated station,
+a different gate is blocked on each visit.
 
 30
-00:02:26,092 --> 00:02:32,767
-I would aim to film ten indoor routes twice
-and independently check distances and closures.
+00:02:28,033 --> 00:02:32,965
+Combine the two days,
+and a shortcut appears that was never open.
 
 31
-00:02:32,951 --> 00:02:40,249
-I would compare direct video answers, a floor
-plan inferred from video, and a verified plan.
+00:02:33,316 --> 00:02:36,744
+I have already piloted ten route questions.
 
 32
-00:02:40,433 --> 00:02:46,736
-How often does a model recommend a blocked
-path? How far off is its walking distance?
+00:02:36,784 --> 00:02:42,064
+Before the visit, I would prepare
+a working draft and check the first plans.
 
 33
-00:02:47,119 --> 00:02:51,677
-That is the link
-to my transportation research at TUM.
+00:02:42,233 --> 00:02:48,870
+Over four weeks, I would compare the methods
+on the same routes and inspect changed answers.
 
 34
-00:02:51,717 --> 00:02:58,960
-A mistake in how a model remembers a building
-becomes a measurable error in a pedestrian’s journey.
+00:02:48,910 --> 00:02:52,896
+How many routes improve?
+How many new errors appear?
+
+35
+00:02:53,261 --> 00:02:58,960
+My goal is to explain when drawing
+a map helps, and why a turn goes wrong.

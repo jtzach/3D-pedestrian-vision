@@ -1,62 +1,61 @@
-4D scene understanding for pedestrian routing
+From video to floor plan to route
 Ioannis Tzachristas  ·  Technical University of Munich
 
 https://jtzach.github.io/3D-pedestrian-vision/
 
-A station across visits
+The route question
 
-0:00  Can you get from the station entrance to the platform in twenty four metres?
-0:05  Here the plan is given. The shortcut crosses two gates. The longer route avoids them.
-0:12  Could a model sketch a floor plan from video and use it to reason about a route?
-0:18  Or would it combine two visits into a shortcut that was never open?
+0:00  Imagine standing by this radiator, facing the large speakers.
+0:05  How would you get to the dining table?
+0:08  This is a real route question from VSI-Bench.
+0:12  The model watches a walkthrough, then fills in the missing turns.
+0:16  Start at the stool and walk straight to the plant.
+0:20  The next landmarks are the rug, the wicker chair, and finally the table.
+0:25  Each option fills in all three turns, starting at the plant.
+0:30  Look at the last two. They differ by just one turn.
 
-What the cameras saw
+Three missing turns
 
-0:23  Here are two simulated views from the first visit.
-0:27  Gate one is open. Gate two is blocked.
-0:31  On the next visit, the barrier has moved.
-0:34  Now gate two is open, but gate one is blocked.
-0:38  A map that remembers every opening suggests the shortcut.
-0:43  Check each visit separately, and the shortest path is forty metres both times.
-0:49  That is sixteen extra metres of walking.
+0:34  I drew this sketch to illustrate the published answer.
+0:38  The research challenge is to infer a partial floor plan from the video itself.
+0:44  At the plant, turn left and walk onto the rug.
+0:48  Now turn right and continue to the wicker chair.
+0:51  At the chair, turn left to reach the dining table.
+0:55  Left, right, left. That's option D.
+0:59  Only the complete sequence earns credit.
 
-Changing the evidence
+Testing the map
 
-0:52  Here is a test where all the individual observations stay the same.
-0:57  Swap the visit labels on the second gate.
-1:01  Now the whole shortcut is open on the first visit.
-1:05  Go back to the original videos and hide the barrier at gate one on the second visit.
-1:11  We can still verify the longer path.
-1:14  But we need another view to know whether the shorter one was open.
+1:02  VSI-Bench includes one hundred and ninety-four route questions.
+1:08  Seventy-six have one missing turn, eighty have two, and thirty-eight have three or more.
+1:14  First, ask the model to answer directly from video.
+1:18  Then ask it to sketch the landmarks and trace a route, using the same frames.
+1:24  Finally, give it an independently checked plan of the same room.
+1:29  Suppose the model gets the last turn wrong.
+1:32  Does correcting the chair's position fix the error, or does it still turn the wrong way?
+1:39  I would repeat the comparison on the debiased subset of one hundred and fourteen routes.
+
+Related benchmarks
+
+1:46  Spatial4D-Bench extends the challenge to routes through several rooms.
+1:52  Clinical3D-Bench asks for missing turns along shortest walkable paths in simulated hospital rooms.
 
 Why Gradient Spaces
 
-1:19  I would build on Iro Armeni’s work on three dimensional scene graphs.
-1:24  I would map passages from video and link each one to the frames that show when it was open.
-1:31  Emily Steiner and colleagues developed ReScene 4D to track objects across separate scans.
-1:38  Could we match the same passage across visits, even when a barrier moves?
-1:44  Their joint work on querying construction sites raises a practical question.
-1:50  As a building changes, which paths can people still use?
+2:01  Iro Armeni’s work on three dimensional scene graphs connects objects, rooms and camera views.
+2:09  In ReScene4D, Emily Steiner and colleagues track objects across separate scans.
+2:16  Could we recognize the same passages across visits and see which turns have changed?
+2:22  In this simulated station, a different gate is blocked on each visit.
+2:28  Combine the two days, and a shortcut appears that was never open.
 
-From video to a path
+The visit
 
-1:55  Here is a real walkthrough from Spatial 4D Bench.
-1:59  For this example, I chose two landmarks. A separate model marked their edges.
-2:05  The two openings face almost the same way.
-2:09  After a right turn, a left turn lines us up with the bedroom.
-2:13  The guided solver gets this turn right. This tests geometry within one visit.
-
-A four week pilot
-
-2:20  Before the visit, I would prepare a working draft and a recording protocol.
-2:26  I would aim to film ten indoor routes twice and independently check distances and closures.
-2:32  I would compare direct video answers, a floor plan inferred from video, and a verified plan.
-2:40  How often does a model recommend a blocked path? How far off is its walking distance?
-2:47  That is the link to my transportation research at TUM.
-2:51  A mistake in how a model remembers a building becomes a measurable error in a pedestrian’s journey.
+2:33  I have already piloted ten route questions.
+2:36  Before the visit, I would prepare a working draft and check the first plans.
+2:42  Over four weeks, I would compare the methods on the same routes and inspect changed answers.
+2:48  How many routes improve? How many new errors appear?
+2:53  My goal is to explain when drawing a map helps, and why a turn goes wrong.
 
 3:00  End
 
-Walkthrough and marked frames adapted from Spatial4D-Bench, Fig. 9 (Wang et al.), via RoomTour3D (Han et al.).
-https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4
-Adapted demo, CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
+ARKitScenes © 2021 Apple Inc. · via VSI-Bench (Yang et al., CVPR 2025). Selected frames, scene 47331644. Question 5128 adapted for the demo.

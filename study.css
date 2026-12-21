@@ -293,3 +293,94 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;justi
 @media(max-width:365px){
   .observations .switch button{font-size:11.6px}
 }
+
+/* VSI-Bench worked example */
+[hidden]{display:none!important}
+#overview{grid-template-columns:45% 50%;padding:44px 0}
+#overview .intro a{font-weight:620}
+#overview .lead h1{font-size:clamp(39px,5vw,57px)}
+.quiz{line-height:1.35}
+.quiz .label{margin-bottom:5px}
+.quiz h3{font-size:23px;margin-bottom:8px;line-height:1.16}
+#quizFrame,#questionView,#benchVisual{width:100%;aspect-ratio:720/400}
+#questionView svg,#benchVisual svg{display:block;width:100%;height:auto}
+.quiz .switch{justify-content:space-between;margin:0;gap:6px;border-bottom:1px solid var(--line)}
+.quiz .switch button{font-size:15px;line-height:1.4;padding-bottom:7px}
+.quiz .prompt{font-size:16px;margin:12px 0}
+#movieView{display:grid;grid-template-columns:45% 1fr;gap:5%;align-items:center;width:100%;height:100%;position:absolute;inset:0;background:#f6f5f2}
+#quizFrame{position:relative}
+#roomVideo{width:100%;height:100%;object-fit:contain;min-height:0;background:#171c1b}
+#movieView>div{padding-right:10%;font-size:15px}
+#movieView small{display:block;margin:3px 0 15px}
+#movieView strong{font-size:20px;line-height:1.1}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.choices button{font-weight:540;border:1px solid #d5d7d2;border-radius:4px;padding:8px 10px;text-align:left;font-size:16px;line-height:1.22}
+.choices b{margin-right:12px;font-weight:720}
+.choices button:hover{border-color:var(--blue)}
+.choices button[aria-pressed=true]{background:#f9eee8;color:#963415;border-color:#ad411d}
+.choices button.key{background:#e5efeb;color:#005947;border-color:#00695b}
+#quizResult{margin:11px 0 0;font-size:14px}
+#resetQuiz,#benchNext{color:var(--blue);font-weight:620;font-size:15px}
+#resetQuiz{margin-top:5px}
+#atlas{display:grid;align-items:start;grid-template-columns:44% 51%;gap:5%;margin-top:30px}
+#benchList{border-top:1px solid var(--line)}
+#benchList button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:7px;border-bottom:1px solid var(--line);padding:11px 10px;font-weight:650;font-size:17px;line-height:1.3}
+#benchList button small{color:var(--sub);font-weight:450;font-size:14px;text-align:right}
+#benchList button[aria-pressed=true]{background:#f7f5f2;box-shadow:inset 3px 0 var(--blue);color:var(--blue)}
+#benchList button:nth-child(8){margin-top:15px;border-top:1px solid var(--line)}
+#benchSelect{display:none}
+#benchFigure h3{font-size:23px;margin:15px 0 9px}
+#benchFigure p{min-height:5.7em;font-size:16.5px;line-height:1.42}
+#benchFigure .source{margin-top:10px;justify-content:flex-start;gap:16px}
+#benchNext{margin-left:auto}
+.atlasLegend{margin:20px 0 25px}
+.visitGrid{margin-top:30px;grid-template-columns:1fr 1.08fr;gap:4%}
+.visitGrid .switch{flex-wrap:wrap}
+.visitGrid .switch button{font-size:14.5px}
+.visitGrid #verdict4d{font-size:16px}
+.studyLink{margin:24px 0}
+#armeni .data-title{margin:10px 0}
+#armeni .sources4d{margin-bottom:15px}
+#armeni .sources4d p{font-size:16px}
+#armeni .papers{margin-top:22px}
+@media(min-width:761px) and (max-width:980px){
+  #benchList button{padding:10px 7px;font-size:15px;line-height:1.25}
+  #benchList button small{font-size:12px}
+  .choices button{font-size:15px;padding:9px 5px}
+  .choices b{margin-right:4px}
+  #overview .lead h1{font-size:4.9vw}
+  .visitGrid{display:grid;align-items:start}
+  .visitGrid .observations .switch{gap:4px 8px;justify-content:flex-start}
+  .visitGrid .switch button{font-size:13px}
+  #cameras{margin-top:0}
+}
+@media(max-width:760px){
+  #overview{padding:30px 0}
+  #overview .lead h1{font-size:clamp(36px,10.6vw,51px)}
+  #overview .lead h1 br{display:none}
+  .quiz{margin:30px auto 0;max-width:510px}
+  #atlas{display:block;margin-top:12px}
+  #benchList{display:none}
+  #benchSelect{display:block;font:600 16px "Source Sans 3",sans-serif;width:100%;border:1px solid #b1b5b1;color:var(--ink);background:white;border-radius:3px;margin:0 0 17px;padding:10px 7px}
+  #benchFigure p{min-height:0}
+  .visitGrid{display:block}
+  #benchFigure .source{gap:6px 12px}
+  .quiz h3{font-size:21px}
+}
+@media(max-width:455px){
+  .choices button{font-size:clamp(12.5px,3.8vw,16px);padding:10px 4px;letter-spacing:-.02em}
+  .choices b{margin-right:4px}
+  .quiz .switch button{font-size:14px}
+  #movieView>div{font-size:12px;padding-right:6%}
+  #movieView strong{font-size:16px}
+  #movieView small{margin-bottom:5px}
+  #vLabel{font-size:10px}
+  .visitGrid .observations .switch button{font-size:clamp(11.5px,3.45vw,14px)}
+}
+#paired{margin-top:25px;border-top:1px solid var(--line);padding-top:23px}
+#paired h3{font-size:23px}
+#visitPlans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;margin:12px 0}
+#visitPlans svg{width:100%;height:auto}
+#paired figcaption{font-size:17px}
+#station .visitGrid{margin-bottom:20px}
+@media(max-width:580px){#visitPlans{display:block}#visitPlans svg{display:block;margin:10px auto;max-width:430px}}

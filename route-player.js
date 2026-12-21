@@ -14,30 +14,93 @@
   const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
   const svg=(content,alt)=>'<svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="'+alt+'">'+content+'</svg>';
   const pin=(x,y,label,c=blue)=>dot(x,y,24,c)+word(x,y+9,label,25,white);
-  const {plan,drawViews}=window.SceneViews;
+  const {plan}=window.SceneViews;
   const labels={
-    intro:['4D scene understanding for pedestrian routing','Ioannis Tzachristas · Technical University of Munich'],
-    network:['Two paths','This simulated station has a supplied floor plan. The shortcut crosses both gates.'],
-    question:['From video to a floor plan','Can we tell which passages were open at the same time?'],
-    visitA:['Visit A','Simulated views of two passages on the same day. The second gate blocks the shortcut.'],
-    visitB:['Visit B','The same passages on another day. The first gate now blocks the shortcut.'],
-    pool:['A false shortcut','The 24 m route combines gate 1 from A with gate 2 from B.'],
-    route:['40 m on both visits','Each visit rules out the shortcut for a different reason.'],
-    flip:['A controlled test','Keep the observations. Change which ones occurred together.'],
-    hidden:['Incomplete footage','Visit B · Hide the view of gate 1. Its status is now unknown.'],
-    bounds:['What can we verify?','The bypass is open. The shortest distance could be 24 m or 40 m.'],
-    graph:['3D Scene Graph','Iro Armeni et al. · ICCV 2019. Link each passage on the plan to the frames that show it.'],
-    identity:['ReScene4D','Emily Steiner et al. · CVPR 2026. Associate objects across repeated 3D scans.'],
-    project:['Changing buildings','Iro Armeni and Emily Steiner · Stanford CIFE project on construction progress.'],
-    footage:['Spatial4D-Bench · Route Plan','Watch one walkthrough. Fill in the missing moves on a route through several rooms.'],
-    edges:['Measuring a turn','I selected the landmarks after seeing the solution. A separate model marked their edges.'],
-    solve:['Facing the bedroom','The two estimated headings differ by about 1.4 degrees.'],
-    pilot:['Four weeks','A pilot study on repeated videos of pedestrian paths.'],
-    field:['Ten paths, two visits','Proposed collection at sites with permission. Record each layout while it is stable.'],
-    methods:['Does a floor plan help?','Use the same video and route question. Change which plan the model can use.'],
-    metrics:['What to measure','Score each visit separately and report results by location.'],
-    close:['From vision to transport','How does a mistake about the scene affect a passenger’s walk?']
-  };
+  "intro": [
+    "From video to floor plan to route",
+    "Ioannis Tzachristas · Technical University of Munich"
+  ],
+  "task": [
+    "VSI-Bench",
+    "Route Plan · Question 5128. All three views come from one ARKitScenes video."
+  ],
+  "landmarks": [
+    "Follow the landmarks",
+    "Start at the stool, facing the speakers. Turn at the plant, on the rug and at the chair."
+  ],
+  "choices": [
+    "Which turns are missing?",
+    "Choose one row for the entire walk. “Back” means turn around."
+  ],
+  "plan": [
+    "A partial floor plan",
+    "This hand-drawn example follows the answer key. Distances are schematic."
+  ],
+  "first": [
+    "1. At the plant",
+    "Face the speakers. The rug is to your left."
+  ],
+  "second": [
+    "2. On the rug",
+    "Your heading has changed. Turn right towards the wicker chair."
+  ],
+  "third": [
+    "3. At the chair",
+    "Turn left to reach the table."
+  ],
+  "answer": [
+    "The complete route",
+    "VSI-Bench scores the selected sequence as a single answer."
+  ],
+  "counts": [
+    "194 routes",
+    "Group questions by the number of turns the model must supply."
+  ],
+  "methods": [
+    "Does a plan help?",
+    "Keep the video frames and route question fixed. Compare three ways of answering."
+  ],
+  "errors": [
+    "Where did it go wrong?",
+    "An illustrative error. Option C agrees with D until the final turn."
+  ],
+  "filtered": [
+    "VSI-Bench-Debiased",
+    "A filtered subset of the same questions. Report its accuracy separately."
+  ],
+  "spatial": [
+    "Spatial4D-Bench",
+    "Route Plan · Fill in the missing actions through several rooms. Schematic example."
+  ],
+  "clinical": [
+    "Clinical3D-Bench",
+    "Route Plan · Find the turns on a shortest path around obstacles. Schematic example."
+  ],
+  "graph": [
+    "3D Scene Graph",
+    "Iro Armeni et al. · ICCV 2019. Link the objects on the plan to the frames where they appear."
+  ],
+  "identity": [
+    "ReScene4D",
+    "Emily Steiner et al. · CVPR 2026. Can we match the same landmarks in videos taken on different days?"
+  ],
+  "station": [
+    "A route across visits",
+    "The short path requires both gates to be open together. The station is simulated."
+  ],
+  "pilot": [
+    "A four-week visit",
+    "I would bring a working draft and a prototype to the group."
+  ],
+  "metrics": [
+    "What to measure",
+    "Score the complete answer and review the errors that change when we supply a plan."
+  ],
+  "close": [
+    "What changed the answer?",
+    "Could a more accurate floor plan prevent a wrong turn?"
+  ]
+};
   function outline(items){
     let a='';
     items.forEach(([h,d],i)=>{
@@ -79,39 +142,6 @@
       (first?'Glass door and bedroom entrance viewed from the kitchen':'Picture above the bed, lamp and bathroom doorway')+
       '"><svg viewBox="0 0 640 360" aria-hidden="true">'+layers+'</svg></div>';
   }
-  function stagePhoto(step,lines){
-    return '<div class="still">'+evidenceFrame(step,lines)+'</div>';
-  }
-  function compareDirections(mode){
-    // Both openings are seen from the kitchen. Their near-parallel faces
-    // define the original forward axis. Locations are schematic.
-    const color=mode===2?green:mode===1?rust:blue;
-    let a=panel(8,10,704,380)+panel(25,27,670,111,'#e6effc',12)
-      +word(190,71,'Glass door',25,ink,650)+word(517,71,'Bedroom',25,ink,650)
-      +path('M26 139 H128 M250 139 H454 M579 139 H694',ink,9)
-      +path('M130 139 H248','#7898b5',4,'9 8')+path('M455 138 L471 97','#7898b5',5)
-      +path('M190 292 V206 H516',blue,10)
-      +dot(190,293,11,ink)+path('M174 253 L190 236 L206 253 M361 190 L378 206 L361 222',blue,7)
-      +word(342,177,'6  ·  Right',22,blue,700)+dot(516,206,11,color)
-      +word(189,336,'5  ·  Approach',22,sub,600);
-    if(mode===0){
-      a+=path('M516 108 V303',blue,5,'9 11')+pin(516,206,'?',blue)+word(516,343,'7  ·  Which turn?',24,blue,650);
-    }else{
-      const wrong=mode===1;
-      a+=path(wrong?'M516 206 V293 M498 275 L516 293 L534 275':'M516 206 V98 M498 116 L516 98 L534 116',color,10)
-        +word(513,340,wrong?'7  ·  Right → kitchen':'7  ·  Left → bedroom',24,color,700);
-    }
-    return svg(a,'Heading diagram. Step six turns right. A second right points back. A left restores the original heading.');
-  }
-  function finalAnswer(){
-    const pair=observed.answer;
-    const row=(y,title,chars)=>word(33,y+10,title,26,ink,650,'start')+
-      [...chars].map((c,i)=>panel(243+i*229,y-42,208,85,c===pair[i]?'#ddf5ec':'#ffebe5',12)+
-        word(347+i*229,y+11,action[c],32,c===pair[i]?green:rust,700)).join('');
-    return svg(panel(7,11,706,380)+word(347,66,'Step 7',25,sub)+word(576,66,'Step 11',25,sub)+
-      row(134,'GPT-5','BB')+row(237,'Solver',pair)+word(360,349,'Figure 9 reference   ·   Left, then right',24,ink,600),
-      'GPT-5 chose right twice. The solver gets both turns correct using the supplied landmarks.');
-  }
   function table(){
     const hide7=!$('use7').checked,hide11=!$('use11').checked,reverse=$('reverse6').checked;
     // The pair of wall observations constrain different steps independently.
@@ -137,20 +167,10 @@
   }
   for(const button of caseButtons)button.onclick=()=>caseStudy(+button.dataset.stepCase);
   caseStudy(7);
-  let last=-1, scene='', start=0, clip, raf=0, clipEnd=0, stopAt=length;
-  function showExcerpt(index){
-    clipEnd=cues[index+1].at;
-    if(!clip){
-      clip=document.createElement('video');
-      clip.muted=true;clip.playsInline=true;clip.preload='auto';
-      clip.dataset.proof='local';
-      clip.setAttribute('aria-label','Spatial4D-Bench Figure 9 home. Kitchen to bedroom and bath.');
-      clip.src='figure9/walk.mp4';
-    }
-    clip.poster='figure9/'+(scene==='footage'?marks.frame1:marks.frame2)+'.png';
-    screen.replaceChildren(clip);
-  }
+  let last=-1, raf=0;
   function show(c,index){
+
+    const V=window.VSI;
     const s=c.scene, k=index-cues.findIndex(x=>x.scene===s);
     const ch=chapters.findLastIndex(d=>d.at<=c.at);
     picker.selectedIndex=ch;
@@ -159,45 +179,31 @@
     label(...labels[s]);
     stage.dataset.scene=s;
     captions.textContent=c.text;
-    if(scene!==s){
-      scene=s;
-      start=cues[index-k].at;
-    }
-    if(s==='footage'){showExcerpt(index);return;}
     let content;
     switch(s){
-      case 'intro':case 'network':content=plan();break;
-      case 'question':
-        if(k)label('Was the shortcut ever open?','A route can look possible if we combine different visits.');
-        content=k?plan('pooled'):plan();break;
-      case 'visitA':case 'visitB':
-        content='<canvas width="1440" height="800" aria-label="Two simulated camera views of the station gates."></canvas>';break;
-      case 'pool':content=plan('pooled');break;
-      case 'route':
-        if(k)label('16 m farther','The 40 m bypass adds two 8 m sections to the walk. Visit B is shown here.');
-        content=k?plan('B'):matrix();break;
-      case 'flip':
-        if(k)label('Swap gate 2','In this control, both gates are open during visit A. Both are blocked during visit B.');
-        content=k===2?plan('swap'):matrix(k===1);break;
-      case 'hidden':case 'bounds':content=plan('masked');break;
-      case 'graph':content=k?matrix(false,true):plan('A');break;
-      case 'identity':
-        if(k)label('From scans to video','Replace the model’s object matches with verified identities. Which route errors disappear?');
-        content=matrix(false,true);break;
-      case 'project':
-        content=outline([['Construction progress','Which parts of a site changed between visits?'],['Video evidence','Which frames show the change?'],['Pedestrian access','Could someone still take the same path?']]);break;
-      case 'edges':content=stagePhoto(7,true);break;
-      case 'solve':
-        if(k===1)label('Right, then left','The left turn at step 7 restores the heading before step 6.');
-        if(k===2)label('One wrong turn','Every missing action must match. Wang et al. report 32.83% for GPT-5 on Route Plan. This is one guided example.');
-        content=k===2?finalAnswer():compareDirections(k===1?2:0);break;
-      case 'pilot':content=outline([['Before arrival','Working draft, prototype and protocol'],['Weeks 1–2','Record paired walks and check the labels'],['Weeks 3–4','Compare methods and analyse errors']]);break;
-      case 'field':content=outline([['20 short videos','Two visits per origin and destination pair'],['Reference network','Measure the length of each link separately'],['Passage status','Check each link against a site record']]);break;
-      case 'methods':content=outline([['Video alone','Answer the route question directly'],['Video + inferred plan','Sketch the layout before choosing a route'],['Video + verified plan','Check which route errors remain']]);break;
-      case 'metrics':content=outline([['Route accuracy','Is the selected path feasible and shortest?'],['False openings','How often does it use a blocked passage?'],['Detour error and coverage','Report metres and the share answered']]);break;
-      case 'close':
-        if(k)label('A 16 m detour','In this station, a passenger must walk 40 m on either visit. The pooled map predicts 24 m.');
-        content=k?plan('A'):matrix();break;
+      case 'intro':content=V.photos(undefined,k?2:0);break;
+      case 'task':content=k?V.options():V.photos(['plant','chair','table']);break;
+      case 'landmarks':content=k?V.photos(['plant','chair','table'],1):V.photos(['start','plant','chair'],1);break;
+      case 'choices':content=V.options(k?'compare':'');break;
+      case 'plan':content=V.sketch(0,'',!k);break;
+      case 'first':case 'second':case 'third':content=V.sketch(['first','second','third'].indexOf(s)+1);break;
+      case 'answer':label(k?'One answer per route':'D · Left, right, left',labels.answer[1]);content=k?V.options('solution'):V.sketch();break;
+      case 'counts':content=V.counts();break;
+      case 'methods':
+        content=k===0?V.photos():k===1?V.sketch(0):V.sketch(0,'',true);
+        label(['Video alone','Video + inferred plan','Video + verified plan'][k],['Answer directly from the walkthrough.','The model would place the landmarks before answering. The sketch here is illustrative.','Provide an independently checked layout with no route drawn.'][k]);break;
+      case 'errors':content=V.sketch(3,'C');break;
+      case 'filtered':content=V.counts(true);break;
+      case 'spatial':content=V.spatial();break;
+      case 'clinical':content=V.clinical();break;
+      case 'graph':content=V.photos(undefined,1);break;
+      case 'identity':content=k?plan('B'):plan('A');break;
+      case 'station':
+        if(k)label('A false shortcut','Mixing two visits invents a 24 m route. Both visits actually required 40 m.');
+        content=k?plan('pooled'):matrix();break;
+      case 'pilot':content=outline([['Pilot','Ten previously inspected questions'],['Before arrival','Prototype and reviewed floor plans'],['At Stanford','Study the turns that change across visits']]);break;
+      case 'metrics':content=outline([['Complete sequence','One correct choice per question'],['Paired answers','Count both fixes and new errors'],['New recordings','Verify changing routes across visits']]);break;
+      case 'close':content=V.sketch();break;
     }
     screen.innerHTML=content;
   }
@@ -205,17 +211,6 @@
     const t=Math.max(0,Math.min(length,seconds||0));
     const i=Math.max(0,cues.findLastIndex(c=>c.at<=t+.001));
     if(i!==last){show(cues[i],i);last=i;}
-    if(scene==='visitA'||scene==='visitB'){
-      const end=cues.find(c=>c.at>start && c.scene!==scene).at;
-      drawViews(screen.firstElementChild,scene.slice(-1),(t-start)/(end-start));
-    }
-    if(clip?.isConnected){
-      const fraction=Math.min(1,Math.max(0,(t-start)/(clipEnd-start)));
-      const from=scene==='footage'?31:marks.frame1/12;
-      const to=(scene==='footage'?marks.frame1:marks.frame2)/12;
-      const position=Math.round((from-31+fraction*(to-from))*12)/12;
-      if(Math.abs(clip.currentTime-position)>.025 && (exporting||!clip.seeking||track.paused))clip.currentTime=position;
-    }
     seek.value=t;
     seek.setAttribute('aria-valuetext',time(t)+' of 3:00');
     $('tourTime').textContent=time(t)+' / 3:00';
@@ -235,10 +230,6 @@
   }
   function update(){
     if(!box.open)return;
-    if(stopAt<length && track.currentTime>=stopAt-.075){
-      stopAt=length;
-      track.pause();
-    }
     display(track.currentTime);
     if(!track.paused&&!track.ended)raf=requestAnimationFrame(update);
   }
@@ -261,21 +252,20 @@
       playing();
     });
   }
-  function begin(silent,offset=0){
-    last=-1;scene='';
+  function begin(silent){
+    last=-1;
+    document.getElementById('roomVideo')?.pause();
     box.showModal();
     setMute(silent);setCC(true);
-    stopAt=offset?cues.find(c=>c.scene==='pilot').at:length;
-    go(offset);run();play.focus({preventScroll:true});
+    go(0);run();play.focus({preventScroll:true});
   }
   $('tour').onclick=()=>begin(false);
-  $('watchProof').onclick=()=>begin(false,cues.find(c=>c.scene==='footage').at);
   $('narrate').onclick=()=>begin(true);
   play.onclick=()=>track.paused?run():track.pause();
   $('muteTour').onclick=()=>setMute(!track.muted);
   $('ccTour').onclick=()=>setCC(captions.hidden);
-  seek.oninput=()=>{stopAt=length;go(+seek.value);};
-  picker.onchange=()=>{stopAt=length;go(+picker.value);};
+  seek.oninput=()=>{go(+seek.value);};
+  picker.onchange=()=>{go(+picker.value);};
   function stop(){
     track.pause();
     cancelAnimationFrame(raf);

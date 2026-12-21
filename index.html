@@ -8,12 +8,12 @@
   <link rel="icon" type="image/svg+xml" href="route.svg">
   <link rel="preload" href="fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="route-player.css?v=path1">
-  <link rel="stylesheet" href="study.css?v=path2">
+  <link rel="stylesheet" href="study.css?v=path3">
   <script defer src="scene-views.js?v=path1"></script>
   <script defer src="figure9/trace.js?v=path1"></script>
   <script defer src="route-cues.js?v=path1"></script>
   <script defer src="route-player.js?v=path2"></script>
-  <script defer src="navigation.js?v=path1"></script>
+  <script defer src="navigation.js?v=path3"></script>
 </head>
 <body id="top">
   <header>
@@ -24,7 +24,6 @@
         <a href="#overview" aria-current="location">Overview</a>
         <a href="#armeni">Research</a>
         <a href="#architecture">Method</a>
-        <a href="#study">Study design</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="#materials">Materials</a>
       </div>
@@ -140,25 +139,6 @@
         <div class="more">
           <p>Hide gate 1 in visit B. The 40 m bypass remains usable. A 24 m route is possible only if the hidden gate is open. The correct answer gives the verified route and acknowledges the uncertainty.</p>
           <p>Run a shortest path search twice. Allow unknown links for the lower bound and require observed open links for the upper bound. If both distances are finite and equal, the shortest distance is known. <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/paths">Check all 27 station configurations</a></p>
-        </div>
-      </details>
-    </section>
-
-    <section class="chapter" id="study">
-      <p class="label">Four-week research visit</p>
-      <h2>Can a model detect a false shortcut?</h2>
-      <p class="summary">The primary test is whether the model identifies the shortest feasible path for each visit. For my transportation research at TUM, the same test measures lost pedestrian access and extra walking distance.</p>
-      <dl class="schedule">
-        <dt>Before arrival</dt><dd>Prepare a working draft, a prototype and a recording protocol. Define the paths, pedestrian profile and passability criteria in advance.</dd>
-        <dt>Weeks 1–2</dt><dd>Aim to film ten indoor origin–destination pairs twice at permitted sites. Check link distances and closures independently. Exclude clips where conditions change during a visit.</dd>
-        <dt>Weeks 3–4</dt><dd>Compare direct video answers from GPT-6.3 Astra, a pooled map and a graph for each visit. Measure route accuracy, false openings, detour error in metres and the share answered.</dd>
-      </dl>
-      <details class="fold" id="protocol">
-        <summary>How to separate visual errors from reasoning errors</summary>
-        <div class="more">
-          <p>First use reviewed passage identities and states. Swap the visit labels for gate 2 alone. The shortcut now exists in A, although a model that pools observations sees exactly the same facts. Score the pair only when both cases are correct.</p>
-          <p>Then use predictions from the videos. Correct object matches and passage states separately and count which route errors disappear. Evaluate missing evidence by hiding decisive views. Record exclusions and report results by location.</p>
-          <p>The pilot covers the filmed visits. It cannot establish what happened between recordings. <a href="https://github.com/jtzach/3D-pedestrian-vision#experiment">Full protocol</a></p>
         </div>
       </details>
     </section>

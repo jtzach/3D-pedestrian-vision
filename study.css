@@ -74,11 +74,6 @@ details[open] summary:after{content:"−"}
 #diagram figcaption{border-top:1px solid var(--line);padding-top:10px;font-size:14px;justify-content:space-between;gap:20px}
 #diagram figcaption a{white-space:nowrap}
 .reading{max-width:90ch}
-.schedule{margin:26px 0 8px;display:grid;grid-template-columns:18% 1fr}
-dt,dd{padding:12px 0;border-top:1px solid var(--line)}
-dt{font-weight:650}
-#study .fold{border-top:0}
-#study{padding-bottom:38px}
 .benches{border-collapse:collapse;line-height:1.28;font-size:15.5px;table-layout:fixed;width:100%;font-variant-numeric:tabular-nums;color:var(--ink);margin:27px 0 15px}
 .benches th,.benches td{border-bottom:1px solid #e1e2de;text-align:left;vertical-align:middle;padding:13px 8px;font-weight:400}
 .benches .number{text-align:right}
@@ -144,7 +139,6 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;justi
   .benches tbody small{display:inline;margin-left:8px}
   .resources{grid-template-columns:1fr;gap:14px}
   .resources h3{margin-bottom:3px}
-  .schedule{grid-template-columns:23% 1fr}
   .links{gap:8px 14px}
   .source,.source #watchProof{font-size:14px}
   .switch{gap:12px}
@@ -173,11 +167,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;justi
   .panel svg{width:min(100%,320px);margin:12px auto}
   .panel p{max-width:45ch}
   #diagram figcaption{align-items:flex-start}
-  .schedule{display:block}
-  .schedule dd{border-top:none;padding-top:0}
-  .schedule dt{padding-bottom:4px}
   .proofInside{grid-template-columns:1fr}
-  #study{padding-bottom:24px}
   .experiment{padding:0 0 20px}
   .source{font-size:14px}
 }
@@ -199,7 +189,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;justi
   header,footer,#step7,#materials,.links,#watchProof{display:none}
   .wrap{width:100%}
   .hero,.chapter{padding:24px 0}
-  figure,tr,#study{break-inside:avoid}
+  figure,tr{break-inside:avoid}
 }
 /* Repeated observations and study controls */
 #overview .lead h1 br{display:block}

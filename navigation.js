@@ -26,7 +26,10 @@
     const hash=location.hash;
     if (['#task','#method','#time','#geometry','#trace'].includes(hash)){
       location.replace('examples.html'+hash);
-    } else if (['#step7','#routes','#more-scans','#controls','#protocol'].includes(hash)){
+    } else if (hash==='#study'||hash==='#protocol'){
+      // Earlier proposals link here for the detailed study design.
+      location.replace('https://github.com/jtzach/3D-pedestrian-vision#experiment');
+    } else if (['#step7','#routes','#more-scans','#controls'].includes(hash)){
       const details=document.querySelector(hash);
       details.open=true;
       details.scrollIntoView();

@@ -1,0 +1,17 @@
+@font-face{font-family:"Source Sans 3";font-weight:200 900;font-display:swap;src:url("fonts/SourceSans3-latin.woff2") format("woff2")}
+:root{--ink:#2e2d29;--sub:#53565a;--blue:#8c1515;--line:#deded9;--pale:#f7f7f5}
+body{background:#fff;font:17px/1.5 "Source Sans 3","Segoe UI",sans-serif}
+h1,h2,h3{font-family:inherit;font-weight:700;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,64px);padding:37px 0 20px}
+h2{font-size:clamp(29px,4.2vw,40px)}
+.wrap{max-width:980px}
+nav{height:51px;justify-content:space-between;gap:10px}
+nav .brand{font-size:17px;letter-spacing:normal}
+nav a:hover,a:hover{color:var(--ink)}
+.chapter{padding:44px 0}
+.kicker,.eyebrow{letter-spacing:.09em;font-size:12px}
+.demo,.visits{border-radius:8px;border-color:var(--line)}
+.benches td,.visits td{font-variant-numeric:tabular-nums}
+.station-explanation{gap:4%}
+#method .split>div>p,#time .split>div>p,.split>div>p{font-size:17px}
+@media(max-width:440px){nav .brand,nav a{font-size:14px}.chapter{padding:33px 0}}

@@ -21,11 +21,18 @@ I selected the strongest model scores I could verify in the reviewed sources for
 * **LongSpace-Bench.** [Table 2](https://arxiv.org/pdf/2606.05677#page=7) lists Gemini 3 Pro at 58.7% on Rt.Plan and LongSpace-9B at 50.9%. LongSpace-9B leads on the overall score of 49.2%. [Appendix](https://arxiv.org/pdf/2606.05677#page=12) lists 293 planning questions. Route recall is a separate task.
 * **R2R-CE and RxR.** The [TERN comparison](https://arxiv.org/pdf/2612.18284#page=6) measures success on unseen validation scenes in continuous environments. The goal is to stop within three metres. TERN uses multiple RGB views, depth queries, pose and a simulator navigation mesh. Its success weighted by path length, or SPL, is 72.1 and 69.2 respectively. The table selects by success rate. R2R-CE has [1,839 validation episodes in 11 unseen scenes](https://jacobkrantz.github.io/vlnce/data). The [English RxR-CE analysis](https://arxiv.org/pdf/2612.18284#page=15) uses 3,570 episodes. The linked RxR citation record covers the original multilingual dataset. [Matterport3D access](https://niessner.github.io/Matterport/) is separate from the annotations.
 
-## Prior use by the proposed host group
+## Related work at Gradient Spaces Lab
 
-I checked [Iro Armeni's publication list](https://ir0.github.io/#publications), [Emily Steiner's research](https://www.easteine.com/) and relevant papers for direct evaluations on the six named tasks. I found none I could verify. A shared source dataset, a paper citation or an applicable technique is insufficient to establish direct use. Absence from the reviewed papers does not exclude other or unpublished work.
+The table links methods from the [lab’s publication list](https://gradientspaces.stanford.edu/research). These are methodological connections. I did not verify a direct evaluation of these six tasks in the [Armeni](https://ir0.github.io/#publications) and [Steiner](https://www.easteine.com/) papers reviewed.
 
-The related links on the website are my proposed connections. [3D Scene Graph](https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf) and [GraphWrit3R](https://arxiv.org/abs/2609.31595) motivate the room graph. [HouseTour](https://house-tour.github.io/) includes poses and 3D reconstructions. [WildGS-SLAM](https://wildgs-slam.github.io/) motivates pose estimation. [Real-3DQA](https://real-3dqa.github.io/) motivates the visual controls. [ReScene4D](https://www.easteine.com/rescene4d/) studies matching across scans on 3RScan. Applying similar ideas to doors in videos would be a new experiment for this visit.
+* **VSI-Bench.** [GraphWrit3R](https://arxiv.org/abs/2609.31595) · 3D scene relations.
+* **VSI-Bench-Debiased.** [Real-3DQA](https://real-3dqa.github.io/) · Language controls.
+* **Spatial4D-Bench.** [HouseTour](https://house-tour.github.io/) · Indoor camera poses.
+* **LongSpace-Bench.** [CoPE-VideoLM](https://microsoft.github.io/CoPE/) · Long videos.
+* **R2R-CE.** [MAP-ADAPT](https://map-adapt.github.io/) · Semantic mapping.
+* **RxR.** [Where am I?](https://whereami-langloc.github.io/) · Scene retrieval.
+
+The study adapts the representation in [Armeni et al., 3D Scene Graph](https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf). [Steiner et al., ReScene4D](https://www.easteine.com/rescene4d/) studies instance identity across 3D scans. Matching an opening in video is a proposed extension.
 
 ## Reproduce the proposed split
 

@@ -119,9 +119,9 @@
     let layers='';
     for(const [[a,b,c,d],label,x,y] of items){
       if(measured)layers+=path('M'+a+' '+b+' L'+c+' '+d,ink,10)+path('M'+a+' '+b+' L'+c+' '+d,'#ffde70',5)+dot(a,b,5,'#ffde70')+dot(c,d,5,'#ffde70');
-      layers+=panel(x-77,y-26,154,38,'#102038e8',8)+word(x,y,label,22,white,600);
+      layers+=panel(x-73,y-26,146,38,'#201e1ace',4)+word(x,y,label,22,white,600);
     }
-    layers+=panel(14,302,126,42,'#102038e8',9)+word(77,331,'0:'+(n/12).toFixed(2),23,white);
+    layers+=panel(14,302,126,42,'#201e1ace',4)+word(77,331,'0:'+(n/12).toFixed(2),23,white);
     return '<div class="proofFrame"><img width="640" height="360" src="figure9/'+n+'.png" alt="'+
       (first?'Glass door and bedroom entrance viewed from the kitchen':'Picture above the bed, lamp and bathroom doorway')+
       '"><svg viewBox="0 0 640 360" aria-hidden="true">'+layers+'</svg></div>';
@@ -176,9 +176,11 @@
   const caseButtons=[...document.querySelectorAll('[data-step-case]')];
   function caseStudy(number){
     const i=number===7?0:1;
-    $('turnChart').innerHTML=evidenceFrame(number)+'<div class="pairLine"><span>GPT-5 <b class="'+(i?'correct':'wrong')+'">Right</b></span><span>Guided solver <b class="correct">'+action[observed.answer[i]]+'</b></span></div>';
+    $('turnChart').innerHTML=evidenceFrame(number);
     for(const button of caseButtons)button.setAttribute('aria-pressed',String(+button.dataset.stepCase===number));
-    $('caseNote').textContent=number===7?'Step 6 already turns right. Facing the bedroom requires a left at step 7.':'GPT-5 gets the last turn right. The earlier mistake still costs the whole route.';
+    $('caseNote').innerHTML=i===0
+      ? 'GPT-5 chose <strong>right</strong>. The two openings face nearly the same way. After the right turn at step 6, the guided solver turns <strong>left</strong> to enter the bedroom.'
+      : 'From the lamp, the bathroom is about 96° to the <strong>right</strong>. GPT-5 and the guided solver agree on this turn.';
   }
   for(const button of caseButtons)button.onclick=()=>caseStudy(+button.dataset.stepCase);
   caseStudy(7);
@@ -299,8 +301,9 @@
   function setMute(mute){
     track.muted=mute;
     $('muteTour').setAttribute('aria-pressed',String(mute));
-    $('muteTour').textContent=mute?'Voice off':'AI voice';
-    $('muteTour').title=mute?'Turn AI narration on':'Mute AI narration and read along';
+    $('muteTour').textContent=mute?'Unmute':'Mute';
+    $('muteTour').title=mute?'Turn narration on':'Mute narration';
+    $('muteTour').setAttribute('aria-label',mute?'Unmute narration':'Mute narration');
   }
   function setCC(value){
     captions.hidden=!value;
@@ -315,7 +318,6 @@
     });
   }
   function begin(silent,offset=0){
-    document.querySelector('#task video').pause();
     last=-1;scene='';ctx=null;
     box.showModal();
     setMute(silent);setCC(true);

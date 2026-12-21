@@ -12,11 +12,11 @@
 
 The [worked example](figure9/) uses the real walkthrough. An independent model session selected two frames and marked four edges. With those measurements and the specified landmarks, a geometric solver recovers **left, then right**. The design used a known example. **Full benchmark performance remains unmeasured.**
 
-[Read the proposal and try the station](https://jtzach.github.io/3D-pedestrian-vision/)
+[Read the proposal](https://jtzach.github.io/3D-pedestrian-vision/) · [Supplementary examples](https://jtzach.github.io/3D-pedestrian-vision/examples.html)
 
 **Three-minute demo** · [Narrated video](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4) · [Silent video](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan-silent.mp4) · [Timed script](route-script.txt) · [Captions](route.srt)
 
-Select **Narrate it myself** for a muted rehearsal with captions. The English narration uses a synthetic voice generated locally with Kokoro-82M. Both movies include the original home, marked frames and a schematic explanation. The [adapted demos and footage](figure9/#credits) are available under CC BY-SA 4.0.
+Select **Play silently** in Materials for a muted rehearsal with captions. The English narration uses a synthetic voice generated locally with Kokoro-82M. Both movies include the original home, marked frames and a schematic explanation. The [adapted demos and footage](figure9/#credits) are available under CC BY-SA 4.0.
 
 ## Reproduce the station example
 

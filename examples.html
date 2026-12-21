@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supplementary examples | Ioannis Tzachristas</title>
+  <link rel="icon" type="image/svg+xml" href="route.svg">
+  <link rel="stylesheet" href="proposal.css?v=en3">
+  <link rel="stylesheet" href="route-player.css?v=p2">
+  <link rel="stylesheet" href="examples.css?v=p2">
+  <script defer src="station.js?v=en3"></script>
+  <script defer src="search.js?v=en2"></script>
+  <script defer src="visits.js?v=en2"></script>
+</head>
+<body>
+  <header><nav class="wrap"><a class="brand" href="./">Ioannis Tzachristas</a><a href="index.html">← Research proposal</a></nav></header>
+  <main class="wrap" id="top">
+    <h1>Supplementary examples</h1>
+    <section class="chapter" id="task">
+      <div class="kicker"><span>01</span> Spatial4D-Bench · Try a Route Plan question</div>
+      <div class="split">
+        <div>
+          <h2>Recovering two missing turns</h2>
+          <p><strong>3D space, revealed over time.</strong> Route Plan asks you to connect views across rooms and recover every missing turn. In the original study, GPT-5 got <a href="https://arxiv.org/html/2601.00092v2#S4.T2">32.83% of complete answers right</a>.</p>
+          <p>In this <a href="https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L2228-L2241">second example</a>, start in living room 1 facing the kitchen. Fill in both turns to reach the blue sofa.</p>
+          <div class="route-line" aria-label="Kitchen, missing turn, couch, missing turn, blue sofa"><span>Kitchen</span><i>?</i><span>Couch</span><i>?</i><span>Blue sofa</span></div>
+          <details class="example"><summary>Reveal the benchmark answer</summary>
+            <p><strong>Left, then right</strong> (A, B). The <a href="https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189">official scorer</a> requires the entire sequence in order. A single wrong turn scores zero.</p>
+          </details>
+        </div>
+        <figure>
+          <video controls playsinline preload="metadata" aria-label="Original RoomTour3D walkthrough from the Spatial4D-Bench project">
+            <source src="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4#t=34.4" type="video/mp4">
+          </video>
+          <div class="stamps" aria-label="Seek in original video"><button data-time="26.2">0:26 Terrace</button><button data-time="34.4">0:34 Kitchen</button><button data-time="41.3">0:41 Couch</button><button data-time="49.5">0:49 Navy sofa</button></div>
+          <figcaption>RoomTour3D via Spatial4D-Bench &nbsp; <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4">Open original clip ↗</a></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="chapter" id="method">
+      <div class="kicker"><span>02</span> Synthetic demonstration</div>
+      <div class="split station-explanation">
+        <div>
+          <h2>Two benches, one open gate</h2>
+          <p>In this simulation, two benches fit the same instruction. The better visual match leads to a closed gate.</p>
+          <p>Try <strong>Pick the closest match</strong>, then <strong>Check the full route</strong>. Switch the gates to change the answer without moving a bench.</p>
+          <p class="scope">The solver uses a supplied map. The research challenge is to infer these connections from a walkthrough.</p>
+        </div>
+        <section class="demo" aria-label="Interactive synthetic station">
+          <div class="demotop">
+            <span class="eyebrow">Try it <b>/</b> Simulated station</span>
+            <button type="button" id="swap" title="Swap the open and closed gates">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Swap gates
+            </button>
+          </div>
+          <p class="prompt">At the clock, turn <b id="a">?</b> toward the bench, then <b id="b">?</b> toward the gate.</p>
+          <div id="map"><canvas id="scene" width="1600" height="928" role="img" aria-label="Two similar benches lead to opposite gates. Only one gate gives access to the platform."></canvas>
+            <button id="replay" type="button" aria-label="Replay route" title="Replay route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+          </div>
+          <div class="demobottom">
+            <div class="tabs" role="group" aria-label="Route selection method"><button type="button" id="greedy" aria-pressed="false">Pick the closest match</button><button type="button" id="whole" aria-pressed="true">Check the full route</button></div>
+            <p id="verdict" aria-live="polite"></p>
+            <details id="trace"><summary>See the search</summary><div>
+              <p>The numbers are simulated match scores for the word “bench”. They stay fixed when the gates swap. Both benches fit the first clue.</p>
+              <table><thead><tr><th>Turn pair</th><th>Match</th><th>Final link</th></tr></thead><tbody id="pairs"></tbody></table>
+              <p id="count"></p>
+            </div></details>
+          </div>
+        </section>
+      </div>
+      <div class="steps">
+        <div><h3>Locate the doorways</h3><p>Connect rooms through doors. Save the frames that support each connection.</p></div>
+        <div><h3>Follow the traveller</h3><p>Keep both turns in play. Work back from the destination to find which one fits.</p></div>
+        <div><h3>Check the evidence</h3><p>Change the model’s answer only when every plausible route agrees and each starting pose has a verified path.</p></div>
+      </div>
+      <details class="read">
+        <summary>Hide one frame. Is the first turn still certain?</summary>
+        <p>Assume each gate can open independently. Select a frame to hide or restore its evidence.</p>
+        <div class="audit">
+          <div class="frames" role="group" aria-label="Visible gate observations">
+            <button type="button" id="lower" aria-pressed="true"><span>Frame 07 · Lower</span><strong></strong></button>
+            <button type="button" id="upper" aria-pressed="true"><span>Frame 12 · Upper</span><strong></strong></button>
+          </div>
+          <p id="proof" role="status"></p>
+        </div>
+        <p class="note">The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#what-can-the-observations-establish">Python prototype</a> matched exhaustive search on 360 synthetic cases. Learning the map from video is the next step.</p>
+      </details>
+      <details class="read" id="geometry">
+        <summary>Which gate did the camera see? Compare four simulated tours.</summary>
+        <div class="geometry">
+          <img id="tourMap" src="gate-poses.svg?v=en2" width="640" height="340" loading="lazy" alt="The open gate lies on the upper route in tour A, giving left then right. It lies on the lower route in tour B, giving right then left.">
+          <div>
+            <div class="tabs" role="group" aria-label="Compare tours with one input held constant">
+              <button type="button" id="samePoints" aria-pressed="true">Same image points</button>
+              <button type="button" id="samePath" aria-pressed="false">Same camera path</button>
+            </div>
+            <p>Clip 1 always shows a closed gate and clip 2 an open gate. The dots mark camera positions. The viewing rays meet at each gate.</p>
+            <p id="tourResult" role="status">In A and B the gates appear at identical image coordinates. Only the camera paths tell us which route is open.</p>
+            <p class="note">The <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver#which-gate-did-the-camera-see">3D test</a> reads the pose format exported by WildGS-SLAM. It uses synthetic poses and supplied detections.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section class="chapter" id="time">
+      <div class="kicker"><span>03</span> Checking the same route across visits</div>
+      <div class="split">
+        <div>
+          <h2>Door states across two visits</h2>
+          <p>A map that combines observations from different visits may show a route that was never open. Here the two doors must be open on the same visit.</p>
+          <p>Inspired by <a href="https://www.easteine.com/rescene4d/">ReScene4D</a>. All door states are simulated.</p>
+        </div>
+        <div class="visits">
+          <div class="demotop"><span class="eyebrow">Simulation · Two doors in sequence</span><button type="button" id="resetTime">Reset</button></div>
+          <p>You need both doors open on one visit. Tap a door to change it.</p>
+          <table aria-label="Door states by visit">
+            <thead><tr><th>Visit</th><th>Door A</th><th>Door B</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">First</th><td><button type="button" data-door aria-pressed="true">Open</button></td><td><button type="button" data-door aria-pressed="false">Closed</button></td></tr>
+              <tr><th scope="row">Second</th><td><button type="button" data-door aria-pressed="false">Closed</button></td><td><button type="button" data-door aria-pressed="true">Open</button></td></tr>
+            </tbody>
+          </table>
+          <p id="timeResult" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="index.html">Research proposal</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

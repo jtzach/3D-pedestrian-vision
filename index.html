@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mapping doorways from video | Ioannis Tzachristas</title>
-  <meta name="description" content="A research proposal on inferring room connectivity from indoor video, with a worked example from Spatial4D-Bench and an evaluation plan for VSI-Bench.">
+  <title>4D scene understanding across visits | Ioannis Tzachristas</title>
+  <meta name="description" content="A research proposal on reasoning about repeated 3D scans and changes in buildings. Explore two examples from 3RScan and 3DSSG.">
   <link rel="icon" type="image/svg+xml" href="route.svg">
   <link rel="preload" href="fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="route-player.css?v=p2">
-  <link rel="stylesheet" href="study.css?v=p2">
-  <script defer src="station.js?v=en3"></script>
-  <script defer src="figure9/trace.js?v=visit1"></script>
-  <script defer src="route-cues.js?v=visit1"></script>
-  <script defer src="route-player.js?v=p2"></script>
-  <script defer src="navigation.js?v=p2"></script>
+  <link rel="stylesheet" href="route-player.css?v=time1">
+  <link rel="stylesheet" href="study.css?v=time1">
+  <script defer src="scene-views.js?v=time1"></script>
+  <script defer src="figure9/trace.js?v=time1"></script>
+  <script defer src="route-cues.js?v=time1"></script>
+  <script defer src="route-player.js?v=time1"></script>
+  <script defer src="navigation.js?v=time1"></script>
 </head>
 <body id="top">
   <header>
@@ -22,6 +22,7 @@
       <button type="button" class="menu" aria-controls="sections" aria-expanded="false">Menu</button>
       <div id="sections">
         <a href="#overview" aria-current="location">Overview</a>
+        <a href="#armeni">Research</a>
         <a href="#architecture">Method</a>
         <a href="#study">Study design</a>
         <a href="#benchmarks">Benchmarks</a>
@@ -33,15 +34,136 @@
     <section class="hero" id="overview">
       <div class="lead">
         <p class="label">Research proposal · Technical University of Munich</p>
-        <h1>Mapping doorways from video</h1>
-        <p class="intro">Two rooms can share a wall without sharing a doorway. Can a model infer which rooms connect from a single walkthrough and use those connections to plan a route?</p>
+        <h1>4D scene <br>understanding <br>across visits</h1>
+        <p class="intro">A model can identify every object correctly and still describe a room that no scan ever showed. Can it tell which observations belong together?</p>
         <div class="links" id="demo">
           <button id="tour" type="button" aria-haspopup="dialog">Watch demo <span>3:00</span></button>
-          <a href="Route-Plan-proposal.pdf">Proposal PDF</a>
-          <a href="https://github.com/jtzach/3D-pedestrian-vision">Code</a>
+          <a href="Route-Plan-proposal.pdf?v=time1">Proposal PDF</a>
+          <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/study">Code</a>
         </div>
       </div>
-      <figure class="case-study">
+      <figure class="observations" aria-labelledby="sampleQuestion">
+        <h3 id="sampleQuestion">Did either scan show one cushion on the floor and the other on the chair?</h3>
+        <div id="visitsIllustration"></div>
+        <div class="switch" role="group" aria-label="Compare recorded observations with controlled variations">
+          <button type="button" data-view="both" aria-pressed="true">Recorded</button>
+          <button type="button" data-view="pooled" aria-pressed="false">Pool visits</button>
+          <button type="button" data-view="swap" aria-pressed="false">Swap labels</button>
+          <button type="button" data-view="masked" aria-pressed="false">Hide one</button>
+        </div>
+        <p id="verdict4d" role="status"></p>
+        <figcaption>Schematic from <a href="https://waldjohannau.github.io/RIO/">3RScan</a> and <a href="https://3dssg.github.io/">3DSSG</a> annotations. <a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/study/results.json">Scan&nbsp;IDs</a></figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter" id="armeni">
+      <p class="label">Gradient Spaces Lab</p>
+      <h2>Questions about a changing building</h2>
+      <div class="context-grid">
+        <div>
+          <p>In their <a href="https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring">Stanford CIFE project</a>, Iro Armeni and Emily Steiner study how to query a construction site from scans taken at intervals. Consider a progress report asking whether the shelving was complete while the delivery cart was still in the bay.</p>
+          <p>I would ask the model to identify the scan that supports its answer. If it gets the answer wrong, did it confuse two objects, misread their positions or combine observations from different dates?</p>
+        </div>
+        <figure id="bay"></figure>
+      </div>
+      <div class="papers">
+        <article>
+          <h3><a href="https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf">3D Scene Graph</a></h3>
+          <small>Iro Armeni et al. · ICCV 2019</small>
+          <p>I would extend the links between objects, rooms and camera views with a record of which scan supports each relation.</p>
+        </article>
+        <article>
+          <h3><a href="https://www.easteine.com/rescene4d/">ReScene4D</a></h3>
+          <small>Emily Steiner et al. · CVPR 2026</small>
+          <p>ReScene4D tracks objects across scans. I would like to test with Steiner how often a spatial answer changes when we replace verified identities with a model’s predicted tracks.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="chapter" id="architecture">
+      <p class="label">Proposed method</p>
+      <h2>Which visit supports the answer?</h2>
+      <p class="summary">Keep a separate record of each object’s relations at each visit. For a question about two simultaneous conditions, check both against the same scan.</p>
+      <figure id="diagram">
+        <div class="art">
+          <div class="panel">
+            <h3>1. Match objects</h3>
+            <div id="diagramPair"></div>
+            <p>Follow cushions 7 and 8 across two scans of the same room.</p>
+          </div>
+          <div class="panel">
+            <h3>2. Record relations</h3>
+            <svg viewBox="0 0 300 160" role="img" aria-label="Cushions seven and eight both lie on the floor in scan A. Both lie on the chair in scan B.">
+              <g text-anchor="middle" fill="#30312f" font-size="16">
+                <text x="30" y="23">Object</text><text x="126" y="23">Visit A</text><text x="249" y="23">Visit B</text>
+                <path d="M1 34H299" stroke="#babcb6"/>
+                <rect x="81" y="48" width="91" height="38" rx="4" fill="#f3e7d5"/><rect x="81" y="104" width="91" height="38" rx="4" fill="#f3e7d5"/>
+                <rect x="204" y="48" width="91" height="38" rx="4" fill="#dcebe8"/><rect x="204" y="104" width="91" height="38" rx="4" fill="#dcebe8"/>
+                <path d="M46 67H81 M46 123H81 M172 67H204 M172 123H204" stroke="#979994" stroke-width="1.5"/>
+                <circle cx="29" cy="67" r="17" fill="#107977"/><circle cx="29" cy="123" r="17" fill="#ab432a"/>
+                <g fill="#fff" font-weight="680"><text x="29" y="72">7</text><text x="29" y="128">8</text></g>
+                <text x="126" y="72">Floor</text><text x="126" y="128">Floor</text><text x="249" y="72">Chair</text><text x="249" y="128">Chair</text>
+              </g>
+            </svg>
+            <p>Keep the support surface and the scan ID together for each cushion.</p>
+          </div>
+          <div class="panel">
+            <h3>3. Check joint evidence</h3>
+            <svg viewBox="0 0 300 160" role="img" aria-label="Both on the chair is true in B. One on each surface is false. Hiding a support in B makes the mixed case unknown.">
+              <path d="M0 49H300 M0 102H300" stroke="#d1d1cb"/>
+              <g font-size="16" font-weight="530">
+                <text x="0" y="30">Both on chair</text><text x="0" y="83">One on each</text><text x="0" y="136">One on each, 8 hidden in B</text>
+              </g>
+              <g text-anchor="end" font-weight="680">
+                <text x="299" y="30" fill="#00685e">Yes · B</text><text x="299" y="83" fill="#8c1515">No</text><text x="299" y="136" fill="#835226">Unknown</text>
+              </g>
+            </svg>
+            <p>Answer “no” only if every visit rules out at least one condition.</p>
+          </div>
+        </div>
+        <figcaption><span>3RScan training pair bcb0fe17 and bcb0fe19. The hidden relation is a controlled test.</span><a href="Scene-study.png" download>Figure ↓</a></figcaption>
+      </figure>
+      <details class="fold" id="more-scans">
+        <summary>A second room across eight scans</summary>
+        <div class="more">
+          <p>Two scans record plant 13 on table 19. Three record cushion 23 leaning against cushion 21. No scan records both relations. One scan lacks an annotation for cushion 23.</p>
+          <div id="eightScans"></div>
+          <p>These are positive records only. A missing label cannot establish that the relation was false. <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/study">Inspect the source IDs and query</a></p>
+        </div>
+      </details>
+    </section>
+
+    <section class="chapter" id="study">
+      <p class="label">Four-week research visit</p>
+      <h2>Testing for errors across visits</h2>
+      <p class="summary">I screened the annotations for <a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/study/verify.py">1,556 pairs of training scans</a>. In 39 pairs from 18 environments, at least two objects had different recorded supports. These cases still need visual review.</p>
+      <dl class="schedule">
+        <dt>Before arrival</dt><dd>Prepare a working draft, paired questions and the evaluation code. Swap the visit labels of one object to change the correct answer while preserving all pooled facts.</dd>
+        <dt>Weeks 1–2</dt><dd>Check object matches, support labels and gaps in coverage. Select one pair per room, aiming for ten rooms if enough qualify.</dd>
+        <dt>Weeks 3–4</dt><dd>Compare GPT-6.3 Astra on pooled records, records grouped by visit, and the same records with a graph check. Report false positives, recall and accuracy on unknowns.</dd>
+      </dl>
+      <details class="fold">
+        <summary>Controls and limits</summary>
+        <div class="more">
+          <p>Use the same wording and observations throughout. A paired test counts as correct only when both the original and the swapped case are right. Hiding a decisive relation separately tests whether the model recognizes uncertainty.</p>
+          <p>Start from annotated identities. Where scans and predictions are available, substitute estimated tracks and relations separately to isolate perception errors. Report results by room, including rejected pairs and disagreements. This pilot cannot establish what occurred between scans.</p>
+          <p><a href="https://github.com/jtzach/3D-pedestrian-vision#experiment">Study protocol</a> · <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/study">Reproduce the annotation analysis</a></p>
+        </div>
+      </details>
+    </section>
+
+    <section id="benchmarks" class="chapter">
+      <p class="label">Data and benchmarks</p>
+      <h2>Repeated scans and spatial reasoning</h2>
+      <div class="sources4d">
+        <p><a href="https://waldjohannau.github.io/RIO/">3RScan</a><small>ICCV 2019</small><span>Repeated scans of the same interiors with corresponding object IDs.</span></p>
+        <p><a href="https://3dssg.github.io/">3DSSG</a><small>CVPR 2020</small><span>Object relations for each scan. These annotations drive the example above.</span></p>
+        <p><a href="https://arxiv.org/abs/2510.11509">Situat3DChange</a><small>NeurIPS 2025</small><span>Questions, descriptions and rearrangement tasks about changes in 3D scenes.</span></p>
+      </div>
+    <details id="step7" class="fold">
+      <summary>Spatial4D-Bench · A single-visit example</summary>
+      <p class="support-note">This example tests geometry within one walkthrough. Both views come from the same visit.</p>
+      <div class="spatial">      <figure class="case-study">
         <div id="turnChart"></div>
         <figcaption>
           <div class="switch" aria-label="Select a missing turn" role="group">
@@ -49,18 +171,15 @@
             <button type="button" aria-pressed="false" data-step-case="11">Step 11 · Bathroom</button>
           </div>
           <p id="caseNote" aria-live="polite"></p>
-          <div class="source"><a href="https://arxiv.org/html/2601.00092v2#S4.F9">Spatial4D-Bench, Fig. 9</a><button type="button" id="watchProof" aria-haspopup="dialog">Watch example <span>1:00</span></button></div>
+          <div class="source"><a href="https://arxiv.org/html/2601.00092v2#S4.F9">Spatial4D-Bench, Fig. 9</a><button type="button" id="watchProof" aria-haspopup="dialog">Watch example <span>0:26</span></button></div>
         </figcaption>
-      </figure>
-    </section>
-    <details id="step7" class="fold">
-      <summary>How the two turns were recovered</summary>
-      <div class="proofInside">
+      </figure><div class="proofInside">
         <div>
           <p>At 34.42 s, the estimated headings of the glass door and the bedroom entrance differ by 1.4°. After a 90° right turn, a left turn restores the original heading. At 39.08 s, the bathroom entrance lies about 96° to the right of the approach to the bed.</p>
           <p>I chose the landmarks after reading the solution. A separate model selected the frames and marked four edges without the answer key. The solver assumes a level camera, one floor and approaches perpendicular to each wall.</p>
           <p><a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/figure9">Measurements and code</a> · <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4#t=31,42">Original walkthrough</a></p>
         </div>
+        </div></div>
         <div class="experiment">
           <h3>Feasible turn pairs</h3>
           <label><input id="use7" type="checkbox" checked> Use the two doorways at 34.42 s</label>
@@ -68,95 +187,10 @@
           <label><input id="reverse6" type="checkbox"> Reverse the preceding turn at step 6</label>
           <div id="remaining" role="status"></div>
         </div>
-      </div>
     </details>
-    <section class="chapter" id="architecture">
-      <p class="label">Proposed method</p>
-      <h2>Reconstructing room connections</h2>
-      <p class="summary">I would use estimated camera poses and depth to project doorway edges into 3D. Matching openings by position and wall orientation would let me link rooms and retain the frames that support each connection.</p>
-      <figure id="diagram">
-        <div class="art">
-          <div class="panel">
-            <h3>Walkthrough</h3>
-            <svg viewBox="0 0 300 190" role="img" aria-label="Two video frames with selected edges above the doorways and bed">
-              <g transform="translate(2 2) scale(.307)">
-                <image href="figure9/413.png" width="640" height="360"/>
-                <path d="M137 5L275 16 M435 40L528 48" class="edge"/>
-              </g>
-              <path d="M37 118v26h48m-6-5 6 5-6 5" class="trace"/>
-              <g transform="translate(101 76) scale(.307)">
-                <rect x="-7" y="-7" width="654" height="374" fill="white"/>
-                <image href="figure9/469.png" width="640" height="360"/>
-                <path d="M178 73L276 82 M469 101L613 48" class="edge"/>
-              </g>
-              <text x="216" y="23">34.42 s</text>
-              <text x="87" y="181" text-anchor="end">39.08 s</text>
-            </svg>
-            <p>Identify the same room in two views and estimate wall orientations.</p>
-          </div>
-          <div class="panel">
-            <h3>Doorway geometry</h3>
-            <svg viewBox="0 0 300 190" role="img" aria-label="Schematic plan. The kitchen opens into the bedroom. A different doorway leads from the bedroom into the bathroom.">
-              <path d="M9 85H158V181H9Z" fill="#e1edf0"/>
-              <path d="M56 8H291V86H56Z" fill="#f3e5cb"/>
-              <path d="M166 86H291V181H166Z" fill="#f2e3dd"/>
-              <path class="walls" d="M9 86H23M61 86H99M138 86H214M254 86H291V8H56V86 M9 86V181H158V86M166 86V181H291V86"/>
-              <path class="detail" d="M23 85H61 M23 89H61 M99 86V48 M99 48A38 38 0 0 1 137 86 M254 86V125 M254 125A39 39 0 0 1 215 86"/>
-              <path class="path" d="M42 146V114H119V55H234V138"/>
-              <circle cx="42" cy="146" r="5" fill="#00685e"/>
-              <path class="path" d="M112 83L119 74L126 83M227 126L234 137L241 126"/>
-              <text x="81" y="169" text-anchor="middle">Kitchen</text>
-              <text x="167" y="35" text-anchor="middle">Bedroom</text>
-              <text x="231" y="165" text-anchor="middle">Bath</text>
-            </svg>
-            <p>Connect rooms through observed openings and trace the approach to each one.</p>
-          </div>
-          <div class="panel">
-            <h3>Turn sequence</h3>
-            <svg viewBox="0 0 300 190" role="img" aria-label="GPT-5 predicted right then right. Given the selected landmarks the solver recovers left then right, matching the reference.">
-              <g text-anchor="middle">
-                <text x="170" y="27">Step 7</text>
-                <text x="257" y="27">Step 11</text>
-                <path d="M3 42H297 M3 141H297" class="hair"/>
-                <g text-anchor="start"><text x="4" y="74">GPT-5</text><text x="4" y="120">Guided solver</text><text x="4" y="172">Reference</text></g>
-                <g transform="translate(170 66)" stroke="#971a1a" class="arrows"><path d="M-9 13V0Q-9 -6 -3 -6H12 M5 -13L12 -6L5 1"/></g>
-                <g class="arrows" stroke="#00685e">
-                  <path d="M248 79V66Q248 60 254 60H269 M262 53L269 60L262 67 M248 125V112Q248 106 254 106H269 M262 99L269 106L262 113"/>
-                  <path d="M179 125V112Q179 106 173 106H158 M165 99L158 106L165 113"/>
-                </g>
-                <text x="170" y="172" font-weight="700">Left</text>
-                <text x="257" y="172" font-weight="700">Right</text>
-              </g>
-            </svg>
-            <p>Both turns match the published answer when the landmarks are supplied.</p>
-          </div>
-        </div>
-        <figcaption><span>Spatial4D-Bench, Fig. 9. Schematic plan of one known example. Landmarks selected by hand.</span><a href="Doorway-study.png" download>Figure ↓</a></figcaption>
-      </figure>
-      <p class="reading" id="armeni">I would extend the <a href="https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf">3D Scene Graph</a> of Iro Armeni and colleagues with evidence for each connection. In <a href="https://www.easteine.com/rescene4d/">ReScene4D</a>, Emily Steiner and colleagues track objects across 3D scans. Here, the challenge is to recognize the same doorway from opposite sides in a video.</p>
-    </section>
-    <section class="chapter" id="study">
-      <p class="label">Four-week research visit</p>
-      <h2>Testing the value of doorway geometry</h2>
-      <p class="summary"><a href="https://arxiv.org/html/2611.38360v1#S4.T2">Kocour et al.</a> report 91.8% route accuracy on VSI-Bench with reconstructed object positions. I would test what room connections add when every method, including reconstruction, sees the same 32 frames.</p>
-      <dl class="schedule">
-        <dt>Before the visit</dt><dd>Prepare a working draft and develop the method on 20 of the 194 routes, including the 10 pilot cases.</dd>
-        <dt>Weeks 1–2</dt><dd>Measure the precision and recall of doorway matches against independent annotations. Compare GPT-6.3 Astra on video alone, with 3D object positions, and with both positions and doorway geometry.</dd>
-        <dt>Weeks 3–4</dt><dd>Freeze the method and score the remaining 174 routes. Count complete answers corrected and new errors introduced by the doorway information.</dd>
-      </dl>
-      <details class="fold">
-        <summary>Evaluation protocol</summary>
-        <div class="more">
-          <p>Revise the object-based answer only if every plausible starting pose has a supported route and all such routes agree. Compare against a <a href="https://arxiv.org/pdf/2610.33558#page=7">GeoLift-style grid planner</a> where the reconstruction permits it.</p>
-          <p>Report the paired change in exact route accuracy with a 95% confidence interval by scene. Mask doorway views and an equal number of unrelated views in separate trials. A text-only run checks for language shortcuts.</p>
-          <p>Of 194 questions, 97 mention a door and 58 of those have multiple blanks. The debiased subset overlaps with 103 of the 174 evaluation routes. Earlier work used these videos, so this comparison is exploratory.</p>
-          <p><a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/study/split.json">Route IDs</a> · <a href="https://github.com/jtzach/3D-pedestrian-vision#experiment">Protocol and code</a></p>
-        </div>
-      </details>
-    </section>
-    <section id="benchmarks" class="chapter">
-      <p class="label">Published results</p>
-      <h2>Route planning benchmarks</h2>
+      <details class="fold" id="routes">
+        <summary>Six route planning benchmarks and related lab work</summary>
+        <p class="support-note">These results give context for the navigation example. They measure different tasks from the proposed study of changes across visits.</p>
       <table class="benches" aria-describedby="benchmarkNotes">
         <caption class="sr">Selected route planning results and related methods at Gradient Spaces Lab</caption>
         <thead>
@@ -223,29 +257,30 @@
         <p>Best reported scores in the reviewed sources. Rows 1–4 measure route accuracy. Rows 5–6 measure success in unseen validation scenes. RxR covers English instructions in continuous environments. ¹ GPT-6.1 Terra supplied the scene code.</p>
         <p>OpenAlex citations, 21 December 2026. <a href="https://gradientspaces.stanford.edu/research">Lab publications</a> · <a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/BENCHMARKS.md">Sources and evaluation conditions</a></p>
       </div>
+      </details>
     </section>
     <section id="materials" class="chapter">
       <p class="label">Materials</p>
       <h2>Proposal and demonstrations</h2>
       <div class="resources">
-        <div><h3>One-page proposal</h3><a href="Route-Plan-proposal.pdf">PDF</a> <a href="Route-Plan-proposal.docx" download>Word</a></div>
-        <div><h3>Three-minute presentation</h3><a href="Route-Plan.mp4?v=visit1" download>Video</a> <button type="button" id="narrate" aria-haspopup="dialog">Play silently</button> <a href="route-script.txt">Script</a></div>
-        <div><h3>Supplement</h3><a href="examples.html">Interactive examples</a> <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/solver">Solver</a></div>
+        <div><h3>One-page proposal</h3><a href="Route-Plan-proposal.pdf?v=time1">PDF</a> <a href="Route-Plan-proposal.docx?v=time1" download>Word</a></div>
+        <div><h3>Three-minute presentation</h3><a href="Route-Plan.mp4?v=time1" download>Video</a> <button type="button" id="narrate" aria-haspopup="dialog">Play silently</button> <a href="route-script.txt?v=time1">Script</a></div>
+        <div><h3>Supplement</h3><a href="examples.html">Spatial examples</a> <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/study">4D analysis</a></div>
       </div>
       <details class="fold credits"><summary>Media credits and downloads</summary>
-        <div class="more"><p>Images and video adapted from <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a> (Wang et al.) via <a href="https://roomtour3d.github.io/">RoomTour3D</a> (Han et al.). Frames annotated and excerpted from the <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4">source video</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Synthetic narration generated with Kokoro.</p>
-        <p><a href="Route-Plan-silent.mp4?v=visit1" download>Silent video</a> · <a href="route.srt" download>Captions</a> · <a href="fonts/OFL.txt">Source Sans 3 license</a></p></div>
+        <div class="more"><p>The room illustrations use relationships from 3DSSG and 3RScan (Wald et al.). Colours and geometry are illustrative. The single-visit excerpt and marked frames are adapted from <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a> (Wang et al.) via <a href="https://roomtour3d.github.io/">RoomTour3D</a> (Han et al.). Frames annotated and excerpted from the <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4">source video</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Synthetic narration generated with Kokoro.</p>
+        <p><a href="Route-Plan-silent.mp4?v=time1" download>Silent video</a> · <a href="route.srt?v=time1" download>Captions</a> · <a href="fonts/OFL.txt">Source Sans 3 license</a></p></div>
       </details>
     </section>
   </main>
   <dialog id="guide" aria-labelledby="tourLabel">
     <div class="cinema">
       <div class="cuebar">
-        <span id="tourLabel">Indoor routes</span>
+        <span id="tourLabel">4D scenes</span>
         <select id="chapters" aria-label="Jump to a chapter"></select>
         <button id="closeTour" type="button" aria-label="Close demo" title="Close demo (Esc)">×</button>
       </div>
-      <section id="stage" aria-label="Spatial4D-Bench Route Plan proposal">
+      <section id="stage" aria-label="4D scene understanding across visits">
         <div class="cuecopy">
           <div class="eyebrow" id="sceneTag"></div>
           <h2 id="sceneTitle"></h2>
@@ -261,12 +296,12 @@
           <span id="tourTime">0:00 / 3:00</span>
           <button type="button" id="muteTour" aria-label="Mute narration" aria-pressed="false">Narration</button>
           <button type="button" id="ccTour" aria-label="Captions" aria-pressed="true" title="Toggle captions">CC</button>
-          <a href="route-script.txt" download>Script ↓</a>
+          <a href="route-script.txt?v=time1" download>Script ↓</a>
         </div>
         <span class="tourStatus" role="status" id="tourMessage"></span>
       </div>
     </div>
-    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=visit1"></audio>
+    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=time1"></audio>
   </dialog>
   <footer class="wrap"><span>Ioannis Tzachristas · Technical University of Munich</span><a href="#top">Back to top ↑</a></footer>
 </body>

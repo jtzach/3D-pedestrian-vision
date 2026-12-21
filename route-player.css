@@ -136,7 +136,8 @@ html.export #sceneNote{font-size:1.9vw}
   #sceneTitle{font-size:clamp(27px,min(9vw,5.3dvh),46px)}
 }
 .cuecopy{min-width:0;container-type:inline-size}
-#stage[data-scene="intro"] #sceneTitle{font-size:13.6cqw;white-space:nowrap}
+#stage[data-scene="intro"] #sceneTitle{font-size:min(11.8cqw,5.6vh);white-space:normal}
+#stage #sceneTitle{font-size:min(11.8cqw,6vh);overflow-wrap:normal}
 .proofFrame{position:relative;overflow:hidden;border-radius:12px;width:100%;aspect-ratio:16/9}
 .proofFrame img,.proofFrame svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .proofFrame svg{font-family:"Segoe UI",Arial,sans-serif}
@@ -169,7 +170,12 @@ html.export #sceneNote{font-size:1.9vw}
 #remaining td{background:#eef2f6;border-radius:5px;color:#66758a}
 #remaining .fits{background:#cfefe5;color:#005249;font-weight:700}
 .attribution{padding:18px 0;line-height:1.55}
-#stage[data-scene="solve"] #sceneTitle{font-size:min(12cqw,6.1vh)}
+#stage[data-scene="solve"] #sceneTitle{font-size:min(11.8cqw,6vh)}
+@media(max-width:735px) and (orientation:portrait){
+  #guide #stage #sceneTitle{font-size:clamp(23px,min(7.5vw,4.35dvh),34px);line-height:1.04}
+  #guide #stage{padding:3% 4% 2%}
+  #guide .captions{font-size:clamp(14px,1.97dvh,18px);line-height:1.32;padding:8px 12px}
+}
 @media(max-width:850px){
   .proofInside{grid-template-columns:1fr;gap:16px;padding:4px 15px 20px}
   .proof summary{font-size:16px;padding:16px 12px}

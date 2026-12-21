@@ -1,0 +1,64 @@
+{
+  "source_sha256": {
+    "3DSSG.zip": "851756f569082fb5e495afc7b506bb0a7855dbfd3ed2381662740029de4230c9",
+    "3RScan.json": "674a00f50f76b198b9de44efd86c390fea3da37ba8f12cf8ccd00045e265fa64"
+  },
+  "training_screen": {
+    "environments": 385,
+    "unordered_pairs": 1556,
+    "at_least_1_changed": {
+      "pairs": 221,
+      "environments": 70
+    },
+    "at_least_2_changed": {
+      "pairs": 39,
+      "environments": 18
+    }
+  },
+  "cushions": {
+    "scans": [
+      "bcb0fe17-4f39-2c70-9d19-dafd03e967d8",
+      "bcb0fe19-4f39-2c70-9cb7-a6993671cc91"
+    ],
+    "support_ids_for_7_and_8": [
+      [
+        1,
+        1
+      ],
+      [
+        9,
+        9
+      ]
+    ],
+    "floor_and_chair": "no",
+    "mask_8_in_B": "unknown",
+    "both_floor": "yes",
+    "both_chair": "yes"
+  },
+  "plant_and_cushion": {
+    "reference": "4acaebcc-6c10-2a2a-858b-29c7e4fb410d",
+    "scans": [
+      "0f2f2719-b736-2f71-8e3e-46490f5fe5fe",
+      "4acaebcc-6c10-2a2a-858b-29c7e4fb410d",
+      "4acaebce-6c10-2a2a-852f-98c6902bcc88",
+      "50e7c0b1-0730-2a5f-8471-b240fa51b1d7",
+      "531cfefe-0021-28f6-8c6c-35ae26d2158f",
+      "754e884c-ea24-2175-8b34-cead19d4198d",
+      "8eabc401-5af7-2f32-85fe-77e22d8d97f8",
+      "8eabc403-5af7-2f32-84aa-ecb06ef26b8b"
+    ],
+    "plant_13_on_table_19": [
+      "8eabc401-5af7-2f32-85fe-77e22d8d97f8",
+      "8eabc403-5af7-2f32-84aa-ecb06ef26b8b"
+    ],
+    "cushion_23_leaning_against_21": [
+      "4acaebcc-6c10-2a2a-858b-29c7e4fb410d",
+      "50e7c0b1-0730-2a5f-8471-b240fa51b1d7",
+      "531cfefe-0021-28f6-8c6c-35ae26d2158f"
+    ],
+    "both_recorded": [],
+    "cushion_23_unannotated": [
+      "754e884c-ea24-2175-8b34-cead19d4198d"
+    ]
+  }
+}

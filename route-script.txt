@@ -1,59 +1,61 @@
-Doorway geometry for indoor route planning
+4D scene understanding across visits
 Ioannis Tzachristas  ·  Technical University of Munich
 
 https://jtzach.github.io/3D-pedestrian-vision/
 
-Spatial4D-Bench
+A room across visits
 
-0:00  On Spatial4D-Bench, GPT-5 got fewer than one in three routes completely right.
-0:07  Can the angle of a doorway help us catch a wrong turn?
-0:11  Let's start with one mistake on the Route Plan task.
-0:15  Three dimensions of space, plus time. The camera reveals the building room by room.
-0:21  A model watches a walkthrough, then fills in missing turns across several rooms.
-0:26  One wrong turn costs the whole answer.
+0:00  Take a look at these two cushions.
+0:02  Did either scan show one on the floor and the other on the chair?
+0:07  Here is the first visit. Both cushions are on the floor.
+0:11  In the second visit, both are on the chair.
+0:15  Put the observations together and you can easily answer yes.
+0:19  But look at each visit separately. Neither one shows that arrangement.
 
-Step 7 in the real video
+Reading the evidence
 
-0:30  We matched all nine views in the paper to this walkthrough.
-0:34  Pause here. On the left is a glass door. On the right, a bedroom.
-0:39  GPT-5 chose right at step seven.
-0:42  But step six already told us to turn right.
-0:46  The top edges tell us which way the walls face.
-0:49  Our solver estimates that the doors face almost the same way.
-0:54  Turn right twice, and you're facing back into the kitchen.
-0:58  Turn left instead, and you're lined up to enter the bedroom.
+0:25  I drew these views from real annotations in two scans of the same room.
+0:31  The drawings show the recorded relationships. The room layout is illustrative.
+0:37  Now suppose one cushion is out of view in the second scan.
+0:41  The answer changes. The first scan still rules it out.
+0:45  But we can no longer tell where the other cushion was on the second visit.
+0:50  That distinction matters when a building is only partly observed.
 
-Check the whole answer
+Why Gradient Spaces
 
-1:02  Now walk to the bed. The instructions say to turn right toward the lamp.
-1:07  See the tub through that doorway? The bathroom is on the wall to your right.
-1:13  Left, then right. Both turns match the answer in the paper.
-1:17  A separate model marked the edges without seeing the answers. I chose which landmarks to compare.
-1:24  Hide the first pair of edges, and the solver can't settle step seven.
+0:56  Imagine reviewing progress on a construction site.
+1:00  Was the shelving complete while the delivery cart was still in the bay?
+1:05  Iro Armeni and Emily Steiner are studying how people could query a building through a series of scans.
+1:13  Professor Armeni’s work on three dimensional scene graphs gives us a way to represent objects and their relationships.
+1:22  In ReScene 4D, Emily Steiner and her coauthors track the same objects across separate scans.
+1:30  I want to study what happens when we use those identities to answer questions about change.
 
-From one home to many
+A testable rule
 
-1:29  Could a model find those clues on its own?
-1:33  I'd build on Professor Armeni's scene graphs to link each doorway to the frames that show which rooms it connects.
-1:40  Could Emily Steiner's work on matching objects across scans help us recognize the same doorway?
-1:47  Here, the best matching bench leads to a closed gate.
-1:51  Keep both routes until the last clue, and only one reaches the platform.
+1:36  For each relationship, keep the visits that support it, and those that contradict it.
+1:43  If one visit supports both parts of the question, answer yes and cite that visit.
+1:49  Answer no only when every visit rules out at least one part.
+1:54  Otherwise, say what evidence is missing.
+1:58  With this record, we can trace an error back to object matching, a spatial relation, or the reasoning itself.
 
-Testing on VSI-Bench
+A second example
 
-1:57  For the main experiment, I'd use the hundred and ninety-four routes in VSI-Bench.
-2:03  Half the questions mention a door. But how often does seeing it actually matter?
-2:09  I'd give GPT-6.3 Astra the same thirty-two frames each time.
-2:15  First, ask directly. Then add a list of objects and their positions.
-2:20  Finally, add connections between rooms, the direction of each doorway, and the frames that support them.
-2:28  Hide the doorway views. Does accuracy fall more than when we hide unrelated views?
-2:34  I'd compare against a geometric planner and check mistakes on hand-labelled maps.
+2:06  Here is a different problem from a single video in Spatial 4D Bench.
+2:12  I selected two landmarks. A separate model marked their edges.
+2:17  The two openings face almost the same way.
+2:21  After a right turn, a left turn brings us back to the original heading.
+2:26  The solver gets this turn right. This example tests geometry within one visit.
 
-What counts as progress
+The proposed visit
 
-2:40  I'd aim to arrive with a draft and twenty development routes.
-2:45  Over four weeks, we'd check maps, compare methods and evaluate the remaining routes.
-2:51  We'd count every correction and every new error.
-2:54  Can we tell when there's enough visual evidence to change a turn?
+2:32  Before the visit, I would prepare a working draft and a set of paired questions.
+2:38  I would compare a model that pools observations, one that sees visit labels, and one that checks its answer against the graph.
+2:48  The goal is fewer false claims without losing correct answers.
+2:52  For every claim, I want to show which scans support it, and where the evidence runs out.
 
 3:00  End
+
+Schematics based on 3DSSG and 3RScan annotations (Wald et al.).
+Walkthrough and marked frames adapted from Spatial4D-Bench, Fig. 9 (Wang et al.), via RoomTour3D (Han et al.).
+https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4
+Adapted demo, CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/

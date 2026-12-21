@@ -1,6 +1,8 @@
-# Benchmark sources and comparison rules
+# Navigation examples and benchmark sources
 
-Snapshot for the [six-benchmark table](https://jtzach.github.io/3D-pedestrian-vision/#benchmarks), 21 December 2026. OpenAlex counts refer to the introducing paper for each row. This is a literature comparison. Counts can change, and citations include papers that only mention a benchmark.
+The [4D study](study/) uses repeated scans and object relations. The six references below provide context for the separate single-visit navigation example.
+
+Snapshot for the [six-benchmark table](https://jtzach.github.io/3D-pedestrian-vision/#routes), 21 December 2026. OpenAlex counts refer to the introducing paper for each row. This is a literature comparison. Counts can change, and citations include papers that only mention a benchmark.
 
 | Benchmark | Introducing paper | Citations | Model or system | Best verified task result |
 |---|---|---:|---|---|
@@ -32,9 +34,9 @@ The table links methods from the [lab’s publication list](https://gradientspac
 * **R2R-CE.** [MAP-ADAPT](https://map-adapt.github.io/) · Semantic mapping.
 * **RxR.** [Where am I?](https://whereami-langloc.github.io/) · Scene retrieval.
 
-The study adapts the representation in [Armeni et al., 3D Scene Graph](https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf). [Steiner et al., ReScene4D](https://www.easteine.com/rescene4d/) studies instance identity across 3D scans. Matching an opening in video is a proposed extension.
+The 4D proposal builds on [Armeni et al., 3D Scene Graph](https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf). [Steiner et al., ReScene4D](https://www.easteine.com/rescene4d/) studies instance identity across 3D scans. The single-visit walkthrough tests orientation in isolation.
 
-## Reproduce the proposed split
+## Earlier route study split
 
 Use the [pinned questions](https://huggingface.co/datasets/nyu-visionx/VSI-Bench/blob/3a6a1cf9ac54c403509b15260897cc6ddc41b408/test.jsonl). From the repository root run
 
@@ -46,4 +48,4 @@ The [manifest](study/split.json) records 194 unique scene IDs. There are 97 ques
 
 Development includes the ten prior Astra pilot questions plus ten additional IDs selected deterministically within each video source, without consulting answers. The comparison set has 174 routes. The manual debiased subset contains 114 routes overall, including 103 of the 174 comparison routes. To reproduce the intersection, read the id column of [test_debiased.parquet](https://huggingface.co/datasets/nyu-visionx/VSI-Bench/blob/3a6a1cf9ac54c403509b15260897cc6ddc41b408/test_debiased.parquet), intersect with the manifest's comparison IDs and count unique IDs.
 
-Earlier work in this project used these public videos. The planned split limits further tuning and leaves an auditable record. The comparison is exploratory and cannot establish generalization to entirely new homes.
+Earlier work in this project used these public videos. This split is preserved for reproducibility. It is separate from the proposed repeated-scan pilot.

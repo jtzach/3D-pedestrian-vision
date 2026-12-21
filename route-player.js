@@ -6,108 +6,65 @@
   const seek=$('seekTour'), play=$('playTour'), picker=$('chapters'), captions=$('spoken');
   const exporting=location.protocol==='file:' && new URLSearchParams(location.search).get('preview')==='1';
   const chapters=cues.filter(c=>c.chapter), length=180;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-  const blue='#1c4fd5', ink='#13243b', sub='#465f77', green='#006855', rust='#ad411d', white='#ffffff';
+  const blue='#375b6c', ink='#2e2d29', sub='#53565a', green='#006855', rust='#ad411d', white='#ffffff';
   const panel=(x,y,w,h,fill=white,r=16)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>';
   const word=(x,y,str,size=24,color=ink,weight=600,anchor='middle')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+str+'</text>';
   const path=(d,c=blue,w=6,dash='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
   const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
-  const svg=(content,alt)=>'<svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="'+alt+'">'+content+'</svg>';
+  const svg=(content,alt)=>'<svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="'+alt+'">'+content+'</svg>';
   const pin=(x,y,label,c=blue)=>dot(x,y,24,c)+word(x,y+9,label,25,white);
-  const station={clock:[1,-1,false],greedy:[1,-1,false],whole:[1,1,true]};
+  const {twin,ledger,site}=window.SceneViews;
   const labels={
-    intro:['Spatial4D-Bench','A published failure motivates our test of doorway geometry on VSI-Bench.'],
-    scope:['What makes it 4D?', 'A model must connect clues across time to understand a three-dimensional space.'],
-    score:['Every turn counts.', 'Spatial4D-Bench · Route Plan. Wang et al., Table 2. Best human score on a sample.'],
-    footage:['The home in Figure 9.', 'Wang et al. · Spatial4D-Bench via RoomTour3D. Excerpt and annotations under CC BY-SA 4.0.'],
-    glass:['Which way at step 7?', 'Your destination is the bedroom, then the bathroom. GPT-5 chose right at both turns.'],
-    edges:['Step 6 already turns right.', 'The bedroom is on the right of the image. Which direction takes you through its door?'],
-    solve:['Nearly parallel.', 'The doorway headings differ by about 1°. The traveller needs to face the original direction again.'],
-    passage:['Follow the lamp.', 'At the bed, step 9 tells us to turn right. The next clue is the bedside lamp.'],
-    bath:['Step 11 turns right.', 'The top of the picture and the bathroom doorway give an estimated angle of 96°.'],
-    solved:['Both turns match.', 'One worked example from the paper. We used two views from the full walkthrough.'],
-    limits:['What did we supply?', 'I chose the landmarks. An answer-blind Astra session selected the frames and marked four edges.'],
-    clock:['Which way at the clock?', 'Station simulation · Two benches fit the same instruction.'],
-    greedy:['The closest match fails.', 'Right → left. The gate is closed.'],
-    whole:['Check the whole route.', 'Left → right. The platform is reachable on this synthetic map.'],
-    graph:['Which rooms connect?', 'Build on 3D Scene Graph by Armeni et al. Link each passage to the frames that support it.'],
-    steiner:['Is it the same door?', 'Possible collaboration with Emily Steiner, inspired by ReScene4D.'],
-    pool:['194 indoor routes.', 'VSI-Bench is the main test. Each question asks for the whole turn sequence.'],
-    methods:['GPT-6.3 Astra', 'Proposed comparison. All three conditions use the same 32 frames, including for reconstruction.'],
-    ablate:['Did the model use the video?', 'Proposed diagnostic on a separate sample. Hold the instructions fixed.'],
-    errors:['Map or planning error?', 'Keep the search fixed. Change just the map.'],
-    weeks:['A four-week study.', 'I aim to arrive with a working draft and 20 development routes.'],
-    close:['Did more routes become correct?', 'Compare the doorway method with the object list on the same routes.']
+    intro:['4D scene understanding','Ioannis Tzachristas · Technical University of Munich'],
+    first:['Visit A','Both cushions lie on the floor.'],
+    second:['Visit B','Both cushions now rest on the chair.'],
+    merge:['A misleading answer','A floor observation from A and a chair observation from B can be combined by mistake.'],
+    data:['Two scans of one room','3RScan training data · bcb0fe17 and bcb0fe19. The support labels come from 3DSSG.'],
+    hide:['Partial observation','A controlled test hides one support relation in visit B.'],
+    uncertain:['What can we infer?','An unobserved relation leaves a gap in the evidence.'],
+    construction:['Construction progress','Which conditions were recorded during the same site inspection?'],
+    cife:['A question for the lab','Iro Armeni and Emily Steiner · Stanford Center for Integrated Facility Engineering'],
+    graph:['Spatial relations','Armeni et al. · 3D Scene Graph · ICCV 2019'],
+    track:['Object identity','Steiner et al. · ReScene4D · CVPR 2026'],
+    question:['Proposed study','Do models combine facts that belong to different visits?'],
+    index:['Evidence by visit','Each relation retains its source scan and the identities of the objects involved.'],
+    yes:['Yes','Both cushions are on the chair in visit B. Cite the scan.'],
+    no:['No','Each recorded visit contradicts the mixed arrangement.'],
+    unknown:['Unknown','One support relation is hidden. Another observation could settle the question.'],
+    issues:['Where did it fail?','Replace one estimated input at a time with the reviewed annotation.'],
+    footage:['One walkthrough','Spatial4D-Bench · Wang et al., Fig. 9 · Video from RoomTour3D'],
+    edges:['Measuring a turn','The marked edges show the relative orientation of two openings.'],
+    solve:['Facing the bedroom','The two estimated headings differ by about 1.4 degrees.'],
+    pilot:['Four weeks','Target ten reviewed rooms, subject to eligibility. Start with the released annotations.'],
+    comparisons:['Three comparisons','Proposed model · GPT-6.3 Astra. Use the same questions and observations.'],
+    scores:['What to measure','Count false claims while checking recall and performance on incomplete observations.'],
+    close:['4D scene understanding','Ioannis Tzachristas · Technical University of Munich']
   };
-  function roomMap(){
-    let a=panel(8,10,704,380)+word(360,64,'One room links both views',29,ink,650)
-      +path('M130 206 H590',blue,6)
-      +word(247,141,'0:34.42',24,sub)+word(474,141,'0:39.08',24,sub);
-    for(const [x,name] of [[130,'Kitchen'],[360,'Bedroom'],[590,'Bath']]){
-      const mid=x===360;
-      a+=panel(x-94,165,188,82,mid?blue:'#e5edf7',17)+word(x,216,name,28,mid?white:ink,650);
-    }
-    a+=word(360,309,'Each link records a doorway',24,ink)
-      +word(360,343,'and the frame where it was seen.',24,sub,500);
-    return svg(a,'Kitchen to bedroom at 34.42 seconds. Bedroom to bathroom at 39.08 seconds.');
+  function outline(items){
+    let a='';
+    items.forEach(([h,d],i)=>{
+      const y=65+123*i;
+      if(i)a+=path('M26 '+(y-64)+'H689','#cdcdc7',1.5);
+      a+=word(30,y,'0'+(i+1),22,rust,650,'start')+word(88,y,h,29,ink,680,'start')+word(88,y+38,d,23,sub,450,'start');
+    });
+    return svg(a,items.flat().join('. '));
   }
-  function chart(second){
-    const bar=(y,label,value,c)=>word(52,y,label,27,ink,600,'start')+word(662,y,value+'%', 30,c,700,'end')+panel(52,y+19,610,19,'#e3eaf1',10)+panel(52,y+19,6.1*value,19,c,10);
-    return svg(panel(10,15,700,370)+word(52,69,'Exact turn sequences',29,ink,700,'start')+
-      bar(133,'GPT-5',32.83,blue)+bar(242,'Best human on sample',91.67,sub)+
-      word(52,343,second?'Our prototype still awaits full evaluation.':'One incorrect turn scores zero.',24,sub,500,'start'),'GPT-5 32.83%. Best human on a sample 91.67%. Published reference results.');
-  }
-  function rows(lines,highlight=0){
-    const size=lines.length===4?91:118;
-    return svg(lines.map(([a,b],i)=>{
-      const y=24+i*size, h=size-13, hot=i+1===highlight;
-      return panel(12,y,696,h,hot?'#deebff':white)+pin(61,y+h/2,String(i+1),hot?blue:ink)+word(108,y+h/2-3,a,27,hot?blue:ink,650,'start')+word(108,y+h/2+26,b,22,sub,450,'start');
-    }).join(''),lines.flat().join('. '));
-  }
-  function opening(next){
-    const ring='<circle cx="205" cy="199" r="127" fill="none" stroke="#e1e9f4" stroke-width="26"/>'+
-      '<circle cx="205" cy="199" r="127" fill="none" stroke="'+blue+'" stroke-width="26" pathLength="100" stroke-dasharray="32.83 67.17" transform="rotate(-90 205 199)"/>';
-    return svg(panel(7,14,706,372)+ring+word(205,211,'32.83%',51,blue,700)+word(205,247,'GPT-5',24,sub,600)+
-      word(395,132,'Route Plan',39,ink,650,'start')+
-      word(395,185,'Every turn correct,',25,sub,500,'start')+
-      word(395,221,'in the right order.',25,sub,500,'start')+
-      word(395,285,next?'Can we improve it?':'Wang et al. · Table 2',24,next?blue:sub,650,'start'),
-      'Spatial4D-Bench Route Plan. GPT-5 achieved 32.83 percent fully correct answers.');
-  }
-  function sequence(hide){
-    // Illustrative frame indices for the diagnostic, not benchmark annotations.
-    let g=panel(8,10,704,380)+word(42,65,hide?'Mask the same number of frames':'A room appears across several views',29,ink,650,'start');
-    function frame(x,y,d,off){
-      const shape=d===1?panel(x+30,y+14,60,55,sub,4)+panel(x+39,y+23,42,46,white,1)+path('M'+(x+38)+' '+(y+24)+' l24 8 v43 l-24 -6Z',blue,4):
-        d===2?panel(x+18,y+20,84,38,blue,9)+panel(x+10,y+39,100,24,'#6589d8',7)+panel(x+24,y+31,72,17,'#bcd3ff',5):
-        d===0?panel(x+16,y+32,89,33,'#87a3b6',4)+panel(x+11,y+27,98,8,ink,2)+dot(x+37,y+22,5,blue)+dot(x+53,y+22,5,blue):
-        path('M'+(x+15)+' '+(y+62)+' l25 -27 20 20 20 -15 20 22',sub,5)+dot(x+84,y+19,7,sub);
-      return panel(x,y,120,83,off?'#dce2eb':'#edf3fc',9)+(off?word(x+60,y+57,'×',46,sub,500):shape);
-    }
-    if(!hide){
-      for(const [i,name] of ['Kitchen','Doorway','Sofa'].entries()){
-        const x=88+i*210;
-        g+=frame(x,130,i,false)+word(x+60,250,name,23,ink);
-        if(i<2)g+=word(x+165,183,'→',36,blue);
+  function relations(link,lab=false){
+    const u=lab?'Shelving':'Cushion 7',v=lab?'Cart':'Cushion 8';
+    let a=word(248,47,'Visit A',27,ink)+word(557,47,'Visit B',27,ink);
+    for(const [i,name] of [u,v].entries()){
+      const y=124+i*133;
+      a+=word(19,y+6,name,22,ink,650,'start');
+      if(link)a+=path('M248 '+y+'H557','#757c78',3,'7 7');
+      for(const j of [0,1]){
+        const x=j?557:248;
+        const t=lab?(i===0?['Incomplete','Complete']:['In bay','Outside bay'])[j]:['Floor','Chair'][j];
+        a+=panel(x-102,y-38,204,76,j?'#dceae8':'#f1e4d2',6)+word(x,y+9,t,27,ink,600);
       }
-      g+=path('M80 308 H632 L615 295 M632 308 L615 321',blue,4)+word(360,356,'Time →',23,sub);
-    }else{
-      for(let i=0;i<2;i++){
-        const y=96+i*115;
-        g+=word(38,y+36,i?'Hide other':'Hide door',22,i?sub:blue,650,'start')+word(38,y+63,'views',22,i?sub:blue,650,'start');
-        for(let j=0;j<4;j++)g+=frame(172+j*133,y,j,j===(i?3:1));
-      }
-      g+=word(360,354,'Compare the loss in exact answers.',23,ink);
     }
-    return svg(g,hide?'Proposed controlled comparison. Mask doorway views or unrelated views.':'Schematic sequence of a kitchen, doorway and sofa seen at different times.');
-  }
-  function outcome(){
-    return svg(panel(7,10,706,380)+word(360,70,'VSI-Bench  /  Route Planning',29,ink)+
-      panel(37,103,283,137,'#dff4ef')+word(180,159,'Wrong → right',28,green)+word(180,203,'Corrections',24,green,500)+
-      word(360,183,'−',48,ink,500)+panel(400,103,283,137,'#fce9e3')+word(540,159,'Right → wrong',28,rust)+word(540,203,'New errors',24,rust,500)+
-      word(360,302,'Net change in correct answers',27,ink)+word(360,348,'Full sequences  ·  174 comparison routes',22,sub,500),
-      'Count corrected sequences and subtract new errors on the same held-out homes.');
+    a+=word(360,366,lab?'Example question for a construction site':link?'Same object IDs, different supports':'Each edge describes a support relation.',22,sub);
+    return svg(a,lab?'The cart is present in the first visit and shelving complete in the second.':'Track two objects across two visits.');
   }
   const evidence=window.doorProof, marks=evidence.measurements;
   const action={A:'Left',B:'Right',C:'Around'};
@@ -184,7 +141,7 @@
   }
   for(const button of caseButtons)button.onclick=()=>caseStudy(+button.dataset.stepCase);
   caseStudy(7);
-  let last=-1, scene='', start=0, ctx, clip, raf=0, clipEnd=0, stopAt=length;
+  let last=-1, scene='', start=0, clip, raf=0, clipEnd=0, stopAt=length;
   function showExcerpt(index){
     clipEnd=cues[index+1].at;
     if(!clip){
@@ -198,61 +155,55 @@
     screen.replaceChildren(clip);
   }
   function show(c,index){
-    const s=c.scene, next=cues[index-1]?.scene===s;
+    const s=c.scene, k=index-cues.findIndex(x=>x.scene===s);
     const ch=chapters.findLastIndex(d=>d.at<=c.at);
     picker.selectedIndex=ch;
-    $('sceneTag').textContent=String(ch+1).padStart(2,'0')+'  /  '+(s==='intro'?'Route Plan':chapters[ch].chapter);
-    $('sceneTitle').textContent=s==='close'&&next?'When should we change a turn?':labels[s][0];
-    $('sceneNote').textContent=s==='close'&&next?'Doorway geometry for indoor routes. Ioannis Tzachristas, Technical University of Munich.':labels[s][1];
+    $('sceneTag').textContent=String(ch+1).padStart(2,'0')+'  /  '+chapters[ch].chapter;
+    const label=(title,body)=>{$('sceneTitle').textContent=title;$('sceneNote').textContent=body;};
+    label(...labels[s]);
     stage.dataset.scene=s;
     captions.textContent=c.text;
     if(scene!==s){
       scene=s;
-      start=cues.find(d=>d.scene===s).at;
-      ctx=null;
+      start=cues[index].at;
     }
-    if(station[s]){
-      if(!ctx){
-        screen.innerHTML='<canvas aria-label="Simulated station" role="img" width="1600" height="928"></canvas>';
-        ctx=screen.firstElementChild.getContext('2d');
-      }
-    }else if(s==='intro')screen.innerHTML=opening(next);
-    else if(s==='scope')screen.innerHTML=next?sequence(false):rows([['Spatial4D-Bench','18 tasks across six categories.'],['Spatial reasoning','Connect observations across rooms.'],['Route Plan','Recover every missing action in order.']],3);
-    else if(s==='footage'||s==='passage')showExcerpt(index);
-    else if(s==='glass')screen.innerHTML=stagePhoto(7,false);
-    else if(s==='edges'){
-      screen.innerHTML=stagePhoto(7,next);
-      if(next){$('sceneTitle').textContent='Compare the top edges.';$('sceneNote').textContent='Measure their slopes and heights in one frame to estimate each wall’s orientation.';}
+    if(s==='footage'){showExcerpt(index);return;}
+    let content;
+    switch(s){
+      case 'intro':
+        if(k)label('One on each surface?','Did either visit show one cushion on the floor and the other on the chair?');
+        content=twin();break;
+      case 'first':case 'second':content=twin(s);break;
+      case 'merge':
+        if(k)label('Neither visit','Both relations appear in the records, but they come from different scans.');
+        content=k?ledger('no'):twin('pooled');break;
+      case 'data':content=k?twin():relations(true);break;
+      case 'hide':
+        if(k===1)label('Visit A rules it out','We can still see that both cushions are on the floor.');
+        if(k===2)label('Visit B is unresolved','We cannot rule out a cushion on the floor.');
+        content=k===2?ledger('unknown'):twin('masked');break;
+      case 'uncertain':content=ledger('unknown');break;
+      case 'construction':
+        if(k)label('A single inspection?','The shelving and the cart must be visible in the required states during one visit.');
+        content=site();break;
+      case 'cife':content=relations(true,true);break;
+      case 'graph':content=relations(false);break;
+      case 'track':content=relations(true);break;
+      case 'question':content=twin('pooled');break;
+      case 'index':content=relations(true);break;
+      case 'yes':case 'no':case 'unknown':content=ledger(s);break;
+      case 'issues':content=outline([['Object matching','Was this the same object on both visits?'],['Spatial relation','Was the support correctly identified?'],['Reasoning','Did the evidence come from one visit?']]);break;
+      case 'edges':content=stagePhoto(7,true);break;
+      case 'solve':
+        if(k===1)label('Right, then left','The left turn at step 7 restores the heading before step 6.');
+        if(k===2)label('A spatial control','The guided solver matches the reference. Both views come from one visit.');
+        content=k===2?finalAnswer():compareDirections(k===1?2:0);break;
+      case 'pilot':content=outline([['Before arrival','Working draft and reproducible cases'],['Weeks 1–2','Check identities and annotate relations'],['Weeks 3–4','Freeze the protocol and compare errors']]);break;
+      case 'comparisons':content=outline([['Pooled facts','Remove the visit labels.'],['Separate visits','Keep the source of every relation.'],['Graph check','Verify the answer against each visit.']]);break;
+      case 'scores':content=outline([['False positive rate','Do mixed observations lead to a yes?'],['Recall','Do we still find genuine matches?'],['Unknown accuracy','Do we know when evidence is missing?']]);break;
+      case 'close':content=twin();break;
     }
-    else if(s==='solve'){
-      const mode=index-cues.findIndex(x=>x.scene==='solve');
-      screen.innerHTML=compareDirections(mode);
-      if(mode===1){$('sceneTitle').textContent='Two rights turn you around.';$('sceneNote').textContent='A second right makes a half turn in total. The bedroom lies in the opposite direction.';}
-      if(mode===2){$('sceneTitle').textContent='A left restores the heading.';$('sceneNote').textContent='Right 90° at step 6, then left 90° at step 7. The diagram shows the turns schematically.';}
-    }
-    else if(s==='bath')screen.innerHTML=stagePhoto(11,true);
-    else if(s==='solved')screen.innerHTML=finalAnswer();
-    else if(s==='limits'){
-      screen.innerHTML=next?rows([['Left, then right','Fits the bathroom view.'],['Right, then right','Fits the bathroom view.'],['Around, then right','Fits the bathroom view.']]):rows([['Landmarks','Selected with the published case in view.'],['Image measurements','Four edges marked by a separate model.'],['Geometry','Estimated on a level floor and camera.']],2);
-      if(next){$('sceneTitle').textContent='Three pairs survive.';$('sceneNote').textContent='Without the kitchen measurement, step 11 is clear. Step 7 remains open.';}
-    }
-    else if(s==='ablate')screen.innerHTML=sequence(true);
-    else if(s==='close')screen.innerHTML=next?rows([['One supported turn sequence','Use the geometry to revise the answer.'],['Several sequences remain','Keep the object-list answer.'],['Check every revision','Which video frames justified the change?']],3):outcome();
-    else if(s==='graph')screen.innerHTML=roomMap(s);
-    else if(s==='score')screen.innerHTML=chart(next);
-    else if(s==='pool'){
-      screen.innerHTML=svg(panel(10,12,700,376)+word(48,68,'VSI-Bench  /  Route Planning',30,ink,650,'start')+
-        [[194,'All route questions'],[97,'Mention a door'],[58,'Also need two or more turns']].map(([n,label],i)=>{
-          const y=122+i*85,col=i===0?ink:next?blue:sub;
-          return word(48,y,label,23,col,600,'start')+word(663,y,String(n),29,col,700,'end')+panel(48,y+13,617,16,'#e1e9f4',8)+panel(48,y+13,617*n/194,16,col,8);
-        }).join('')+word(360,363,'Question wording only  ·  visual relevance to test',21,sub,500),'Counts of VSI-Bench questions and nested door mentions.');
-      if(next){$('sceneTitle').textContent='Does the door matter?';$('sceneNote').textContent='97 questions name a door. We still need to check which answers depend on seeing it.';}
-    }
-    else if(s==='methods')screen.innerHTML=rows([['Video only','Select one complete route.'],['Add object positions','Use a reconstructed list of landmarks.'],['Add doorway evidence','Test room links, orientation and time.']],1+index-cues.findIndex(x=>x.scene==='methods'));
-    else if(s==='errors')screen.innerHTML=rows([['Geometric planner','Compare with a GeoLift-style grid search.'],['Independently checked map','Replace the estimated room connections.'],['Follow the error','Does the first wrong turn change?']],2);
-    else if(s==='steiner')screen.innerHTML=rows([['ReScene4D','Match objects across 3D scans.'],['Proposed transfer','Match a doorway across observations.'],['Routing question','Which rooms does it connect?']],2);
-    else if(s==='weeks')screen.innerHTML=rows([['Check maps','Verify doorways independently.'],['Compare three methods','Keep the same 32 video frames.'],['Trace errors','Change only the map or the heading.'],['Evaluate','Score the other 174 routes separately.']],next?4:1);
-
+    screen.innerHTML=content;
   }
   function display(seconds){
     const t=Math.max(0,Math.min(length,seconds||0));
@@ -264,13 +215,6 @@
       const to=(scene==='footage'?marks.frame1:marks.frame2)/12;
       const position=Math.round((from-31+fraction*(to-from))*12)/12;
       if(Math.abs(clip.currentTime-position)>.025 && (exporting||!clip.seeking||track.paused))clip.currentTime=position;
-    }
-    if(ctx){
-      const fraction=scene==='clock'?0.20:reduced.matches&&!exporting?1:Math.min(1,Math.max(0,(t-start)/4.5));
-      if(ctx.frame!==fraction){
-        window.drawStation(ctx,...station[scene],fraction,scene==='clock');
-        ctx.frame=fraction;
-      }
     }
     seek.value=t;
     seek.setAttribute('aria-valuetext',time(t)+' of 3:00');
@@ -318,10 +262,10 @@
     });
   }
   function begin(silent,offset=0){
-    last=-1;scene='';ctx=null;
+    last=-1;scene='';
     box.showModal();
     setMute(silent);setCC(true);
-    stopAt=offset?cues.find(c=>c.scene==='graph').at:length;
+    stopAt=offset?cues.find(c=>c.scene==='pilot').at:length;
     go(offset);run();play.focus({preventScroll:true});
   }
   $('tour').onclick=()=>begin(false);

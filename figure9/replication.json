@@ -1,0 +1,32 @@
+{
+  "frame1": 414,
+  "glass": [
+    85,
+    1,
+    205,
+    16
+  ],
+  "bedroom": [
+    416,
+    36,
+    505,
+    49
+  ],
+  "frame2": 462,
+  "picture": [
+    255,
+    99,
+    329,
+    105
+  ],
+  "adjacent": [
+    493,
+    127,
+    578,
+    104
+  ],
+  "lamp_x": 386,
+  "doorway_x": 536,
+  "same_level": true,
+  "notes": "Independent second annotation on coordinator-selected frames. Same-floor assumption shared with the main run."
+}

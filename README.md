@@ -6,17 +6,17 @@
 
 **Can a later view correct an earlier turn?** Track which frames show each doorway and which rooms it connects. Keep competing turns until the destination rules one out. The [experiment](#experiment) counts how many complete answers this strategy corrects and how many it makes worse. A separate check hides the decisive frames, then compares the effect with hiding the same number of unrelated frames.
 
-The prototype uses synthetic geometry. **No improvement on Spatial4D-Bench has been measured.**
+The [worked example](figure9/) uses the real walkthrough. An independent model session selected two frames and marked four edges. With those measurements and the specified landmarks, a geometric solver recovers **left, then right**. The design used a known example. **Full benchmark performance remains unmeasured.**
 
 [Read the proposal and try the station](https://jtzach.github.io/3D-pedestrian-vision/)
 
 **Three-minute demo** · [Narrated video](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4) · [Silent video](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan-silent.mp4) · [Timed script](route-script.txt) · [Captions](route.srt)
 
-Select **Narrate it myself** for a muted rehearsal with captions. This runs locally in the browser without microphone access. Both movies use a schematic in place of the externally hosted walkthrough. The English narration uses a synthetic voice generated locally with Kokoro-82M.
+Select **Narrate it myself** for a muted rehearsal with captions. The English narration uses a synthetic voice generated locally with Kokoro-82M. Both movies include the original home, marked frames and a schematic explanation. The [adapted demos and footage](figure9/#credits) are available under CC BY-SA 4.0.
 
 ## Reproduce the station example
 
-The 3D test links simulated camera observations to a supplied station graph. It assumes known camera intrinsics, a shared coordinate frame and scale, preprocessed instructions and discrete headings. All 55 software tests pass. Inferring the graph from a real walkthrough remains an open problem.
+The 3D test links simulated camera observations to a supplied station graph. It assumes known camera intrinsics, a shared coordinate frame and scale, preprocessed instructions and discrete headings. Inferring the graph from a real walkthrough remains an open problem.
 
 Python 3.8+ with no external packages is sufficient.
 

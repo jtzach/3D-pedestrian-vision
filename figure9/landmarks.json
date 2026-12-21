@@ -1,0 +1,40 @@
+{
+  "frame1": 413,
+  "glass": [
+    137,
+    5,
+    275,
+    16
+  ],
+  "bedroom": [
+    435,
+    40,
+    528,
+    48
+  ],
+  "frame2": 469,
+  "picture": [
+    178,
+    73,
+    276,
+    82
+  ],
+  "adjacent": [
+    469,
+    101,
+    613,
+    48
+  ],
+  "lamp_x": 350,
+  "doorway_x": 542,
+  "same_level": true,
+  "cues": [
+    "413 shows the top seam of the glazed door and the inner lintel of the bedroom entrance beyond a short recess. A covered patio, chair and railing are visible through the glass. The bedroom shows a chandelier, window, bench and bed.",
+    "469 shows the upper edge of the framed artwork over the headboard and the outer top of the bathroom casing. The lit bedside lamp sits left of the bathroom opening. A freestanding white tub, vanity and tiled shower opening are visible beyond it.",
+    "Dark flooring continues into the bedroom. The bathroom floor changes to light tile with no visible step."
+  ],
+  "caveats": [
+    "Same level refers to the two interior passages. The closed glazed door obscures the exterior threshold.",
+    "Frame 413 has slight motion blur. Endpoints are approximate to a few pixels. The bathroom center is the midpoint between the inner jambs near lamp height."
+  ]
+}

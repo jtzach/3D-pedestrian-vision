@@ -10,9 +10,10 @@
   <script defer src="station.js?v=en3"></script>
   <script defer src="search.js?v=en2"></script>
   <script defer src="visits.js?v=en2"></script>
-  <link rel="stylesheet" href="route-player.css?v=4d2">
-  <script defer src="route-cues.js?v=4d2"></script>
-  <script defer src="route-player.js?v=4d2"></script>
+  <link rel="stylesheet" href="route-player.css?v=fig9a">
+  <script defer src="route-cues.js?v=fig9a"></script>
+  <script defer src="figure9/trace.js?v=fig9a"></script>
+  <script defer src="route-player.js?v=fig9a"></script>
 </head>
 <body>
   <header><nav class="wrap" aria-label="Proposal sections">
@@ -26,7 +27,7 @@
       <section class="lead">
         <p class="eyebrow">Research proposal <b>/</b> Route Plan</p>
         <h1>Spatial4D-Bench<br><em>Can we fix step 7?</em></h1>
-        <p class="aim">GPT-5 got <strong>32.83%</strong> of Route Plan questions right. Can a doorway seen later in the video correct an earlier turn?</p>
+        <p class="aim">GPT-5 got <strong>32.83%</strong> of Route Plan questions right. In one published failure, two doorways show why the traveller must turn left.</p>
         <div class="watch" id="demo">
           <button type="button" id="tour" aria-haspopup="dialog" title="Play the Spatial4D-Bench pitch with AI narration"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.9a1.2 1.2 0 0 1 1.8-1l14 8a1.25 1.25 0 0 1 0 2.2l-14 8A1.2 1.2 0 0 1 5 20Z"/></svg>Play demo <span>3:00</span></button>
           <button type="button" id="narrate" aria-haspopup="dialog">Narrate it myself</button>
@@ -51,9 +52,30 @@
           <button type="button" aria-pressed="false" data-step-case="11">Step 11 · Final turn</button>
         </div>
         <div id="turnChart"></div>
-        <div class="case-result"><b>0 / 1</b><span id="caseNote" role="status">GPT-5 chose right at step 7. The correct turn was left.</span></div>
+        <div class="case-result"><span id="caseNote" role="status"></span></div>
+        <div class="case-source"><button type="button" id="watchProof" aria-haspopup="dialog">▶ See the solution · 1:05</button><a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/figure9">RoomTour3D · CC BY-SA 4.0 ↗</a></div>
       </section>
     </div>
+    <details class="proof" id="step7">
+      <summary>How the solver gets both turns right <span>Test the evidence</span></summary>
+      <div class="proofInside">
+        <div>
+          <h2>Which way do the doors face?</h2>
+          <p>At <strong>0:34.42</strong>, compare the tops of the two openings. Their estimated headings differ by just <strong>1.4°</strong>. Step 6 turns us 90° right. Turning left restores the direction we need. Another right would point us back into the kitchen.</p>
+          <p>At <strong>0:39.08</strong>, the picture above the bed and the bathroom door give a second angle of <strong>95.8°</strong> to the right.</p>
+          <p class="note">I chose the landmarks after reading the paper. An Astra session without the answer key selected frames and marked edges. The solver assumes level floors, a level camera and straight approaches to each wall.</p>
+          <p class="note"><a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4#t=31,42">Full walkthrough ↗</a> · <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/figure9">Frame match, assumptions and code ↗</a></p>
+        </div>
+        <div class="experiment">
+          <h3>Remove a clue</h3>
+          <label><input id="use7" type="checkbox" checked> Kitchen and bedroom doorways</label>
+          <label><input id="use11" type="checkbox" checked> Headboard and bathroom wall</label>
+          <label><input id="reverse6" type="checkbox"> Change step 6 to a left turn</label>
+          <div id="remaining" role="status"></div>
+          <p class="note">Each row compares a possible step 7 with the three level turns at step 11. Stairs are excluded on this floor.</p>
+        </div>
+      </div>
+    </details>
     <section class="chapter" id="task">
       <div class="kicker"><span>01</span> Spatial4D-Bench · Try a Route Plan question</div>
       <div class="split">
@@ -236,7 +258,8 @@
         <span class="tourStatus" role="status" id="tourMessage"></span>
       </div>
     </div>
-    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=4d2"></audio>
+    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=fig9a"></audio>
   </dialog>
+  <p class="wrap attribution">Footage and marked frames adapted from <a href="https://spatial4d-bench.github.io/spatial4d/">Wang et al., Spatial4D-Bench</a> via <a href="https://roomtour3d.github.io/">Han et al., RoomTour3D</a>. <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4">Original video</a> · Adapted media and demos under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
   <footer class="wrap"><span>Ioannis Tzachristas · <a href="Route-Plan.mp4" download>Download the narrated demo</a></span> <a href="#top">Back to top ↑</a></footer>
 </body></html>

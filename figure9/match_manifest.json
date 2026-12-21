@@ -1,0 +1,49 @@
+{
+  "paper_url": "https://arxiv.org/html/2601.00092v2#S4.F9",
+  "source_url": "https://arxiv.org/src/2601.00092v2",
+  "source_sha256": "e82bcc920c5b2ca733bb5970a556c211543b9f1a3d433e193c40328d9beac261",
+  "figure_path": "Figures/failure_cases/GPT5_navigation.pdf",
+  "figure_pdf_sha256": "7ed86799c74bdc529ef5717f77b2ded1edb967670d4830fe11e0ef2e800b07e1",
+  "embedded_jpeg_sha256": "33ae0d2edf7a91a3e3b1b1eeccb83fe941849c11f4ecf8d323c0ef44eabc8ba2",
+  "video_index": "https://github.com/spatial4d-bench/spatial4d/blob/0f2ec818e01ae22918538df2a07aa83f45456605/index.html#L2211-L2257",
+  "videos": {
+    "00JAWNvUCrA.mp4": {
+      "url": "https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/00JAWNvUCrA.mp4",
+      "sha256": "fbbd12c8374888c801bef8854dfde64af09f59a196e8c8045497558d039aa3ed",
+      "fps": 12.0,
+      "frames": 2715
+    },
+    "0qw2HOHjiyU.mp4": {
+      "url": "https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4",
+      "sha256": "9068abc03fc0a8b1b5f7789876093e8226b29e10dfe5800a0d4b251329c04c3e",
+      "fps": 12.0,
+      "frames": 3081
+    },
+    "1isvIBZ897c.mp4": {
+      "url": "https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4",
+      "sha256": "a2e1e79c62bedb2ae1e26202ef741ecf6c905c9b650eb7634dd056772f5b63bb",
+      "fps": 12.0,
+      "frames": 1553
+    }
+  },
+  "parameters": {
+    "x_offsets": [
+      0,
+      233,
+      470,
+      700,
+      926,
+      1154,
+      1386,
+      1706,
+      1934
+    ],
+    "tile_crop": "[22:144,x+6:x+223]",
+    "video_crop": "[15:345,19:621]",
+    "resize": "111x62 INTER_AREA",
+    "metric": "dot of mean-centered unit-length grayscale vectors, max over all frames, per tile per video",
+    "opencv": "4.11.0",
+    "numpy": "2.4.1",
+    "pymupdf": "1.27.1"
+  }
+}

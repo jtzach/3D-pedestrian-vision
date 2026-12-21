@@ -17,8 +17,8 @@
   const {plan,drawViews}=window.SceneViews;
   const labels={
     intro:['4D scene understanding for pedestrian routing','Ioannis Tzachristas · Technical University of Munich'],
-    network:['Two paths','A synthetic station with fixed distances and two gates that can change between visits.'],
-    question:['Was the shortcut ever open?','The two gates must be open during the same visit.'],
+    network:['Two paths','This simulated station has a supplied floor plan. The shortcut crosses both gates.'],
+    question:['From video to a floor plan','Can we tell which passages were open at the same time?'],
     visitA:['Visit A','Simulated views of two passages on the same day. The second gate blocks the shortcut.'],
     visitB:['Visit B','The same passages on another day. The first gate now blocks the shortcut.'],
     pool:['A false shortcut','The 24 m route combines gate 1 from A with gate 2 from B.'],
@@ -26,7 +26,7 @@
     flip:['A controlled test','Keep the observations. Change which ones occurred together.'],
     hidden:['Incomplete footage','Visit B · Hide the view of gate 1. Its status is now unknown.'],
     bounds:['What can we verify?','The bypass is open. The shortest distance could be 24 m or 40 m.'],
-    graph:['3D Scene Graph','Iro Armeni et al. · ICCV 2019. Link objects and places to camera views.'],
+    graph:['3D Scene Graph','Iro Armeni et al. · ICCV 2019. Link each passage on the plan to the frames that show it.'],
     identity:['ReScene4D','Emily Steiner et al. · CVPR 2026. Associate objects across repeated 3D scans.'],
     project:['Changing buildings','Iro Armeni and Emily Steiner · Stanford CIFE project on construction progress.'],
     footage:['Spatial4D-Bench · Route Plan','Watch one walkthrough. Fill in the missing moves on a route through several rooms.'],
@@ -34,7 +34,7 @@
     solve:['Facing the bedroom','The two estimated headings differ by about 1.4 degrees.'],
     pilot:['Four weeks','A pilot study on repeated videos of pedestrian paths.'],
     field:['Ten paths, two visits','Proposed collection at sites with permission. Record each layout while it is stable.'],
-    methods:['Same evidence','Use the same footage and known network distances for each method.'],
+    methods:['Does a floor plan help?','Use the same video and route question. Change which plan the model can use.'],
     metrics:['What to measure','Score each visit separately and report results by location.'],
     close:['From vision to transport','How does a mistake about the scene affect a passenger’s walk?']
   };
@@ -167,7 +167,9 @@
     let content;
     switch(s){
       case 'intro':case 'network':content=plan();break;
-      case 'question':content=k?plan('pooled'):matrix();break;
+      case 'question':
+        if(k)label('Was the shortcut ever open?','A route can look possible if we combine different visits.');
+        content=k?plan('pooled'):plan();break;
       case 'visitA':case 'visitB':
         content='<canvas width="1440" height="800" aria-label="Two simulated camera views of the station gates."></canvas>';break;
       case 'pool':content=plan('pooled');break;
@@ -191,7 +193,7 @@
         content=k===2?finalAnswer():compareDirections(k===1?2:0);break;
       case 'pilot':content=outline([['Before arrival','Working draft, prototype and protocol'],['Weeks 1–2','Record paired walks and check the labels'],['Weeks 3–4','Compare methods and analyse errors']]);break;
       case 'field':content=outline([['20 short videos','Two visits per origin and destination pair'],['Reference network','Measure the length of each link separately'],['Passage status','Check each link against a site record']]);break;
-      case 'methods':content=outline([['Direct video reasoning','Proposed model · GPT-6.3 Astra'],['One pooled map','Accept any observed opening'],['One map per visit','Keep the evidence for each visit together']]);break;
+      case 'methods':content=outline([['Video alone','Answer the route question directly'],['Video + inferred plan','Sketch the layout before choosing a route'],['Video + verified plan','Check which route errors remain']]);break;
       case 'metrics':content=outline([['Route accuracy','Is the selected path feasible and shortest?'],['False openings','How often does it use a blocked passage?'],['Detour error and coverage','Report metres and the share answered']]);break;
       case 'close':
         if(k)label('A 16 m detour','In this station, a passenger must walk 40 m on either visit. The pooled map predicts 24 m.');

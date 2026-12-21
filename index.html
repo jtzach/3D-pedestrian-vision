@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>4D scene understanding for pedestrian routing | Ioannis Tzachristas</title>
-  <meta name="description" content="Two walkthroughs show the same station during renovation. Can a video model tell which passages were open together and find the shortest route on each visit?">
+  <meta name="description" content="Can a model infer a floor plan from a walkthrough, recover missing turns and update a pedestrian route when the building changes?">
   <link rel="icon" type="image/svg+xml" href="route.svg">
   <link rel="preload" href="fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="route-player.css?v=path1">
   <link rel="stylesheet" href="study.css?v=path3">
   <script defer src="scene-views.js?v=path1"></script>
   <script defer src="figure9/trace.js?v=path1"></script>
-  <script defer src="route-cues.js?v=path1"></script>
-  <script defer src="route-player.js?v=path2"></script>
+  <script defer src="route-cues.js?v=map1"></script>
+  <script defer src="route-player.js?v=map1"></script>
   <script defer src="navigation.js?v=path4"></script>
 </head>
 <body id="top">
@@ -34,10 +34,10 @@
       <div class="lead">
         <p class="label">Research proposal · Technical University of Munich</p>
         <h1>4D scene <br>understanding <br>from video</h1>
-        <p class="intro">Two videos show the same station during renovation. Each gate is open in one of them. Can a model tell whether a passenger could walk through both gates on the same visit?</p>
+        <p class="intro">Can a model sketch a floor plan from a video and use it to work out which way to turn? If we film the building again after a barrier moves, can it tell which routes are still open?</p>
         <div class="links" id="demo">
           <button id="tour" type="button" aria-haspopup="dialog">Watch demo <span>3:00</span></button>
-          <a href="Route-Plan-proposal.pdf?v=tum1">Proposal PDF</a>
+          <a href="Route-Plan-proposal.pdf?v=map1">Proposal PDF</a>
           <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/paths">Code</a>
         </div>
       </div>
@@ -62,7 +62,7 @@
       <div class="context-grid">
         <div>
           <p>In their <a href="https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring">Stanford CIFE project</a>, Iro Armeni and Emily Steiner ask how scans taken at intervals can help people track changes on a construction site.</p>
-          <p>I would study those changes in walkthrough videos. If a model recommends a blocked path, did it mistake one passage for another, or did it recognise both passages and mix up the dates?</p>
+          <p>I would ask what those changes mean for pedestrians. A model could draw the corridors correctly and still send someone through a barrier by combining observations from different days.</p>
         </div>
         <figure id="cameras">
           <canvas width="1440" height="800" aria-label="Two simulated camera views of the station passages"></canvas>
@@ -90,30 +90,33 @@
 
     <section class="chapter" id="architecture">
       <p class="label">Proposed method</p>
-      <h2>From video evidence to a pedestrian route</h2>
-      <p class="summary">Given the same floor plan, distances and videos, each model must find the shortest usable path on each visit and cite the frames that support it. Drawing on my transportation research at TUM, I would measure how often models recommend blocked paths and how accurately they estimate walking distances.</p>
+      <h2>From video to floor plan to route</h2>
+      <p class="summary">I would ask the same route question three ways, using the video alone, adding a floor plan the model sketches from it, then supplying a verified plan. Which wrong turns disappear when the layout is correct?</p>
       <figure id="diagram">
         <div class="art">
           <div class="panel">
             <h3>1. Match the passages</h3>
             <canvas id="pairFrames" width="1440" height="800" aria-label="Simulated frames from visit A. Gate 1 is open and gate 2 is blocked."></canvas>
-            <p>Locate both gates in each video, even when the camera takes a different path.</p>
+            <p>Find the same gates across videos and keep the frames that show their condition.</p>
           </div>
           <div class="panel">
-            <h3>2. Keep visits separate</h3>
-            <svg viewBox="0 0 300 167" role="img" aria-label="Visit A shows only gate 1 open. Visit B shows only gate 2 open. The bypass is open both days.">
-              <g text-anchor="middle" fill="#30312f" font-size="16">
-                <text x="146" y="20">Visit A</text><text x="251" y="20">Visit B</text>
-                <path d="M1 30H299" stroke="#babcb6"/>
-                <rect x="99" y="39" width="94" height="33" rx="3" fill="#dcebe8"/><rect x="204" y="39" width="94" height="33" rx="3" fill="#f6e2d9"/>
-                <rect x="99" y="82" width="94" height="33" rx="3" fill="#f6e2d9"/><rect x="204" y="82" width="94" height="33" rx="3" fill="#dcebe8"/>
-                <rect x="99" y="125" width="94" height="33" rx="3" fill="#dcebe8"/><rect x="204" y="125" width="94" height="33" rx="3" fill="#dcebe8"/>
-                <g text-anchor="start"><text x="0" y="61">Gate 1</text><text x="0" y="104">Gate 2</text><text x="0" y="147">Bypass</text></g>
-                <text x="146" y="61">Open</text><text x="251" y="61">Blocked</text><text x="146" y="104">Blocked</text><text x="251" y="104">Open</text>
-                <text x="146" y="147">Open</text><text x="251" y="147">Open</text>
+            <h3>2. Sketch the floor plan</h3>
+            <svg viewBox="0 0 300 167" role="img" aria-label="Schematic floor plan. The lower corridor runs through gates 1 and 2. A second corridor bypasses both. Only gate 1 opens on visit A and only gate 2 on visit B.">
+              <g text-anchor="middle" fill="#30312f" font-size="15" font-weight="570">
+                <path d="M5 86H15V8H285V86H295V110H5Z" fill="#edf3f3"/>
+                <rect x="44" y="34" width="212" height="52" fill="#fff"/>
+                <path d="M5 86H15V8H285V86H295M5 110H295M44 34H256V86H44ZM97 34V51M203 34V51" stroke="#424c50" stroke-width="2.5" fill="none"/>
+                <text x="150" y="26" fill="#375b6c">Bypass</text>
+                <text x="97" y="72">Gate 1</text><text x="203" y="72">Gate 2</text>
+                <text x="28" y="103">E</text><text x="272" y="103">P</text>
+                <path d="M97 82v10m0 12v10m106-32v10m0 12v10" stroke="#30312f" stroke-width="4"/>
+                <path d="M76 98h148" fill="none" stroke="#607774" stroke-width="1.5" stroke-dasharray="3 4"/>
+                <text x="5" y="134" text-anchor="start">Visit A</text><text x="5" y="159" text-anchor="start">Visit B</text>
+                <g fill="#00695c"><text x="97" y="134">Open</text><text x="203" y="159">Open</text></g>
+                <g fill="#a63724"><text x="203" y="134">Blocked</text><text x="97" y="159">Blocked</text></g>
               </g>
             </svg>
-            <p>Record each link as open, blocked or unknown. The barrier changes position between visits.</p>
+            <p>Map how the spaces connect. Mark each passage open, blocked or unknown for each visit.</p>
           </div>
           <div class="panel">
             <h3>3. Verify the path</h3>
@@ -129,11 +132,18 @@
                 <text x="0" y="155" fill="#a63724">Pooled visits · 24 m</text>
               </g>
             </svg>
-            <p>The shortcut requires two open gates. Mixing visits understates the walk by 16 m.</p>
+            <p>Neither visit shows both gates open. Combining visits invents a shortcut and misses a 16 m detour.</p>
           </div>
         </div>
-        <figcaption><span>Simulated station. The route verifier uses supplied passage states. Learning them from video is the proposed experiment.</span><a href="Scene-study.png?v=path1" download>Figure ↓</a></figcaption>
+        <figcaption><span>The station demo uses a supplied layout and gate states. Inferring both from video is the proposed experiment.</span><a href="Scene-study.png?v=map1" download>Figure ↓</a></figcaption>
       </figure>
+      <details class="fold" id="plans">
+        <summary>What would the model draw, and how would we test it?</summary>
+        <div class="more">
+          <p>Before seeing the route question, the model would mark rooms, connections and directions on a partial floor plan. Each passage would point to the frames where it appears. A reviewer would prepare an independent plan without marking the answer.</p>
+          <p>On a single walkthrough, I would score the missing actions in <a href="#benchmarks">Route Plan</a>. Across visits, I would check for blocked passages on the suggested path and compare it with the shortest usable route. Independent distance measurements would let me report the extra walk in metres, as part of my transportation research at TUM.</p>
+        </div>
+      </details>
       <details class="fold" id="controls">
         <summary>What if a camera misses a passage?</summary>
         <div class="more">
@@ -149,7 +159,7 @@
       <div class="route-context">
         <div>
           <p><a href="https://arxiv.org/html/2601.00092v2#S3.SS3">Wang et al.</a> at Huawei and partner universities give a model a first-person video, a starting point and heading, a destination and incomplete directions through several rooms. For each gap, the model chooses a turn or goes up or down stairs. <a href="https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189">Every action must match in order.</a></p>
-          <p>My proposed extension keeps the building and destination fixed across <strong>two visits</strong>. Moving a barrier can change which route is possible, even when the floor plan stays the same.</p>
+          <p>The benchmark scores the missing actions. I would test whether drawing a floor plan first improves that score. Finding the shortest usable path across <strong>two visits</strong> is a separate experiment.</p>
         </div>
         <figure>
           <table aria-label="Published Route Plan accuracy">
@@ -163,7 +173,7 @@
         </figure>
       </div>
       <details id="step7" class="fold">
-      <summary>Worked example · Why GPT-5 missed the turn at step 7</summary>
+      <summary>Worked example · The turn GPT-5 missed at step 7</summary>
       <p class="support-note">In Figure 9, the route runs from a hallway to a bathroom. GPT-5 chose right twice. The reference is left at step 7 and right at step 11, so the complete answer scores zero.</p>
       <div class="spatial">      <figure class="case-study">
         <div id="turnChart"></div>
@@ -173,7 +183,7 @@
             <button type="button" aria-pressed="false" data-step-case="11">Step 11 · Bathroom</button>
           </div>
           <p id="caseNote" aria-live="polite"></p>
-          <div class="source"><a href="https://arxiv.org/html/2601.00092v2#S4.F9">Spatial4D-Bench, Fig. 9</a><button type="button" id="watchProof" aria-haspopup="dialog">Watch example <span>0:26</span></button></div>
+          <div class="source"><a href="https://arxiv.org/html/2601.00092v2#S4.F9">Spatial4D-Bench, Fig. 9</a><button type="button" id="watchProof" aria-haspopup="dialog">Watch example <span>0:25</span></button></div>
         </figcaption>
       </figure><div class="proofInside">
         <div>
@@ -278,13 +288,13 @@
       <p class="label">Materials</p>
       <h2>Proposal and demonstrations</h2>
       <div class="resources">
-        <div><h3>Research visit proposal</h3><a href="Route-Plan-proposal.pdf?v=tum1">PDF · 2 pages</a> <a href="Route-Plan-proposal.docx?v=tum1" download>Word</a></div>
-        <div><h3>Three-minute presentation</h3><a href="Route-Plan.mp4?v=path2" download>Video</a> <button type="button" id="narrate" aria-haspopup="dialog">Play silently</button> <a href="route-script.txt?v=path1">Script</a></div>
+        <div><h3>Research visit proposal</h3><a href="Route-Plan-proposal.pdf?v=map1">PDF · 2 pages</a> <a href="Route-Plan-proposal.docx?v=map1" download>Word</a></div>
+        <div><h3>Three-minute presentation</h3><a href="Route-Plan.mp4?v=map1" download>Video</a> <button type="button" id="narrate" aria-haspopup="dialog">Play silently</button> <a href="route-script.txt?v=map1">Script</a></div>
         <div><h3>Supplement</h3><a href="examples.html">Spatial examples</a> <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/paths">Route verifier</a></div>
       </div>
       <details class="fold credits"><summary>Media credits and downloads</summary>
         <div class="more"><p>The station, distances and camera views are simulated. The separate scan analysis uses 3RScan and 3DSSG annotations (Wald et al.). The single-visit excerpt and marked frames are adapted from <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a> (Wang et al.) via <a href="https://roomtour3d.github.io/">RoomTour3D</a> (Han et al.). Frames annotated and excerpted from the <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4">source video</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Synthetic narration generated with Kokoro.</p>
-        <p><a href="Route-Plan-silent.mp4?v=path2" download>Silent video</a> · <a href="route.srt?v=path1" download>Captions</a> · <a href="fonts/OFL.txt">Source Sans 3 license</a></p></div>
+        <p><a href="Route-Plan-silent.mp4?v=map1" download>Silent video</a> · <a href="route.srt?v=map1" download>Captions</a> · <a href="fonts/OFL.txt">Source Sans 3 license</a></p></div>
       </details>
     </section>
   </main>
@@ -311,12 +321,12 @@
           <span id="tourTime">0:00 / 3:00</span>
           <button type="button" id="muteTour" aria-label="Mute narration" aria-pressed="false">Narration</button>
           <button type="button" id="ccTour" aria-label="Captions" aria-pressed="true" title="Toggle captions">CC</button>
-          <a href="route-script.txt?v=path1" download>Script ↓</a>
+          <a href="route-script.txt?v=map1" download>Script ↓</a>
         </div>
         <span class="tourStatus" role="status" id="tourMessage"></span>
       </div>
     </div>
-    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=path1"></audio>
+    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=map1"></audio>
   </dialog>
   <footer class="wrap"><span>Ioannis Tzachristas · Technical University of Munich</span><a href="#top">Back to top ↑</a></footer>
 </body>

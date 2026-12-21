@@ -6,53 +6,53 @@ https://jtzach.github.io/3D-pedestrian-vision/
 A station across visits
 
 0:00  Can you get from the station entrance to the platform in twenty four metres?
-0:05  The direct path goes through two gates. The longer path goes around them.
-0:11  Imagine seeing this station on two different days.
-0:15  Could a model piece together a shortcut that was never open on either day?
+0:05  Here the plan is given. The shortcut crosses two gates. The longer route avoids them.
+0:12  Could a model sketch a floor plan from video and use it to reason about a route?
+0:18  Or would it combine two visits into a shortcut that was never open?
 
 What the cameras saw
 
-0:21  Here are two simulated views from the first visit.
-0:25  Gate one is open. Gate two is blocked.
-0:29  On the next visit, the barrier has moved.
-0:32  Now gate two is open, but gate one is blocked.
-0:36  A map that remembers every opening suggests the shortcut.
-0:41  Check each visit separately, and the shortest path is forty metres both times.
-0:47  That is sixteen extra metres of walking.
+0:23  Here are two simulated views from the first visit.
+0:27  Gate one is open. Gate two is blocked.
+0:31  On the next visit, the barrier has moved.
+0:34  Now gate two is open, but gate one is blocked.
+0:38  A map that remembers every opening suggests the shortcut.
+0:43  Check each visit separately, and the shortest path is forty metres both times.
+0:49  That is sixteen extra metres of walking.
 
 Changing the evidence
 
-0:51  Here is a test where all the individual observations stay the same.
-0:56  Swap the visit labels on the second gate.
-1:00  Now the whole shortcut is open on the first visit.
-1:04  Go back to the original videos and hide the barrier at gate one on the second visit.
-1:10  We can still verify the longer path.
+0:52  Here is a test where all the individual observations stay the same.
+0:57  Swap the visit labels on the second gate.
+1:01  Now the whole shortcut is open on the first visit.
+1:05  Go back to the original videos and hide the barrier at gate one on the second visit.
+1:11  We can still verify the longer path.
 1:14  But we need another view to know whether the shorter one was open.
 
 Why Gradient Spaces
 
-1:18  I would build on Iro Armeni’s work on three dimensional scene graphs.
-1:24  Each passage would link to the video frames that show its condition.
-1:29  Emily Steiner and colleagues developed ReScene 4D to track objects across separate scans.
-1:37  I would like to explore how well those identities hold up across walkthrough videos.
-1:43  Their joint work on querying construction sites raises a practical question.
-1:49  As a building changes, which paths can people still use?
+1:19  I would build on Iro Armeni’s work on three dimensional scene graphs.
+1:24  I would map passages from video and link each one to the frames that show when it was open.
+1:31  Emily Steiner and colleagues developed ReScene 4D to track objects across separate scans.
+1:38  Could we match the same passage across visits, even when a barrier moves?
+1:44  Their joint work on querying construction sites raises a practical question.
+1:50  As a building changes, which paths can people still use?
 
 From video to a path
 
-1:54  Here is a real walkthrough from Spatial 4D Bench.
+1:55  Here is a real walkthrough from Spatial 4D Bench.
 1:59  For this example, I chose two landmarks. A separate model marked their edges.
 2:05  The two openings face almost the same way.
-2:08  After a right turn, a left turn lines us up with the bedroom.
+2:09  After a right turn, a left turn lines us up with the bedroom.
 2:13  The guided solver gets this turn right. This tests geometry within one visit.
 
 A four week pilot
 
 2:20  Before the visit, I would prepare a working draft and a recording protocol.
 2:26  I would aim to film ten indoor routes twice and independently check distances and closures.
-2:33  I would compare a video model, a pooled map, and a map that keeps each visit separate.
-2:39  How often does a model recommend a blocked path? How far off is its walking distance?
-2:46  That is the link to my transportation research at TUM.
+2:32  I would compare direct video answers, a floor plan inferred from video, and a verified plan.
+2:40  How often does a model recommend a blocked path? How far off is its walking distance?
+2:47  That is the link to my transportation research at TUM.
 2:51  A mistake in how a model remembers a building becomes a measurable error in a pedestrian’s journey.
 
 3:00  End

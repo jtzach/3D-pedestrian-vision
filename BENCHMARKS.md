@@ -1,6 +1,6 @@
 # Navigation examples and benchmark sources
 
-The [4D study](study/) uses repeated scans and object relations. The six references below provide context for the separate single-visit navigation example.
+The proposed [4D study](paths/) evaluates pedestrian paths from repeated walkthrough videos. These six references provide context for route planning and navigation. The proposed test requires evidence that every link was open during the same visit.
 
 Snapshot for the [six-benchmark table](https://jtzach.github.io/3D-pedestrian-vision/#routes), 21 December 2026. OpenAlex counts refer to the introducing paper for each row. This is a literature comparison. Counts can change, and citations include papers that only mention a benchmark.
 

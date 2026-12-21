@@ -1,36 +1,49 @@
-# 4D scene understanding across visits
+# 4D scene understanding for pedestrian routing
 
-**Can a model distinguish two facts observed in one scan from the same facts observed on different visits?** A proposed four-week research visit by Ioannis Tzachristas, Technical University of Munich.
+**Can a model use two walkthrough videos of a changing building to find the shortest usable path on each visit?** A four-week research proposal by Ioannis Tzachristas, Technical University of Munich.
 
-[Interactive study](https://jtzach.github.io/3D-pedestrian-vision/) · [One-page proposal](Route-Plan-proposal.pdf) · [Three-minute presentation](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4) · [Reproduce the annotation analysis](study/)
+[Interactive station](https://jtzach.github.io/3D-pedestrian-vision/) · [One-page proposal](Route-Plan-proposal.pdf) · [Three-minute presentation](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4?v=path1) · [Path verifier and scan analysis](paths/)
 
-![Two recorded visits, the support relation for each object and a check for simultaneous evidence](Scene-study.png)
+![Simulated gate views, their states on each visit and the shortest verified path](Scene-study.png)
 
-## What is already working?
+## A shortcut that never existed
 
-The [interactive example](https://jtzach.github.io/3D-pedestrian-vision/#overview) uses two real 3RScan visits and 3DSSG annotations. The room geometry and colours are schematic. In A, both cushions were labelled as lying on the floor. In B, both were labelled as lying on the chair. Neither record shows a mixed arrangement. Exchanging the visit IDs on one cushion’s two relations produces a positive control with the same pooled facts. Masking one support label in B makes the original question unanswerable.
+The 24 m path to the platform crosses two gates. Gate 1 is open only on visit A and gate 2 only on visit B. The shortest route is the 40 m bypass both times. Keeping every opening in a single map gives a false shortcut and understates the walk by 16 m.
 
-Our [screening script](study/verify.py) identifies 39 pairs from 18 training environments for review. The [data notes](study/README.md) specify the filters, checksums and a second example spanning eight visits. Those counts come from annotations. No model evaluation on these questions has been run.
+The [station verifier](paths/) takes supplied observations on a fixed network. It returns a route supported by open passages and a bound on how much shorter the walk could be if unseen links were open. Its results agree with enumeration for all 27 configurations of the two gates and the bypass. The animation uses simulated camera views. The paired video collection and model evaluation are proposed work.
 
 ## Connection to Gradient Spaces
 
-The [3D Scene Graph of Armeni et al.](https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf) represents objects and their relationships within buildings. [ReScene4D by Steiner et al.](https://www.easteine.com/rescene4d/) maintains object identity across separate scans. Their [Stanford CIFE project](https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring) proposes querying sparsely recorded construction sites. The shelving and cart on the site illustrate a potential query. They are a constructed example.
+[Armeni et al., 3D Scene Graph](https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf) connects objects and rooms to camera views. [Steiner et al., ReScene4D](https://www.easteine.com/rescene4d/) associates objects across repeated 3D scans. Their [Stanford CIFE project](https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring) proposes querying construction sites from sparse observations.
 
-[Situat3DChange](https://arxiv.org/abs/2510.11509) addresses change questions, descriptions and rearrangement. [R4DSG](https://arxiv.org/abs/2608.11017) uses a temporal scene graph for questions about long first-person videos. My proposed contribution is a paired test of whether systems can identify evidence from the same visit, explain the source of a wrong answer and withhold a claim when a critical observation is missing.
+I would study how these ideas transfer to video. Can a model recognise the same passage from a different viewpoint, distinguish a moved barrier from a new passage and cite the frames that support a path? At TUM I would measure the consequences for pedestrian access and walking distance. The proposed contribution is a paired test of whether a scene representation keeps the evidence for a whole route together in time.
 
 ## Experiment
 
-1. **Review.** Before arrival prepare a draft and questions. During weeks 1–2, review both object identities and relations. Select at most one pair per room, aiming for ten rooms. Exclude ambiguous identities, incompatible labels and cases where an alternative support cannot rule out the queried relation. Record exclusions. Keep the two published examples for development only.
-2. **Construct controls.** For each eligible pair, use questions about two different objects. Match the observations by instance and scan. Create positive, negative and masked examples. For a paired control, exchange the visit IDs of one object’s two records, retaining the object IDs, relation labels, multiplicities and wording. Keep only controls that change the reference answer. Randomize input order and explicitly separate constructed cases from source observations.
-3. **Compare.** During weeks 3–4, freeze the inputs, prompts and scoring rules. Test GPT-6.3 Astra on the same facts with visit labels removed, with visits identified and with an explicit graph check. The model translates the question into two predicates. The checker looks up those predicates by scan. It has no answer key. With correct predicates and fully annotated relations this is a deterministic check, so separately evaluate errors in mapping language to predicates. In a visual extension, replace reviewed identities and then relations with predictions where RGB-D data, permissions and model weights allow.
-4. **Score.** A positive answer needs a supporting visit. A negative answer needs a contradicted condition for every visit. In all other cases return unknown. Score a pair as correct only when both the original and the exchanged case are correct. A deterministic model given identical pooled facts cannot answer both correctly. The main comparison is between labelled observations with and without verification. Report per-room paired accuracy, false positives on negatives, recall on positives, accuracy on unknowns and evidence citation errors. Keep refusals and invalid outputs visible. Report a smaller pilot if fewer rooms qualify.
+**Before the visit.** Prepare a draft, prototype and recording protocol. Fix the network, edge lengths and pedestrian profile for each site. A person may walk along unobstructed public links without moving objects, passing through a barrier or using restricted access. Record permitted actions and minimum clearance in the protocol. A closed door alone cannot establish that passage is impossible.
 
-The claim is restricted to what the recorded visits support. The pilot cannot reconstruct events during the gaps between scans or establish a general benchmark ranking.
+**Weeks 1–2.** Target ten indoor origin–destination pairs, each filmed twice with permission. Use permitted indoor corridors as a proxy for station access if necessary. Capture junctions and alternate paths without showing a complete solution by design. Keep the network constant and vary which links are usable between visits. Include unchanged routes and cases where the shortest path changes. Independently survey distances and check passage states on site. Annotate each link with its visit, time interval, identity and evidence. Keep unobserved states separate from the site record. Exclude clips with changes during capture and report exclusions. Avoid identifiable bystanders and release footage only where permitted.
 
-## Supplementary demonstrations
+**Weeks 3–4.** Freeze questions, scoring and model settings before evaluating new locations. Supply identical footage, geometry and distances. Compare direct answers from GPT-6.3 Astra, subject to access, with two pipelines using the same predicted observations. One accepts an opening observed on either visit. The other attaches each state to the correct visit. Both use the same shortest path algorithm. Repeat with reviewed identities and then reviewed states to separate matching, perception and reasoning errors.
 
-[Interactive spatial examples](https://jtzach.github.io/3D-pedestrian-vision/examples.html) · [Navigation benchmark references](BENCHMARKS.md) · [Silent film](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan-silent.mp4) · [Script](route-script.txt) · [Subtitles](route.srt)
+### Controls
 
-The short Spatial4D-Bench example uses a single walkthrough. A guided solver recovers an indoor turn from selected landmarks. [Measurements, visual assumptions and attribution](figure9/). The [synthetic station](solver/) illustrates how a later observation disambiguates a route.
+- **Swap one passage.** Exchange the visit assignments of the two observations of gate 2. Visit A now supports 24 m and visit B still requires 40 m. This constructed test preserves the pooled evidence. A deterministic method that discards visit labels must fail on at least one member of the pair. Use the swap on records or independently filmed matched clips. Keep the original walkthroughs intact.
+- **Hide a decisive observation.** Remove all views of gate 1 in the original visit B. The evidence supports a 40 m route. Whether it is shortest remains unknown. Review surrounding frames for alternative cues.
+- **Check the bounds.** For visit t let O be the observed open links and U the unknown links. With fixed nonnegative distances, the true shortest distance lies between the shortest distance on O ∪ U and that on O. A missing path has infinite length. Equal finite bounds determine the answer. An infinite lower bound proves disconnection.
 
-The original 4D diagrams use facts derived from [3RScan](https://waldjohannau.github.io/RIO/) and [3DSSG](https://3dssg.github.io/) by Wald et al. The adapted video and annotated frames from Spatial4D-Bench via RoomTour3D are attributed in [the credits](figure9/#credits). The presentations are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The voice was synthesized locally with Kokoro. Select **Play silently** to narrate the presentation yourself.
+### Evaluation
+
+The primary result is per-visit shortest route accuracy on fully observed cases, accepting ties. Report the proportion of original and swapped pairs solved together. For partial observations, score whether the answer distinguishes a confirmed fallback from an uncertain optimum. Ask for the visit and supporting frames for every link.
+
+Report false openings among recommended routes, answer coverage over all trials and absolute detour error in metres for finite predictions with a finite reference. A detour is the excess over the all-open shortest distance. Count disconnections, abstentions, unsupported claims and invalid responses separately. Group results by location. This small pilot cannot establish general benchmark rankings or infer events between visits.
+
+## Evidence and materials
+
+The [scan analysis](paths/#how-often-do-door-annotations-change-across-scans) covers 1,556 training scan pairs from 3RScan with 3DSSG labels. Of 394 pairs with comparable doors, 96 contain at least one changed door state. Only two show opposite changes, both from a single environment. These are annotation counts. The scans do not establish that the doors lie on one path. An [earlier analysis](study/) explores other repeated object relations.
+
+The [Spatial4D-Bench example](figure9/) recovers a turn in one real walkthrough from selected landmarks. The [other spatial examples](https://jtzach.github.io/3D-pedestrian-vision/examples.html) and [six benchmark references](BENCHMARKS.md) provide additional context.
+
+[Silent film](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan-silent.mp4?v=path1) · [Script](route-script.txt) · [Subtitles](route.srt)
+
+The adapted Spatial4D-Bench video and annotated frames from RoomTour3D are attributed in [the credits](figure9/#credits). The presentations are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The voice was synthesized locally with Kokoro. Select **Play silently** to narrate the presentation yourself.

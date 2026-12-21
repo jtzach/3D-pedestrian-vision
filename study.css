@@ -202,19 +202,15 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;justi
   figure,tr,#study{break-inside:avoid}
 }
 /* Repeated observations and study controls */
-#overview .lead h1{font-size:clamp(48px,5.75vw,65px);letter-spacing:-.03em}
 #overview .lead h1 br{display:block}
 #overview{grid-template-columns:46% 49%;gap:5%;padding:58px 0}
 #overview .lead,#overview figure{min-width:0}
 #overview .intro{font-size:21px}
 .observations h3{line-height:1.26;font-size:21px;margin-bottom:14px}
-#visitsIllustration{aspect-ratio:720/343}
-#visitsIllustration svg,#bay svg{width:100%;height:auto;display:block}
+#visitsIllustration svg{width:100%;height:auto;display:block}
 #verdict4d{margin:11px 0 7px;font-size:17px;line-height:1.35;min-height:4.05em}
 .observations figcaption{font-size:14px;line-height:1.4}
 .observations .switch{flex-wrap:wrap;gap:4px 19px}
-#diagramPair{margin:12px auto;aspect-ratio:300/160;display:grid;place-items:center}
-#diagramPair svg{margin:0}
 #diagram .panel svg{font-size:16px}
 #diagram figcaption{padding-bottom:0}
 .context-grid,.papers,.spatial{display:grid;grid-template-columns:1.05fr 1fr;gap:5%;align-items:center}
@@ -225,13 +221,6 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;justi
 .papers small{display:block;font-size:15px;margin-top:6px}
 .papers h3{font-size:22px}
 .papers h3 a{font-weight:680}
-#eightScans{margin:18px 0;font-size:16px}
-#eightScans table{width:100%;border-collapse:collapse;line-height:1.3}
-#eightScans th,#eightScans td{border-block:1px solid var(--line);padding:8px 2px;text-align:center}
-#eightScans td{color:#00695e;font-size:18px}
-#eightScans th:first-child{text-align:left}
-#eightScans caption{text-align:left;font-size:14px;padding-bottom:7px}
-#eightScans small{display:block;padding-top:8px;color:var(--sub)}
 .sources4d p{display:grid;grid-template-columns:1fr .95fr 4.7fr;align-items:baseline;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
 .sources4d small{font-size:15px}
 #step7{margin-top:12px}
@@ -242,36 +231,28 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;justi
 .support-note{margin:0 0 1.15em}
 #materials{padding-block:42px}
 @media(min-width:761px) and (max-width:980px){
-  #overview .lead h1{font-size:5.8vw}
   #overview .intro{font-size:19px}
   .observations .switch{column-gap:12px}
   .observations .switch button{font-size:14.5px}
   .links{gap:8px 12px}
   #overview .links a,#overview #tour{font-size:15px}
   .context-grid{display:block}
-  #bay{max-width:460px;margin:28px auto 0}
   .sources4d p{grid-template-columns:1.4fr 1fr 4fr}
   nav div{gap:14px}
 }
 @media(max-width:760px){
   #overview{padding:36px 0}
-  #overview .lead h1{font-size:clamp(36px,10.7vw,55px);line-height:1.04}
   #overview .intro{font-size:19px}
   .observations{margin-top:32px}
   .observations h3{font-size:19px}
   .observations .switch{column-gap:14px}
-  #verdict4d{min-height:0}
   .context-grid,.papers,.spatial{display:block}
-  #bay,.papers article+article,.spatial .proofInside{margin-top:22px}
+  .papers article+article,.spatial .proofInside{margin-top:22px}
   .sources4d p{display:block;padding:12px 0}
   .sources4d small{margin-left:12px}
   .sources4d span{display:block;margin-top:4px}
-  #eightScans{font-size:14px}
-  #eightScans th:not(:first-child){writing-mode:vertical-rl;vertical-align:bottom;padding:9px 0}
-  #eightScans th:first-child{width:29%}
   #step7 .experiment{display:block}
   #step7 .experiment h3{margin-top:24px}
-  #diagramPair{width:min(100%,320px)}
 }
 @media(max-width:420px){
   .observations .switch{column-gap:11px;justify-content:space-between}
@@ -280,4 +261,35 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;justi
 @media(max-width:365px){
   .observations .switch{column-gap:5px}
   .observations .switch button{font-size:13px}
+}
+#overview .lead h1{font-size:clamp(43px,5.25vw,59px)}
+#visitsIllustration{aspect-ratio:720/400}
+.observations .switch{justify-content:space-between;gap:4px 8px}
+#cameras canvas,#pairFrames{display:block;width:100%;height:auto}
+#cameras .switch{margin:0 0 8px}
+#cameras figcaption{font-size:14px}
+#motion{margin-left:auto;color:var(--blue)}
+#pairFrames{margin:12px auto}
+#diagram .panel h3{line-height:1.16}
+#diagram .panel{min-width:0}
+#architecture{padding-bottom:38px}
+#verdict4d{min-height:4.05em}
+@media(min-width:761px) and (max-width:980px){
+  #overview .lead h1{font-size:5.2vw}
+  #cameras{max-width:500px;margin:26px auto 0}
+  .observations .switch button{font-size:clamp(13px,1.58vw,15px)}
+  .observations .switch{column-gap:5px}
+  #diagram .panel h3{font-size:17px}
+}
+@media(max-width:760px){
+  #overview .lead h1{font-size:clamp(33px,10.6vw,57px)}
+  #cameras{margin-top:24px}
+  #pairFrames{max-width:320px}
+  #architecture{padding-bottom:22px}
+  .observations .switch button{font-size:clamp(12.5px,3.55vw,16px)}
+  .observations .switch{column-gap:4px}
+  #verdict4d{font-size:16px}
+}
+@media(max-width:365px){
+  .observations .switch button{font-size:11.6px}
 }

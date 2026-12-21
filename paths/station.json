@@ -1,0 +1,31 @@
+{
+  "description": "Synthetic station. All lengths, states and frame labels are illustrative.",
+  "origin": "E",
+  "destination": "P",
+  "coordinates_m": {
+    "E": [0, 0],
+    "M": [12, 0],
+    "P": [24, 0],
+    "N": [0, 8],
+    "R": [24, 8]
+  },
+  "links": [
+    {"from": "E", "to": "M", "length_m": 12, "group": "gate_1"},
+    {"from": "M", "to": "P", "length_m": 12, "group": "gate_2"},
+    {"from": "E", "to": "N", "length_m": 8, "group": "bypass"},
+    {"from": "N", "to": "R", "length_m": 24, "group": "bypass"},
+    {"from": "R", "to": "P", "length_m": 8, "group": "bypass"}
+  ],
+  "visits": {
+    "A": {
+      "gate_1": {"state": "open", "frames": ["A01"]},
+      "gate_2": {"state": "blocked", "frames": ["A02"]},
+      "bypass": {"state": "open", "frames": ["A03", "A04", "A05"]}
+    },
+    "B": {
+      "gate_1": {"state": "blocked", "frames": ["B01"]},
+      "gate_2": {"state": "open", "frames": ["B02"]},
+      "bypass": {"state": "open", "frames": ["B03", "B04", "B05"]}
+    }
+  }
+}

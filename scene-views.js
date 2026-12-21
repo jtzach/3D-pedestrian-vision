@@ -1,85 +1,140 @@
-// Schematic geometry. Only the support relations come from 3DSSG.
+// Illustrative geometry. Each camera approaches a single gate from its own side of the concourse.
 (() => {
-  const ink='#2e2d29', sub='#57595b', red='#8c1515', teal='#00695e';
-  const text=(x,y,s,size=23,weight=550,color=ink,anchor='middle')=>
-    `<text x="${x}" y="${y}" text-anchor="${anchor}" font-weight="${weight}" font-size="${size}" fill="${color}">${s}</text>`;
-  const frame=(body,desc,height=400)=>
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${height}" role="img" aria-label="${desc}" font-family="Source Sans 3, Segoe UI, sans-serif">${body}</svg>`;
-  const cushion=(id,x,y,angle,floor)=>{
-    const [main,light,dark]=id===7?['#107977','#52aaa0','#08534f']:['#b7492e','#eb9465','#8c3424'];
-    return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(1 ${floor?.64:1})">
-      <ellipse cx="0" cy="33" rx="43" ry="12" fill="#402c1f" opacity=".19"/>
-      <path d="M-43-32 Q-39-39 -29-35 Q0-42 29-34 Q43-39 42-29 Q49 0 41 23 Q46 39 34 35 Q2 41-31 34 Q-46 39-41 25 Q-50 2-43-32Z" fill="${dark}"/>
-      <path d="M-41-33 Q-36-38-30-34 Q-2-41 29-34 Q43-38 40-28 Q47-6 39 22 Q42 31 33 30 Q4 36-32 30 Q-43 33-39 20 Q-49-2-41-33Z" fill="${main}"/>
-      <path d="M-38-30L-30-32Q-1-38 28-32L37-33M-39-26Q-43-3-39 13" fill="none" stroke="${light}" stroke-width="2.5"/>
-      <path d="M-33-30L-24-20M33 26L26 19M34-30L24-22M-34 25L-25 16" stroke="${dark}" stroke-width="2" opacity=".45"/>
-      <path d="M-24-3L-2-22L21-3L-2 17ZM-17-3L-2-16L14-3L-2 10Z" fill="none" stroke="#fff" stroke-width="1.5" opacity=".38"/>
-      <circle cx="-2" cy="-3" r="3.1" fill="${dark}"/>
-    </g>`;
+  'use strict';
+  const ink='#242e31', muted='#576267', teal='#00695c', red='#a63724', amber='#8f5705';
+  const data={
+    A:['Open','Blocked'],B:['Blocked','Open'],pooled:['Open · A','Open · B'],
+    swap:['Open','Open'], masked:['Unknown','Open'], network:['Gate 1','Gate 2']
   };
-  function room(state){
-    const floor=state==='floor', mask=state==='masked', mixed=state==='pooled', reverse=state==='reverse';
-    return `<rect width="336" height="245" rx="7" fill="#f1ede5"/>
-      <path d="M0 0H120L24 171H0ZM135 0H206L110 171H39Z" fill="#fffdf5" opacity=".66"/>
-      <path d="M0 163H336V245H0Z" fill="#e1cfb8"/>
-      <path d="M0 154H336V165H0Z" fill="#f8f6ec"/><path d="M0 165H336M0 180H336M0 206H336M0 238H336M80 165L25 245M141 165L122 245M205 165L223 245M268 165L320 245" fill="none" stroke="#c5a889" stroke-width="1" opacity=".67"/>
-      <path d="M0 165H28L0 202ZM41 165H115L53 245H0V218Z" fill="#fff5da" opacity=".48"/>
-      <ellipse cx="186" cy="182" rx="133" ry="22" fill="#68533a" opacity=".19"/>
-      <g fill="#795034"><path d="M88 121l12-2-4 60H85ZM238 122l11-2 2 58h-10Z"/>
-      <path d="M76 137h17l-13 59H68ZM243 137h17l9 59h-12Z"/></g>
-      <path d="M79 88L78 45Q79 24 96 24Q164 17 241 24Q258 25 258 45L253 120L82 121Z" fill="#556570"/>
-      <path d="M88 91L87 41Q87 26 104 26Q166 22 230 26Q249 26 249 42L246 108L92 108Z" fill="#93a6af"/>
-      <path d="M92 101L88 43Q87 26 105 27H235" fill="none" stroke="#c6d1d1" stroke-width="3"/>
-      <path d="M91 96L246 96L257 138H79Z" fill="#596b76"/>
-      <path d="M84 101Q162 95 252 101L259 131L75 130Z" fill="#a2b5bc"/>
-      <rect x="74" y="126" width="188" height="25" rx="8" fill="#7e919d"/>
-      <path d="M81 128H256" stroke="#bcc8cb" stroke-width="2"/>
-      <path d="M76 150H261V160H76Z" fill="#785239"/>
-      <path d="M62 90L72 74H92L89 142L69 151L61 141Z M242 75H263L274 90L268 142L248 151L244 133Z" fill="#526876"/>
-      <rect x="61" y="88" width="26" height="68" rx="7" fill="#829aa7"/><rect x="247" y="88" width="26" height="68" rx="7" fill="#829aa7"/>
-      <path d="M62 90L71 73H91L87 90ZM243 73H263L272 90H247Z" fill="#b9c9cc"/>
-      ${floor||mixed?cushion(7,104,200,-10,true):cushion(7,126,78,-9,false)}
-      ${floor||reverse?cushion(8,213,208,9,true):mask?'':cushion(8,207,80,10,false)}
-      ${mask?`<path fill="#f7f6f1" opacity=".97" d="M163 13H319V231H163Z"/><rect x="163" y="13" width="156" height="218" fill="none" stroke="#aea58e" stroke-width="2" stroke-dasharray="6 5"/>${text(241,114,'Support',21,600,sub)}${text(241,138,'hidden',21,600,sub)}`:''}`;
-  }
-  const twin=(mode='both',hero=false)=>{
-    const pooled=mode==='pooled', partial=mode==='masked';
-    let body='';
-    if(pooled){
-      body=`<g transform="translate(192 47)">${room('pooled')}</g>`+text(360,30,'Pooled observations',27,650,red)+text(360,327,'An unsupported combination',24,620,red);
-    }else{
-      const dimA=mode==='second', dimB=mode==='first';
-      const view=(x,label,state,note,dim)=>`<g transform="translate(${x} 47)" opacity="${dim?.33:1}">${text(168,-17,label,27,660)}${room(state)}${text(168,280,note,24,600,state==='masked'?red:teal)}</g>`;
-      body=mode==='swap'
-        ?view(10,'Control A','pooled','One on each',false)+view(374,'Control B','reverse','One on each',false)
-        :view(10,'Visit A','floor','Both on the floor',dimA)+view(374,'Visit B',partial?'masked':'chair',partial?'One support hidden':'Both on the chair',dimB);
+  function plan(mode='network'){
+    const states=data[mode], plain=mode==='network', mixed=mode==='pooled', direct=mode==='swap';
+    const color=mixed||mode==='masked'?amber:direct?teal:'#99a5a5';
+    const alt=plain?'From the entrance to the platform, a 24 metre path through two gates or a 40 metre bypass.':
+      'Gate 1 '+states[0]+'. Gate 2 '+states[1]+'. The bypass is 40 metres.';
+    const tx=(x,y,s,size=25,c=ink,w=620)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" font-weight="'+w+'">'+s+'</text>';
+    const path=(d,c,w,dash='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" stroke-linejoin="round" fill="none"/>';
+    const via=direct||mixed||plain?'#778789':teal;
+    let a='<svg role="img" aria-label="'+alt+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" text-anchor="middle" font-family="Source Sans 3, Segoe UI, sans-serif">';
+    // The entrance and platform are 24 m apart. Bypass legs are 8 m each.
+    a+='<rect x="3" y="6" width="714" height="384" rx="8" fill="#f3f4f1"/>';
+    a+=path('M24 265H94V87H626V265H696 M94 265H626','#c8cfcd',76);
+    a+=path('M24 265H94V87H626V265H696 M94 265H626','#fff',69);
+    for(let i=0;i<5;i++){
+      a+=path('M'+(181+i*87)+' 138v76 M'+(205+i*87)+' 138v76','#e3e7e4',2);
     }
-    if(!hero)body+=text(360,380,pooled?'Illustrative error after dropping visit labels':'Schematic from 3RScan and 3DSSG annotations',20,460,sub);
-    return frame(body,mode==='swap'?'A controlled exchange of the orange cushion records creates a mixed pair on both visits.':pooled?'A pooled view combines one floor observation and one chair observation.':'Two schematic visits. Both cushions lie on the floor in A. '+(partial?'One support in B is hidden.':'Both lie on a chair in B.'),hero?343:400);
-  };
-  function ledger(kind){
-    const positive=kind==='yes', masked=kind==='unknown'||kind==='uncertain';
-    let a=text(24,49,positive?'Both cushions on the chair?':'One on each surface?',32,660,ink,'start');
-    const rows=[['Visit','Cushion 7','Cushion 8','Match'],['A','Floor','Floor','No'],['B','Chair',masked?'?':'Chair',masked?'?':positive?'Yes':'No']];
-    for(const [j,row] of rows.entries()){
-      const y=114+j*75;
-      a+=`<path d="M24 ${y+21}H696" stroke="#bdbbb5" stroke-width="1.4"/>`;
-      row.forEach((v,i)=>{a+=text([80,265,454,630][i],y,v,j?28:25,j===0||i===3?650:510,i===3&&j?(v==='Yes'?teal:v==='?'?'#8b5924':red):ink);});
+    a+=path('M94 265V87H626V265',via,via===teal?10:5);
+    a+=path('M94 265H626',plain?ink:color,direct?10:6,direct||plain?'':'11 10');
+    a+=path('M485 73l16 14-16 14 M81 169l13-16 13 16 M613 159l13 16 13-16',via,6);
+    a+=tx(360,39,'Bypass · 40 m',26,via===teal?teal:muted);
+    a+=tx(42,183,'8 m',22,muted)+tx(678,183,'8 m',22,muted);
+    a+=tx(360,341,'Direct · 24 m',25,direct||mixed?color:ink);
+    for(const [i,s] of states.entries()){
+      const x=227+i*266;
+      const c=s==='Blocked'?red:s==='Unknown'?amber:plain?ink:teal;
+      a+='<rect x="'+(x-94)+'" y="138" width="188" height="80" fill="#f3f4f1"/>';
+      if(!plain)a+=tx(x,165,'Gate '+(i+1),23,muted,500);
+      a+=tx(x,plain?192:199,s,29,c,680);
+      a+=path('M'+x+' 222v22 M'+x+' 286v22',ink,10);
+      if(s==='Blocked')a+=path('M'+x+' 240v50',red,11)+path('M'+(x-11)+' 254l22 22m-22 0l22-22','white',10)+path('M'+(x-11)+' 254l22 22m-22 0l22-22',red,5);
+      else if(s==='Unknown')a+='<circle cx="'+x+'" cy="265" r="20" fill="#f9e9c6"/>'+tx(x,276,'?',33,amber);
+      else a+=path('M'+(x-9)+' 253l14 12-14 12',c,6);
     }
-    a+=text(360,353,masked?'Unknown  ·  check visit B':positive?'Yes  ·  visit B':'No  ·  both visits rule it out',29,680,masked?'#805525':positive?teal:red);
-    return frame(a,'Two visits, one row per scan. '+(masked?'Insufficient evidence.':positive?'Visit B supports both.':'Neither matches.'));
+    for(const [x,k,name] of [[94,'E','Entrance'],[626,'P','Platform']]){
+      a+='<circle cx="'+x+'" cy="265" r="26" fill="'+ink+'"/>'+tx(x,275,k,30,'white',700)+tx(x,361,name,26);
+    }
+    return a+'</svg>';
   }
-  function site(){
-    const view=(x,second)=>{
-      let a=`<g transform="translate(${x} 52)"><rect width="335" height="236" fill="#eeeae1" rx="6"/><path d="M0 174H335V236H0Z" fill="#d9d4c9"/>
-      <path d="M25 42V185M137 42V185M25 50H137M25 165H137" stroke="#445a67" stroke-width="9"/>
-      ${second?'<path d="M25 79H137M25 108H137M25 136H137" stroke="#546f7d" stroke-width="7"/>':'<path d="M25 79H137M25 108H137M25 136H137" stroke="#9e9d8c" stroke-dasharray="6 7" stroke-width="3"/>'}
-      <path d="M178 218H313L292 175H184Z" stroke="#b87b20" fill="none" stroke-width="3" stroke-dasharray="8 4"/>
-      ${second?'':'<path d="M187 103H204V181H302" stroke="#54616a" fill="none" stroke-width="7"/><rect x="209" y="124" width="80" height="53" fill="#af5632"/><path d="M246 124V177" stroke="#e9b38c" stroke-width="11"/><circle cx="220" cy="193" r="10" fill="#343a3e"/><circle cx="285" cy="193" r="10" fill="#343a3e"/>'}
-      ${text(167,-19,second?'Visit B':'Visit A',27,650)}${text(167,276,second?'Complete, cart gone':'Incomplete, cart present',24,560)}</g>`;
-      return a;
+
+  // Perspective projection on a 348 x 340 viewport. Distances are in metres.
+  function camera(c,index,blocked,f){
+    c.save();
+    c.beginPath();c.rect(0,0,350,340);c.clip();
+    const d=6.1-3.1*f, cx=.18*Math.sin(f*3.1+index*.8), h=1.48+.012*Math.sin(10*f);
+    const pt=(x,y,z)=>[175+(x-cx)*263/(d+z),153+(h-y)*263/(d+z)];
+    function poly(points,fill,line,width=.65){
+      c.beginPath();
+      for(const [i,q] of points.entries())c[i?'lineTo':'moveTo'](...pt(...q));
+      c.closePath();c.fillStyle=fill;c.fill();
+      if(line){c.lineWidth=width;c.strokeStyle=line;c.stroke();}
+    }
+    const face=(x,y,X,Y,z,fill,line)=>poly([[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]],fill,line);
+    const floor=(x,z,X,Z,y,fill,line)=>poly([[x,y,z],[X,y,z],[X,y,Z],[x,y,Z]],fill,line);
+    const side=(x,z,Z,y,Y,fill,line)=>poly([[x,y,z],[x,y,Z],[x,Y,Z],[x,Y,z]],fill,line);
+    const block=(x,y,X,Y,z,t,front,edge,top)=>{
+      side(x<cx?X:x,z,z+t,y,Y,edge);
+      if(Y<h)floor(x,z,X,z+t,Y,top);
+      if(y>h)floor(x,z,X,z+t,y,edge);
+      face(x,y,X,Y,z,front);
     };
-    return frame(view(10,false)+view(375,true)+text(360,380,'Illustrative construction sequence',21,500,sub),'The cart is present before the shelving is complete and gone in the later visit.');
+    const lettering=(x,y,z,str,size,color)=>{
+      c.font='650 '+(size*263/(d+z))+'px "Source Sans 3", Arial, sans-serif';
+      c.fillStyle=color;c.textAlign='center';c.fillText(str,...pt(x,y,z));
+    };
+    const near=-d+.25, accent=index?'#375671':'#18736d';
+    face(-2.2,0,2.2,3.8,9,'#b7c8c9');
+    for(let n=-2;n<=2;n++){
+      face(n*.83-.39,.14,n*.83+.39,3.2,8.95,'#edf6f5');
+      face(n*.83-.39,.14,n*.83+.39,1.08+Math.cos(n)*.32,8.9,'#b3c9c4');
+    }
+    floor(-2.2,near,2.2,9,0,'#caccc6');
+    floor(-2.2,near,2.2,9,3.8,'#dfe5e3');
+    for(let i=-3;i<=3;i++)floor(i*.7-.006,near,i*.7+.006,9,.001,'#a3aba9');
+    for(let z=9;z>near;z-=.9)floor(-2.2,z,2.2,z+.012,.001,'#a3aba9');
+    for(const k of [-1,1]){
+      const x=k*2.2;
+      side(x,near,9,0,3.8,k===1?'#bcc9c8':'#e9ede9');
+      side(x,near,9,.06,.24,'#647577');
+      side(x,near,9,1.57,1.65,accent);
+      floor(k*.77,near,k*.84,9,.004,'#ebc461');
+      for(let z=8;z>near;z-=2.2){
+        const a=Math.max(near,z-1.72);
+        floor(k*.68,a,k*.91,z,3.79,'#fffefa');
+        if(z-1.5<near)continue;
+        side(x,z-1.46,z-.23,.66,2.7,'#52676b');
+        side(x,z-1.39,z-.3,.75,2.63,'#e1e6df');
+        side(x,z-1.33,z-.36,1.22,2.23,index?'#b47a50':'#649994');
+        for(let l=0;l<3;l++)side(x,z-1.24,z-.54,.87+l*.1,.9+l*.1,'#768785');
+        block(k<0?-2.2:1.99,0,k<0?-1.99:2.2,3.8,z,.22,'#95a4a4','#748789','#ecedea');
+      }
+    }
+    floor(-2.2,-.48,2.2,.9,.008,'#3544461d');
+    for(const k of [-1,1]){
+      const left=k<0?-2.2:1,right=k<0?-1:2.2;
+      block(left,0,right,3.8,0,.4,'#a7b6b5','#697e80','#ced4cf');
+      face(left,.24,right,2.64,-.02,'#dbe1de');
+      face(left,1.57,right,1.65,-.03,accent);
+      block(k*1.03-.07,0,k*1.03+.07,3.8,-.08,.24,'#46585d','#384a4b','#809292');
+      block(k*.82-.117,0,k*.82+.117,1.19,-.18,.52,'#536369','#354449','#cedad7');
+      face(k*.82-.068,.95,k*.82+.068,1.12,-.19,blocked?'#ff8b67':'#5affc2');
+      face(k*.82-.022,2.94,k*.82+.022,3.8,-.03,'#405054');
+    }
+    block(-1.28,2.34,1.28,3.05,-.14,.18,'#21363e','#162831','#52646b');
+    face(-1.24,2.38,-.63,3.01,-.15,accent);
+    lettering(-.94,2.57,-.16,'0'+(index+1),.38,'white');
+    lettering(.30,2.56,-.16,'Platform',.36,'white');
+    if(blocked){
+      floor(-.86,-.47,.84,.12,.02,'#3440422b');
+      for(const y of [.37,.87]){
+        block(-.85,y,.85,y+.22,-.215,.06,'#ba4429','#773623','#ea835c');
+        for(let i=-.82;i<.67;i+=.29)poly([[i,y,-.224],[i+.14,y,-.224],[i+.265,y+.22,-.224],[i+.125,y+.22,-.224]],'#feebce');
+      }
+      face(-.44,.55,.44,.92,-.24,'#953324');lettering(0,.66,-.25,'STOP',.24,'#fff');
+    }else{
+      poly([[-.06,-.00,-1.74],[.06,0,-1.74],[.06,0,-1.18],[.23,0,-1.18],[0,0,-.8],[-.23,0,-1.18],[-.06,0,-1.18]],'#ffffff');
+    }
+    c.restore();
   }
-  window.SceneViews={twin,ledger,site};
+  function drawViews(canvas,mode,f){
+    const c=canvas.getContext('2d');
+    c.setTransform(canvas.width/720,0,0,canvas.height/400,0,0);
+    c.clearRect(0,0,720,400);
+    for(let i=0;i<2;i++){
+      const state=data[mode][i];
+      c.save();c.translate(i*370,0);camera(c,i,state==='Blocked',Math.max(0,Math.min(1,f)));
+      c.textAlign='center';c.fillStyle=state==='Blocked'?red:teal;
+      c.font='650 27px "Source Sans 3", Arial, sans-serif';
+      c.fillText('Gate '+(i+1)+' · '+state,175,379);c.restore();
+    }
+  }
+  window.SceneViews={plan,drawViews};
 })();

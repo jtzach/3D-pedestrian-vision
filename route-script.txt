@@ -1,61 +1,62 @@
-4D scene understanding across visits
+4D scene understanding for pedestrian routing
 Ioannis Tzachristas  ·  Technical University of Munich
 
 https://jtzach.github.io/3D-pedestrian-vision/
 
-A room across visits
+A station across visits
 
-0:00  Take a look at these two cushions.
-0:02  Did either scan show one on the floor and the other on the chair?
-0:07  Here is the first visit. Both cushions are on the floor.
-0:11  In the second visit, both are on the chair.
-0:15  Put the observations together and you can easily answer yes.
-0:19  But look at each visit separately. Neither one shows that arrangement.
+0:00  Can you get from the station entrance to the platform in twenty four metres?
+0:05  The direct path goes through two gates. The longer path goes around them.
+0:11  Imagine seeing this station on two different days.
+0:15  Could a model piece together a shortcut that was never open on either day?
 
-Reading the evidence
+What the cameras saw
 
-0:25  I drew these views from real annotations in two scans of the same room.
-0:31  The drawings show the recorded relationships. The room layout is illustrative.
-0:37  Now suppose one cushion is out of view in the second scan.
-0:41  The answer changes. The first scan still rules it out.
-0:45  But we can no longer tell where the other cushion was on the second visit.
-0:50  That distinction matters when a building is only partly observed.
+0:21  Here are two simulated views from the first visit.
+0:25  Gate one is open. Gate two is blocked.
+0:29  On the next visit, the barrier has moved.
+0:32  Now gate two is open, but gate one is blocked.
+0:36  A map that remembers every opening suggests the shortcut.
+0:41  Check each visit separately, and the shortest path is forty metres both times.
+0:47  That is sixteen extra metres of walking.
+
+Changing the evidence
+
+0:51  Here is a test where all the individual observations stay the same.
+0:56  Swap the visit labels on the second gate.
+1:00  Now the whole shortcut is open on the first visit.
+1:04  Go back to the original videos and hide the barrier at gate one on the second visit.
+1:10  We can still verify the longer path.
+1:14  But we need another view to know whether the shorter one was open.
 
 Why Gradient Spaces
 
-0:56  Imagine reviewing progress on a construction site.
-1:00  Was the shelving complete while the delivery cart was still in the bay?
-1:05  Iro Armeni and Emily Steiner are studying how people could query a building through a series of scans.
-1:13  Professor Armeni’s work on three dimensional scene graphs gives us a way to represent objects and their relationships.
-1:22  In ReScene 4D, Emily Steiner and her coauthors track the same objects across separate scans.
-1:30  I want to study what happens when we use those identities to answer questions about change.
+1:18  I would build on Iro Armeni’s work on three dimensional scene graphs.
+1:24  Each passage would link to the video frames that show its condition.
+1:29  Emily Steiner and colleagues developed ReScene 4D to track objects across separate scans.
+1:37  I would like to explore how well those identities hold up across walkthrough videos.
+1:43  Their joint work on querying construction sites raises a practical question.
+1:49  As a building changes, which paths can people still use?
 
-A testable rule
+From video to a path
 
-1:36  For each relationship, keep the visits that support it, and those that contradict it.
-1:43  If one visit supports both parts of the question, answer yes and cite that visit.
-1:49  Answer no only when every visit rules out at least one part.
-1:54  Otherwise, say what evidence is missing.
-1:58  With this record, we can trace an error back to object matching, a spatial relation, or the reasoning itself.
+1:54  Here is a real walkthrough from Spatial 4D Bench.
+1:59  For this example, I chose two landmarks. A separate model marked their edges.
+2:05  The two openings face almost the same way.
+2:08  After a right turn, a left turn lines us up with the bedroom.
+2:13  The guided solver gets this turn right. This tests geometry within one visit.
 
-A second example
+A four week pilot
 
-2:06  Here is a different problem from a single video in Spatial 4D Bench.
-2:12  I selected two landmarks. A separate model marked their edges.
-2:17  The two openings face almost the same way.
-2:21  After a right turn, a left turn brings us back to the original heading.
-2:26  The solver gets this turn right. This example tests geometry within one visit.
-
-The proposed visit
-
-2:32  Before the visit, I would prepare a working draft and a set of paired questions.
-2:38  I would compare a model that pools observations, one that sees visit labels, and one that checks its answer against the graph.
-2:48  The goal is fewer false claims without losing correct answers.
-2:52  For every claim, I want to show which scans support it, and where the evidence runs out.
+2:20  Before the visit, I would prepare a working draft and a recording protocol.
+2:26  I would aim to film ten indoor routes twice and independently check distances and closures.
+2:33  I would compare a video model, a pooled map, and a map that keeps each visit separate.
+2:39  How often does a model recommend a blocked path? How far off is its walking distance?
+2:46  That is the link to my transportation research at TUM.
+2:51  A mistake in how a model remembers a building becomes a measurable error in a pedestrian’s journey.
 
 3:00  End
 
-Schematics based on 3DSSG and 3RScan annotations (Wald et al.).
 Walkthrough and marked frames adapted from Spatial4D-Bench, Fig. 9 (Wang et al.), via RoomTour3D (Han et al.).
 https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4
 Adapted demo, CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/

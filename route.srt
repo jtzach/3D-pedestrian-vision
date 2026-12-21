@@ -1,155 +1,163 @@
 1
-00:00:00,000 --> 00:00:02,716
-Take a look at these two cushions.
+00:00:00,000 --> 00:00:05,467
+Can you get from the station entrance
+to the platform in twenty four metres?
 
 2
-00:00:02,756 --> 00:00:07,006
-Did either scan show one on the floor
-and the other on the chair?
+00:00:05,867 --> 00:00:11,325
+The direct path goes through two gates.
+The longer path goes around them.
 
 3
-00:00:07,430 --> 00:00:11,639
-Here is the first visit.
-Both cushions are on the floor.
+00:00:11,521 --> 00:00:15,322
+Imagine seeing this station
+on two different days.
 
 4
-00:00:11,855 --> 00:00:15,047
-In the second visit, both are on the chair.
+00:00:15,362 --> 00:00:21,110
+Could a model piece together a shortcut
+that was never open on either day?
 
 5
-00:00:15,263 --> 00:00:19,787
-Put the observations together
-and you can easily answer yes.
+00:00:21,502 --> 00:00:25,406
+Here are two simulated views
+from the first visit.
 
 6
-00:00:19,827 --> 00:00:24,791
-But look at each visit separately.
-Neither one shows that arrangement.
+00:00:25,446 --> 00:00:29,288
+Gate one is open. Gate two is blocked.
 
 7
-00:00:25,212 --> 00:00:31,065
-I drew these views from real annotations
-in two scans of the same room.
+00:00:29,485 --> 00:00:32,756
+On the next visit, the barrier has moved.
 
 8
-00:00:31,105 --> 00:00:37,032
-The drawings show the recorded relationships.
-The room layout is illustrative.
+00:00:32,796 --> 00:00:36,803
+Now gate two is open,
+but gate one is blocked.
 
 9
-00:00:37,248 --> 00:00:41,610
-Now suppose one cushion is out
-of view in the second scan.
+00:00:36,999 --> 00:00:41,499
+A map that remembers every
+opening suggests the shortcut.
 
 10
-00:00:41,650 --> 00:00:45,767
-The answer changes.
-The first scan still rules it out.
+00:00:41,695 --> 00:00:47,531
+Check each visit separately, and the shortest
+path is forty metres both times.
 
 11
-00:00:45,807 --> 00:00:50,698
-But we can no longer tell where the other
-cushion was on the second visit.
+00:00:47,571 --> 00:00:50,841
+That is sixteen extra metres of walking.
 
 12
-00:00:50,913 --> 00:00:55,674
-That distinction matters when
-a building is only partly observed.
+00:00:51,233 --> 00:00:56,610
+Here is a test where all the individual
+observations stay the same.
 
 13
-00:00:56,095 --> 00:01:00,075
-Imagine reviewing progress
-on a construction site.
+00:00:56,650 --> 00:01:00,020
+Swap the visit labels on the second gate.
 
 14
-00:01:00,115 --> 00:01:04,713
-Was the shelving complete while
-the delivery cart was still in the bay?
+00:01:00,060 --> 00:01:04,056
+Now the whole shortcut
+is open on the first visit.
 
 15
-00:01:05,137 --> 00:01:13,298
-Iro Armeni and Emily Steiner are studying how people
-could query a building through a series of scans.
+00:01:04,253 --> 00:01:10,719
+Go back to the original videos and hide
+the barrier at gate one on the second visit.
 
 16
-00:01:13,514 --> 00:01:22,381
-Professor Armeni’s work on three dimensional scene graphs
-gives us a way to represent objects and their relationships.
+00:01:10,916 --> 00:01:13,982
+We can still verify the longer path.
 
 17
-00:01:22,597 --> 00:01:30,019
-In ReScene 4D, Emily Steiner and her coauthors
-track the same objects across separate scans.
+00:01:14,022 --> 00:01:18,469
+But we need another view to know
+whether the shorter one was open.
 
 18
-00:01:30,235 --> 00:01:36,566
-I want to study what happens when we use those
-identities to answer questions about change.
+00:01:18,861 --> 00:01:24,428
+I would build on Iro Armeni’s work
+on three dimensional scene graphs.
 
 19
-00:01:36,986 --> 00:01:43,227
-For each relationship, keep the visits that
-support it, and those that contradict it.
+00:01:24,468 --> 00:01:29,588
+Each passage would link to the video
+frames that show its condition.
 
 20
-00:01:43,443 --> 00:01:49,554
-If one visit supports both parts of the
-question, answer yes and cite that visit.
+00:01:29,784 --> 00:01:37,244
+Emily Steiner and colleagues developed ReScene
+4D to track objects across separate scans.
 
 21
-00:01:49,770 --> 00:01:54,567
-Answer no only when every visit
-rules out at least one part.
+00:01:37,284 --> 00:01:43,283
+I would like to explore how well those
+identities hold up across walkthrough videos.
 
 22
-00:01:54,783 --> 00:01:57,861
-Otherwise, say what evidence is missing.
+00:01:43,479 --> 00:01:49,480
+Their joint work on querying construction
+sites raises a practical question.
 
 23
-00:01:58,077 --> 00:02:06,284
-With this record, we can trace an error back to object
-matching, a spatial relation, or the reasoning itself.
+00:01:49,520 --> 00:01:54,072
+As a building changes,
+which paths can people still use?
 
 24
-00:02:06,705 --> 00:02:12,486
-Here is a different problem from
-a single video in Spatial 4D Bench.
+00:01:54,464 --> 00:01:58,879
+Here is a real walkthrough
+from Spatial 4D Bench.
 
 25
-00:02:12,702 --> 00:02:17,521
-I selected two landmarks.
+00:01:59,075 --> 00:02:05,255
+For this example, I chose two landmarks.
 A separate model marked their edges.
 
 26
-00:02:17,737 --> 00:02:21,000
+00:02:05,451 --> 00:02:08,847
 The two openings face almost the same way.
 
 27
-00:02:21,040 --> 00:02:26,129
-After a right turn, a left turn brings
-us back to the original heading.
+00:02:08,887 --> 00:02:13,603
+After a right turn, a left turn
+lines us up with the bedroom.
 
 28
-00:02:26,169 --> 00:02:32,310
-The solver gets this turn right.
-This example tests geometry within one visit.
+00:02:13,643 --> 00:02:19,966
+The guided solver gets this turn right.
+This tests geometry within one visit.
 
 29
-00:02:32,731 --> 00:02:38,497
-Before the visit, I would prepare a working
-draft and a set of paired questions.
+00:02:20,358 --> 00:02:26,087
+Before the visit, I would prepare
+a working draft and a recording protocol.
 
 30
-00:02:38,712 --> 00:02:47,970
-I would compare a model that pools observations, one that sees
-visit labels, and one that checks its answer against the graph.
+00:02:26,283 --> 00:02:33,146
+I would aim to film ten indoor routes twice
+and independently check distances and closures.
 
 31
-00:02:48,185 --> 00:02:52,722
-The goal is fewer false claims
-without losing correct answers.
+00:02:33,342 --> 00:02:39,737
+I would compare a video model, a pooled map,
+and a map that keeps each visit separate.
 
 32
-00:02:52,938 --> 00:02:58,960
-For every claim, I want to show which scans
-support it, and where the evidence runs out.
+00:02:39,934 --> 00:02:46,392
+How often does a model recommend a blocked
+path? How far off is its walking distance?
+
+33
+00:02:46,792 --> 00:02:51,483
+That is the link
+to my transportation research at TUM.
+
+34
+00:02:51,523 --> 00:02:58,960
+A mistake in how a model remembers a building
+becomes a measurable error in a pedestrian’s journey.

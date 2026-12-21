@@ -1,6 +1,6 @@
 # Recovering step 7 from the Figure 9 home
 
-[Watch the case](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4#t=126.705,152.731) · [See the evidence controls](https://jtzach.github.io/3D-pedestrian-vision/#step7) · [Source walkthrough](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4#t=31,42)
+[Watch the case](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4#t=114.464,140.358) · [See the evidence controls](https://jtzach.github.io/3D-pedestrian-vision/#step7) · [Source walkthrough](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4#t=31,42)
 
 **The guided solver returns left at step 7 and right at step 11.** Both match [Wang et al., Figure 9](https://arxiv.org/html/2601.00092v2#S4.F9). GPT-5 chose right twice. The important distinction is between where a door appears on screen and the direction you must face to enter it.
 

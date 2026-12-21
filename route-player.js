@@ -14,32 +14,29 @@
   const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
   const svg=(content,alt)=>'<svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="'+alt+'">'+content+'</svg>';
   const pin=(x,y,label,c=blue)=>dot(x,y,24,c)+word(x,y+9,label,25,white);
-  const {twin,ledger,site}=window.SceneViews;
+  const {plan,drawViews}=window.SceneViews;
   const labels={
-    intro:['4D scene understanding','Ioannis Tzachristas · Technical University of Munich'],
-    first:['Visit A','Both cushions lie on the floor.'],
-    second:['Visit B','Both cushions now rest on the chair.'],
-    merge:['A misleading answer','A floor observation from A and a chair observation from B can be combined by mistake.'],
-    data:['Two scans of one room','3RScan training data · bcb0fe17 and bcb0fe19. The support labels come from 3DSSG.'],
-    hide:['Partial observation','A controlled test hides one support relation in visit B.'],
-    uncertain:['What can we infer?','An unobserved relation leaves a gap in the evidence.'],
-    construction:['Construction progress','Which conditions were recorded during the same site inspection?'],
-    cife:['A question for the lab','Iro Armeni and Emily Steiner · Stanford Center for Integrated Facility Engineering'],
-    graph:['Spatial relations','Armeni et al. · 3D Scene Graph · ICCV 2019'],
-    track:['Object identity','Steiner et al. · ReScene4D · CVPR 2026'],
-    question:['Proposed study','Do models combine facts that belong to different visits?'],
-    index:['Evidence by visit','Each relation retains its source scan and the identities of the objects involved.'],
-    yes:['Yes','Both cushions are on the chair in visit B. Cite the scan.'],
-    no:['No','Each recorded visit contradicts the mixed arrangement.'],
-    unknown:['Unknown','One support relation is hidden. Another observation could settle the question.'],
-    issues:['Where did it fail?','Replace one estimated input at a time with the reviewed annotation.'],
+    intro:['4D scene understanding for pedestrian routing','Ioannis Tzachristas · Technical University of Munich'],
+    network:['Two paths','A synthetic station with fixed distances and two gates that can change between visits.'],
+    question:['Was the shortcut ever open?','The two gates must be open during the same visit.'],
+    visitA:['Visit A','Simulated views of two passages on the same day. The second gate blocks the shortcut.'],
+    visitB:['Visit B','The same passages on another day. The first gate now blocks the shortcut.'],
+    pool:['A false shortcut','The 24 m route combines gate 1 from A with gate 2 from B.'],
+    route:['40 m on both visits','Each visit rules out the shortcut for a different reason.'],
+    flip:['A controlled test','Keep the observations. Change which ones occurred together.'],
+    hidden:['Incomplete footage','Visit B · Hide the view of gate 1. Its status is now unknown.'],
+    bounds:['What can we verify?','The bypass is open. The shortest distance could be 24 m or 40 m.'],
+    graph:['3D Scene Graph','Iro Armeni et al. · ICCV 2019. Link objects and places to camera views.'],
+    identity:['ReScene4D','Emily Steiner et al. · CVPR 2026. Associate objects across repeated 3D scans.'],
+    project:['Changing buildings','Iro Armeni and Emily Steiner · Stanford CIFE project on construction progress.'],
     footage:['One walkthrough','Spatial4D-Bench · Wang et al., Fig. 9 · Video from RoomTour3D'],
-    edges:['Measuring a turn','The marked edges show the relative orientation of two openings.'],
+    edges:['Measuring a turn','I selected the landmarks after seeing the solution. A separate model marked their edges.'],
     solve:['Facing the bedroom','The two estimated headings differ by about 1.4 degrees.'],
-    pilot:['Four weeks','Target ten reviewed rooms, subject to eligibility. Start with the released annotations.'],
-    comparisons:['Three comparisons','Proposed model · GPT-6.3 Astra. Use the same questions and observations.'],
-    scores:['What to measure','Count false claims while checking recall and performance on incomplete observations.'],
-    close:['4D scene understanding','Ioannis Tzachristas · Technical University of Munich']
+    pilot:['Four weeks','A pilot study on repeated videos of pedestrian paths.'],
+    field:['Ten paths, two visits','Proposed collection at sites with permission. Record each layout while it is stable.'],
+    methods:['Same evidence','Use the same footage and known network distances for each method.'],
+    metrics:['What to measure','Score each visit separately and report results by location.'],
+    close:['From vision to transport','How does a mistake about the scene affect a passenger’s walk?']
   };
   function outline(items){
     let a='';
@@ -50,21 +47,20 @@
     });
     return svg(a,items.flat().join('. '));
   }
-  function relations(link,lab=false){
-    const u=lab?'Shelving':'Cushion 7',v=lab?'Cart':'Cushion 8';
-    let a=word(248,47,'Visit A',27,ink)+word(557,47,'Visit B',27,ink);
-    for(const [i,name] of [u,v].entries()){
-      const y=124+i*133;
-      a+=word(19,y+6,name,22,ink,650,'start');
-      if(link)a+=path('M248 '+y+'H557','#757c78',3,'7 7');
+  function matrix(flip=false,frames=false){
+    let a=word(298,53,'Visit A',29)+word(567,53,'Visit B',29);
+    for(let i=0;i<2;i++){
+      const y=131+i*113;
+      a+=word(19,y+8,'Gate '+(i+1),27,ink,650,'start');
       for(const j of [0,1]){
-        const x=j?557:248;
-        const t=lab?(i===0?['Incomplete','Complete']:['In bay','Outside bay'])[j]:['Floor','Chair'][j];
-        a+=panel(x-102,y-38,204,76,j?'#dceae8':'#f1e4d2',6)+word(x,y+9,t,27,ink,600);
+        const x=298+269*j, open=flip?j===0:j===i;
+        a+=panel(x-118,y-44,236,88,open?'#dceae8':'#f6e2d9',5)
+          +word(x,y+(frames?-3:10),open?'Open':'Blocked',29,open?green:rust,680);
+        if(frames)a+=word(x,y+27,'View '+(j?'B':'A')+'0'+(i+1),22,sub,490);
       }
     }
-    a+=word(360,366,lab?'Example question for a construction site':link?'Same object IDs, different supports':'Each edge describes a support relation.',22,sub);
-    return svg(a,lab?'The cart is present in the first visit and shelving complete in the second.':'Track two objects across two visits.');
+    a+=word(298,351,flip?'24 m':'40 m',30,green,690)+word(567,351,'40 m',30,green,690)+word(19,351,'Shortest',25,ink,650,'start');
+    return svg(a,flip?'Both gates are open on visit A only.':'The closed gate changes. Only the bypass is open on both visits.');
   }
   const evidence=window.doorProof, marks=evidence.measurements;
   const action={A:'Left',B:'Right',C:'Around'};
@@ -165,43 +161,41 @@
     captions.textContent=c.text;
     if(scene!==s){
       scene=s;
-      start=cues[index].at;
+      start=cues[index-k].at;
     }
     if(s==='footage'){showExcerpt(index);return;}
     let content;
     switch(s){
-      case 'intro':
-        if(k)label('One on each surface?','Did either visit show one cushion on the floor and the other on the chair?');
-        content=twin();break;
-      case 'first':case 'second':content=twin(s);break;
-      case 'merge':
-        if(k)label('Neither visit','Both relations appear in the records, but they come from different scans.');
-        content=k?ledger('no'):twin('pooled');break;
-      case 'data':content=k?twin():relations(true);break;
-      case 'hide':
-        if(k===1)label('Visit A rules it out','We can still see that both cushions are on the floor.');
-        if(k===2)label('Visit B is unresolved','We cannot rule out a cushion on the floor.');
-        content=k===2?ledger('unknown'):twin('masked');break;
-      case 'uncertain':content=ledger('unknown');break;
-      case 'construction':
-        if(k)label('A single inspection?','The shelving and the cart must be visible in the required states during one visit.');
-        content=site();break;
-      case 'cife':content=relations(true,true);break;
-      case 'graph':content=relations(false);break;
-      case 'track':content=relations(true);break;
-      case 'question':content=twin('pooled');break;
-      case 'index':content=relations(true);break;
-      case 'yes':case 'no':case 'unknown':content=ledger(s);break;
-      case 'issues':content=outline([['Object matching','Was this the same object on both visits?'],['Spatial relation','Was the support correctly identified?'],['Reasoning','Did the evidence come from one visit?']]);break;
+      case 'intro':case 'network':content=plan();break;
+      case 'question':content=k?plan('pooled'):matrix();break;
+      case 'visitA':case 'visitB':
+        content='<canvas width="1440" height="800" aria-label="Two simulated camera views of the station gates."></canvas>';break;
+      case 'pool':content=plan('pooled');break;
+      case 'route':
+        if(k)label('16 m farther','The 40 m bypass adds two 8 m sections to the walk. Visit B is shown here.');
+        content=k?plan('B'):matrix();break;
+      case 'flip':
+        if(k)label('Swap gate 2','In this control, both gates are open during visit A. Both are blocked during visit B.');
+        content=k===2?plan('swap'):matrix(k===1);break;
+      case 'hidden':case 'bounds':content=plan('masked');break;
+      case 'graph':content=k?matrix(false,true):plan('A');break;
+      case 'identity':
+        if(k)label('From scans to video','Replace the model’s object matches with verified identities. Which route errors disappear?');
+        content=matrix(false,true);break;
+      case 'project':
+        content=outline([['Construction progress','Which parts of a site changed between visits?'],['Video evidence','Which frames show the change?'],['Pedestrian access','Could someone still take the same path?']]);break;
       case 'edges':content=stagePhoto(7,true);break;
       case 'solve':
         if(k===1)label('Right, then left','The left turn at step 7 restores the heading before step 6.');
-        if(k===2)label('A spatial control','The guided solver matches the reference. Both views come from one visit.');
+        if(k===2)label('A single visit','The guided solver matches both reference turns. This example tests spatial reasoning.');
         content=k===2?finalAnswer():compareDirections(k===1?2:0);break;
-      case 'pilot':content=outline([['Before arrival','Working draft and reproducible cases'],['Weeks 1–2','Check identities and annotate relations'],['Weeks 3–4','Freeze the protocol and compare errors']]);break;
-      case 'comparisons':content=outline([['Pooled facts','Remove the visit labels.'],['Separate visits','Keep the source of every relation.'],['Graph check','Verify the answer against each visit.']]);break;
-      case 'scores':content=outline([['False positive rate','Do mixed observations lead to a yes?'],['Recall','Do we still find genuine matches?'],['Unknown accuracy','Do we know when evidence is missing?']]);break;
-      case 'close':content=twin();break;
+      case 'pilot':content=outline([['Before arrival','Working draft, prototype and protocol'],['Weeks 1–2','Record paired walks and check the labels'],['Weeks 3–4','Compare methods and analyse errors']]);break;
+      case 'field':content=outline([['20 short videos','Two visits per origin and destination pair'],['Reference network','Measure the length of each link separately'],['Passage status','Check each link against a site record']]);break;
+      case 'methods':content=outline([['Direct video reasoning','Proposed model · GPT-6.3 Astra'],['One pooled map','Accept any observed opening'],['One map per visit','Keep the evidence for each visit together']]);break;
+      case 'metrics':content=outline([['Route accuracy','Is the selected path feasible and shortest?'],['False openings','How often does it use a blocked passage?'],['Detour error and coverage','Report metres and the share answered']]);break;
+      case 'close':
+        if(k)label('A 16 m detour','In this station, a passenger must walk 40 m on either visit. The pooled map predicts 24 m.');
+        content=k?plan('A'):matrix();break;
     }
     screen.innerHTML=content;
   }
@@ -209,6 +203,10 @@
     const t=Math.max(0,Math.min(length,seconds||0));
     const i=Math.max(0,cues.findLastIndex(c=>c.at<=t+.001));
     if(i!==last){show(cues[i],i);last=i;}
+    if(scene==='visitA'||scene==='visitB'){
+      const end=cues.find(c=>c.at>start && c.scene!==scene).at;
+      drawViews(screen.firstElementChild,scene.slice(-1),(t-start)/(end-start));
+    }
     if(clip?.isConnected){
       const fraction=Math.min(1,Math.max(0,(t-start)/(clipEnd-start)));
       const from=scene==='footage'?31:marks.frame1/12;

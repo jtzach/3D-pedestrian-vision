@@ -26,7 +26,7 @@
     const hash=location.hash;
     if (['#task','#method','#time','#geometry','#trace'].includes(hash)){
       location.replace('examples.html'+hash);
-    } else if (['#step7','#routes','#more-scans'].includes(hash)){
+    } else if (['#step7','#routes','#more-scans','#controls','#protocol'].includes(hash)){
       const details=document.querySelector(hash);
       details.open=true;
       details.scrollIntoView();
@@ -40,35 +40,58 @@
   followHash();
 })();
 
-
-// Derived from study/results.json. The scan IDs are sorted, not chronological.
+// The site and presentation share the same simulated views and station geometry.
 (() => {
-  const {twin,site}=window.SceneViews;
-  const plot=document.getElementById('visitsIllustration');
-  const modeButtons=Array.from(document.querySelectorAll('[data-view]'));
+  const {plan,drawViews}=window.SceneViews;
+  const $=id=>document.getElementById(id);
+  const modes=[...document.querySelectorAll('[data-view]')];
+  const visits=[...document.querySelectorAll('[data-visit]')];
+  const camera=document.querySelector('#cameras canvas');
   const notes={
-    both:'<strong>No.</strong> The cushions are together in each scan. Both rest on the floor in A and both rest on the chair in B.',
-    pooled:'<strong>Misleading combination.</strong> Dropping the visit labels lets a floor observation from A appear beside a chair observation from B.',
-    swap:'<strong>Yes, in this control.</strong> Switch the dates of the orange cushion’s two records. The same four facts now give a different answer.',
-    masked:'<strong>Unknown.</strong> Hide one support label in B. Visit A still rules out the arrangement, but B no longer does.'
+    A:'<strong>No. Gate 2 is blocked.</strong> The passenger must take the 40 m bypass. On the next visit the barrier moves.',
+    B:'<strong>No. Gate 1 is blocked.</strong> Gate 2 has reopened, but the shortest walk is still 40 m. Try pooling the visits.',
+    pooled:'<strong>A false shortcut.</strong> Gate 1 was open in A and gate 2 in B. Combining the two cuts 16 m from the predicted walk.',
+    swap:'<strong>Yes, in this control.</strong> Swap the visit labels of gate 2 alone. Both gates are now open in A. The pooled facts stay the same.',
+    masked:'<strong>Unknown.</strong> Hide gate 1 in the original visit B. The 40 m bypass is open, but the 24 m route could be open too.'
   };
   function render(mode){
-    plot.innerHTML=twin(mode,true);
-    for(const button of modeButtons)button.setAttribute('aria-pressed',String(button.dataset.view===mode));
-    document.getElementById('verdict4d').innerHTML=notes[mode];
+    $('visitsIllustration').innerHTML=plan(mode);
+    for(const b of modes)b.setAttribute('aria-pressed',String(b.dataset.view===mode));
+    $('verdict4d').innerHTML=notes[mode];
   }
-  for(const button of modeButtons)button.addEventListener('click',()=>render(button.dataset.view));
-  render('both');
-  document.getElementById('bay').innerHTML=site();
-  document.getElementById('diagramPair').innerHTML=twin('both',true);
-  const matrix=[["0f2f2719", 0, 0], ["4acaebcc", 0, 1], ["4acaebce", 0, 0], ["50e7c0b1", 0, 1], ["531cfefe", 0, 1], ["754e884c", 0, -1], ["8eabc401", 1, 0], ["8eabc403", 1, 0]];
-  const display=(col)=>matrix.map(row=>'<td title="'+row[0]+'"><span aria-label="'+
-    (row[col]===1?'Recorded':row[col]===0?'No record':'Missing object annotation')+'">'+
-    (row[col]===1?'●':row[col]===0?'–':'?')+'</span></td>').join('');
-  document.getElementById('eightScans').innerHTML=
-    '<table><caption>Scan IDs in alphabetical order</caption><thead><tr><th>Scan</th>'+
-    matrix.map(row=>'<th scope="col" title="'+row[0]+'">'+row[0].slice(0,4)+'</th>').join('')+
-    '</tr></thead><tbody><tr><th scope="row">Plant on table</th>'+display(1)+
-    '</tr><tr><th scope="row">Cushion leaning</th>'+display(2)+
-    '</tr></tbody></table><small>● Recorded &nbsp; – No record &nbsp; ? Object unannotated</small>';
+  let visit='A', frame=0, elapsed=0, since=0;
+  function paint(){
+    drawViews(camera,visit,.14+.86*(elapsed/5500));
+  }
+  function stop(){
+    cancelAnimationFrame(frame);frame=0;
+    $('motion').textContent=elapsed>=5500?'Replay views':elapsed?'Resume':'Play views';
+  }
+  function move(t){
+    elapsed=Math.min(5500,Math.max(0,t-since));paint();
+    if(elapsed<5500)frame=requestAnimationFrame(move);else stop();
+  }
+  function select(v){
+    visit=v;elapsed=0;stop();
+    for(const b of visits)b.setAttribute('aria-pressed',String(b.dataset.visit===v));
+    camera.setAttribute('aria-label','Simulated visit '+v+'. Gate '+(v==='A'?'1 is open and gate 2 is blocked.':'1 is blocked and gate 2 is open.'));
+    paint();
+  }
+  $('motion').onclick=()=>{
+    if(frame){stop();return;}
+    if(elapsed>=5500)elapsed=0;
+    since=performance.now()-elapsed;
+    $('motion').textContent='Pause';
+    frame=requestAnimationFrame(move);
+  };
+  for(const b of modes)b.onclick=()=>{
+    render(b.dataset.view);
+    if(['A','B'].includes(b.dataset.view))select(b.dataset.view);
+    if(b.dataset.view==='masked')select('B');
+  };
+  for(const b of visits)b.onclick=()=>{select(b.dataset.visit);render(visit);};
+  $('tour').addEventListener('click',stop);
+  render('A');select('A');
+  function ready(){paint();drawViews($('pairFrames'),'A',.82);}
+  ready();document.fonts.ready.then(ready);
 })();

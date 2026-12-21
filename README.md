@@ -2,7 +2,7 @@
 
 **Can a model use two walkthrough videos of a changing building to find the shortest usable path on each visit?** A four-week research proposal by Ioannis Tzachristas, Technical University of Munich.
 
-[Interactive station](https://jtzach.github.io/3D-pedestrian-vision/) · [One-page proposal](Route-Plan-proposal.pdf) · [Three-minute presentation](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4?v=path2) · [Path verifier and scan analysis](paths/)
+[Interactive station](https://jtzach.github.io/3D-pedestrian-vision/) · [Research visit proposal](Route-Plan-proposal.pdf) · [Three-minute presentation](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4?v=path2) · [Path verifier and scan analysis](paths/)
 
 ![Simulated gate views, their states on each visit and the shortest verified path](Scene-study.png)
 

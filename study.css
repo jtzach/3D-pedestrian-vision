@@ -384,3 +384,37 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;justi
 #paired figcaption{font-size:17px}
 #station .visitGrid{margin-bottom:20px}
 @media(max-width:580px){#visitPlans{display:block}#visitPlans svg{display:block;margin:10px auto;max-width:430px}}
+
+/* Single-scene study */
+#overview .lead h1{max-width:14ch;line-height:1.04}
+#overview .lead .intro{font-size:clamp(18px,2vw,21px)}
+#questionView img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#quizFrame{overflow:hidden}
+#quizResult{min-height:1.45em}
+#quizResult strong{color:#006659}
+.framework{margin:28px 0 20px}
+.framework img,.result-grid img{display:block;width:100%;height:auto}
+.framework figcaption,.result-grid figcaption{font-size:15px;line-height:1.4;margin-top:12px}
+.framework figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.framework figcaption a{font-weight:620}
+.result-grid{display:grid;grid-template-columns:52% 43%;gap:5%;align-items:center;margin-bottom:32px}
+.result-grid p+p{margin-top:13px}
+.result-grid .switch{justify-content:space-around;gap:6px;border-bottom:1px solid var(--line);margin:0}
+.result-grid .switch button{font-size:16px;padding-bottom:7px}
+.result-grid figcaption{text-align:center;min-height:2.8em;font-weight:600;white-space:pre-wrap;color:var(--ink)}
+.scope{font-size:16px;line-height:1.46;font-style:italic}
+.stress{padding:24px 0 0;border-top:1px solid var(--line)}
+.stress h3,.study-pair h3{font-size:23px;margin-bottom:10px}
+.trials,.study-pair{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+.trials{margin:22px 0}
+.trials>div{display:flex;align-items:center;line-height:1.38;gap:18px}
+.trials strong{font-size:44px;line-height:1;font-weight:650;color:var(--blue);white-space:nowrap;letter-spacing:-.03em}
+.trials>div+div strong{color:#006659}
+.study-pair{margin-top:27px}
+#experiment{scroll-margin-top:100px}
+#materials h2{margin-bottom:20px}
+#architecture h2,#results h2,#armeni h2{margin-bottom:16px}
+#results,#armeni{padding-block:46px}
+@media(max-width:850px){.result-grid{grid-template-columns:1fr 1fr;gap:3%}.result-grid .switch button{font-size:14px}}
+@media(max-width:760px){.result-grid,.study-pair,.trials{display:block}.trials>div+div,.study-pair>div+div{margin-top:20px}.trials strong{min-width:68px}.result-grid figure{max-width:550px;margin:0 auto 15px}.result-grid figcaption{min-height:0;white-space:normal}.framework img{max-width:410px;margin:0 auto}.framework{margin-top:20px}#results,#armeni{padding-block:34px}.framework figcaption{justify-content:center;text-align:center}.quiz .switch button,.result-grid .switch button{padding-block:10px}#overview .lead h1{max-width:17ch}.quiz .choices button{min-height:44px}}
+@media(min-width:741px) and (max-width:760px){.framework img{max-width:none}}

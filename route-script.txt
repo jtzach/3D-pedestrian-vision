@@ -6,55 +6,63 @@ https://jtzach.github.io/3D-pedestrian-vision/
 The route question
 
 0:00  Imagine standing by this radiator, facing the large speakers.
-0:05  How would you get to the dining table?
-0:08  This is a real route question from VSI-Bench.
-0:12  The model watches a walkthrough, then fills in the missing turns.
-0:16  Start at the stool and walk straight to the plant.
-0:20  The next landmarks are the rug, the wicker chair, and finally the table.
-0:25  Each option fills in all three turns, starting at the plant.
-0:30  Look at the last two. They differ by just one turn.
+0:04  How would you get to the dining table?
+0:07  This is a real route question from VSI-Bench.
+0:11  The camera shows you the room. You have to imagine a different walk.
+0:15  Start at the stool and walk straight to the plant.
+0:18  The next landmarks are the rug, the wicker chair, and finally the table.
+0:23  Which way do you turn at the plant, on the rug, and at the chair?
+0:28  Only the complete sequence earns credit.
 
-Three missing turns
+Building the map
 
-0:34  I drew this sketch to illustrate the published answer.
-0:38  The research challenge is to infer a partial floor plan from the video itself.
-0:44  At the plant, turn left and walk onto the rug.
-0:48  Now turn right and continue to the wicker chair.
-0:51  At the chair, turn left to reach the dining table.
-0:55  Left, right, left. That's option D.
-0:59  Only the complete sequence earns credit.
+0:31  My first automatic attempt got the first turn wrong.
+0:35  It told me to turn around at the plant.
+0:37  To see why, let’s look at how the map comes together.
+0:41  Track the same details across frames to estimate where the camera was.
+0:46  That gives us a cloud of points we can look at from above.
+0:50  Now comes a tricky part. The detector found eleven possible speakers.
+0:55  Which two are the large speakers that set our starting direction?
+1:00  The revised method looks for a pair that lines up with the plant ahead.
+1:04  It also matches the stool to the nearby radiator.
+1:08  The rug shows up in separate patches.
+1:11  Combining them gives a better clue to where the rug begins.
 
-Testing the map
+Three turns
 
-1:02  VSI-Bench includes one hundred and ninety-four route questions.
-1:08  Seventy-six have one missing turn, eighty have two, and thirty-eight have three or more.
-1:14  First, ask the model to answer directly from video.
-1:18  Then ask it to sketch the landmarks and trace a route, using the same frames.
-1:24  Finally, give it an independently checked plan of the same room.
-1:29  Suppose the model gets the last turn wrong.
-1:32  Does correcting the chair's position fix the error, or does it still turn the wrong way?
-1:39  I would repeat the comparison on the debiased subset of one hundred and fourteen routes.
+1:15  Now follow the route. At the plant, turn left towards the rug.
+1:20  As soon as you step onto the rug, turn right towards the wicker chair.
+1:24  At the chair, turn left to reach the dining table.
+1:28  Left, right, left. That's option D.
+1:31  The automatic method recovered the published answer on this run.
+1:35  I already knew the answer while developing the method.
+1:39  One familiar room tells us little about how it will work elsewhere.
+1:44  Even here, walking to the middle of the rug changes both remaining turns.
 
-Related benchmarks
+Missing views
 
-1:46  Spatial4D-Bench extends the challenge to routes through several rooms.
-1:52  Clinical3D-Bench asks for missing turns along shortest walkable paths in simulated hospital rooms.
+1:49  So what happens if we lose a few views?
+1:52  I dropped every fifth frame used for object detection, starting at five different offsets.
+1:58  None of the five runs returned a valid sequence.
+2:02  Three put the walker on the rug too early. Two lost a key landmark.
+2:07  Then I kept the furniture matches from the full video.
+2:11  I estimated the table and rug again using only the remaining views.
+2:16  All five runs kept the same three turns.
+2:19  That makes matching objects across views a good place to look for errors.
 
-Why Gradient Spaces
+The next test
 
-2:01  Iro Armeni’s work on three dimensional scene graphs connects objects, rooms and camera views.
-2:09  In ReScene4D, Emily Steiner and colleagues track objects across separate scans.
-2:16  Could we recognize the same passages across visits and see which turns have changed?
-2:22  In this simulated station, a different gate is blocked on each visit.
-2:28  Combine the two days, and a shortcut appears that was never open.
+2:24  Before looking at new rooms, I would freeze the rules.
+2:28  Using the same frames, I would compare direct answers with answers based on maps.
+2:34  How many routes improve? How many new errors appear?
+2:38  I would count a missing answer as a failure.
 
-The visit
+Return visits
 
-2:33  I have already piloted ten route questions.
-2:36  Before the visit, I would prepare a working draft and check the first plans.
-2:42  Over four weeks, I would compare the methods on the same routes and inspect changed answers.
-2:48  How many routes improve? How many new errors appear?
-2:53  My goal is to explain when drawing a map helps, and why a turn goes wrong.
+2:41  With Gradient Spaces, I’d like to study a fourth dimension. Time.
+2:46  Imagine coming back to this room tomorrow.
+2:49  The chair looks different. Did it move, or did we just see it from another angle?
+2:55  If it really moved, which turns would we have to change?
 
 3:00  End
 

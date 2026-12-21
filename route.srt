@@ -1,169 +1,205 @@
 1
-00:00:00,000 --> 00:00:05,051
+00:00:00,000 --> 00:00:04,689
 Imagine standing by this radiator,
 facing the large speakers.
 
 2
-00:00:05,091 --> 00:00:07,747
+00:00:04,729 --> 00:00:07,262
 How would you get to the dining table?
 
 3
-00:00:08,112 --> 00:00:12,251
+00:00:07,464 --> 00:00:11,280
 This is a real route
 question from VSI-Bench.
 
 4
-00:00:12,291 --> 00:00:16,793
-The model watches a walkthrough,
-then fills in the missing turns.
+00:00:11,320 --> 00:00:15,682
+The camera shows you the room.
+You have to imagine a different walk.
 
 5
-00:00:16,962 --> 00:00:20,232
+00:00:15,723 --> 00:00:18,728
 Start at the stool and walk
 straight to the plant.
 
 6
-00:00:20,272 --> 00:00:25,528
+00:00:18,768 --> 00:00:23,733
 The next landmarks are the rug,
 the wicker chair, and finally the table.
 
 7
-00:00:25,697 --> 00:00:30,281
-Each option fills in all three turns,
-starting at the plant.
+00:00:23,774 --> 00:00:28,053
+Which way do you turn at the plant,
+on the rug, and at the chair?
 
 8
-00:00:30,321 --> 00:00:34,214
-Look at the last two.
-They differ by just one turn.
+00:00:28,108 --> 00:00:31,051
+Only the complete sequence earns credit.
 
 9
-00:00:34,566 --> 00:00:38,276
-I drew this sketch to illustrate
-the published answer.
+00:00:31,214 --> 00:00:35,224
+My first automatic attempt
+got the first turn wrong.
 
 10
-00:00:38,316 --> 00:00:44,295
-The research challenge is to infer
-a partial floor plan from the video itself.
+00:00:35,264 --> 00:00:37,829
+It told me to turn around at the plant.
 
 11
-00:00:44,464 --> 00:00:47,984
-At the plant, turn left
-and walk onto the rug.
+00:00:37,870 --> 00:00:41,529
+To see why, let’s look at how
+the map comes together.
 
 12
-00:00:48,153 --> 00:00:51,802
-Now turn right and continue
-to the wicker chair.
+00:00:41,569 --> 00:00:46,507
+Track the same details across frames
+to estimate where the camera was.
 
 13
-00:00:51,971 --> 00:00:55,731
+00:00:46,547 --> 00:00:50,307
+That gives us a cloud of points
+we can look at from above.
+
+14
+00:00:50,348 --> 00:00:55,461
+Now comes a tricky part.
+The detector found eleven possible speakers.
+
+15
+00:00:55,501 --> 00:00:59,954
+Which two are the large speakers
+that set our starting direction?
+
+16
+00:01:00,157 --> 00:01:04,436
+The revised method looks for a pair
+that lines up with the plant ahead.
+
+17
+00:01:04,476 --> 00:01:08,320
+It also matches the stool
+to the nearby radiator.
+
+18
+00:01:08,361 --> 00:01:11,034
+The rug shows up in separate patches.
+
+19
+00:01:11,074 --> 00:01:15,387
+Combining them gives a better
+clue to where the rug begins.
+
+20
+00:01:15,549 --> 00:01:20,375
+Now follow the route.
+At the plant, turn left towards the rug.
+
+21
+00:01:20,416 --> 00:01:24,825
+As soon as you step onto the rug,
+turn right towards the wicker chair.
+
+22
+00:01:24,866 --> 00:01:28,433
 At the chair, turn left
 to reach the dining table.
 
-14
-00:00:55,900 --> 00:00:59,132
+23
+00:01:28,474 --> 00:01:31,434
 Left, right, left. That's option D.
 
-15
-00:00:59,172 --> 00:01:02,272
-Only the complete sequence earns credit.
-
-16
-00:01:02,624 --> 00:01:08,232
-VSI-Bench includes one hundred
-and ninety-four route questions.
-
-17
-00:01:08,272 --> 00:01:14,623
-Seventy-six have one missing turn, eighty
-have two, and thirty-eight have three or more.
-
-18
-00:01:14,792 --> 00:01:18,916
-First, ask the model
-to answer directly from video.
-
-19
-00:01:18,956 --> 00:01:24,661
-Then ask it to sketch the landmarks
-and trace a route, using the same frames.
-
-20
-00:01:24,701 --> 00:01:29,489
-Finally, give it an independently
-checked plan of the same room.
-
-21
-00:01:29,658 --> 00:01:32,879
-Suppose the model gets the last turn wrong.
-
-22
-00:01:32,919 --> 00:01:38,819
-Does correcting the chair's position fix the
-error, or does it still turn the wrong way?
-
-23
-00:01:39,184 --> 00:01:46,104
-I would repeat the comparison on the debiased
-subset of one hundred and fourteen routes.
-
 24
-00:01:46,456 --> 00:01:52,332
-Spatial4D-Bench extends the challenge
-to routes through several rooms.
+00:01:31,474 --> 00:01:35,957
+The automatic method recovered
+the published answer on this run.
 
 25
-00:01:52,501 --> 00:02:01,149
-Clinical3D-Bench asks for missing turns along
-shortest walkable paths in simulated hospital rooms.
+00:01:35,998 --> 00:01:39,484
+I already knew the answer
+while developing the method.
 
 26
-00:02:01,501 --> 00:02:09,390
-Iro Armeni’s work on three dimensional scene
-graphs connects objects, rooms and camera views.
+00:01:39,524 --> 00:01:43,991
+One familiar room tells us little
+about how it will work elsewhere.
 
 27
-00:02:09,559 --> 00:02:16,048
-In ReScene4D, Emily Steiner and colleagues
-track objects across separate scans.
+00:01:44,032 --> 00:01:49,275
+Even here, walking to the middle
+of the rug changes both remaining turns.
 
 28
-00:02:16,088 --> 00:02:22,222
-Could we recognize the same passages across
-visits and see which turns have changed?
+00:01:49,437 --> 00:01:52,522
+So what happens if we lose a few views?
 
 29
-00:02:22,587 --> 00:02:27,993
-In this simulated station,
-a different gate is blocked on each visit.
+00:01:52,577 --> 00:01:58,889
+I dropped every fifth frame used for object
+detection, starting at five different offsets.
 
 30
-00:02:28,033 --> 00:02:32,965
-Combine the two days,
-and a shortcut appears that was never open.
+00:01:58,930 --> 00:02:02,421
+None of the five runs
+returned a valid sequence.
 
 31
-00:02:33,316 --> 00:02:36,744
-I have already piloted ten route questions.
+00:02:02,461 --> 00:02:07,211
+Three put the walker on the rug too early.
+Two lost a key landmark.
 
 32
-00:02:36,784 --> 00:02:42,064
-Before the visit, I would prepare
-a working draft and check the first plans.
+00:02:07,252 --> 00:02:11,071
+Then I kept the furniture
+matches from the full video.
 
 33
-00:02:42,233 --> 00:02:48,870
-Over four weeks, I would compare the methods
-on the same routes and inspect changed answers.
+00:02:11,111 --> 00:02:16,226
+I estimated the table and rug again
+using only the remaining views.
 
 34
-00:02:48,910 --> 00:02:52,896
+00:02:16,266 --> 00:02:19,423
+All five runs kept the same three turns.
+
+35
+00:02:19,464 --> 00:02:24,564
+That makes matching objects across
+views a good place to look for errors.
+
+36
+00:02:24,726 --> 00:02:28,391
+Before looking at new rooms,
+I would freeze the rules.
+
+37
+00:02:28,431 --> 00:02:34,322
+Using the same frames, I would compare
+direct answers with answers based on maps.
+
+38
+00:02:34,363 --> 00:02:38,135
 How many routes improve?
 How many new errors appear?
 
-35
-00:02:53,261 --> 00:02:58,960
-My goal is to explain when drawing
-a map helps, and why a turn goes wrong.
+39
+00:02:38,190 --> 00:02:41,222
+I would count a missing answer as a failure.
+
+40
+00:02:41,384 --> 00:02:46,428
+With Gradient Spaces, I’d like
+to study a fourth dimension. Time.
+
+41
+00:02:46,468 --> 00:02:49,473
+Imagine coming back to this room tomorrow.
+
+42
+00:02:49,514 --> 00:02:54,858
+The chair looks different. Did it move,
+or did we just see it from another angle?
+
+43
+00:02:55,061 --> 00:02:58,960
+If it really moved,
+which turns would we have to change?

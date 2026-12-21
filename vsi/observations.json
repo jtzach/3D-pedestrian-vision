@@ -1,0 +1,132 @@
+{
+  "scene": "ARKitScenes 47331644",
+  "question": 5128,
+  "scope": "Development example. The reference was known during method development.",
+  "method": "RGB video, fixed object vocabulary and route instructions",
+  "prediction": {
+    "plant_rule": "projection",
+    "rug_rule": "entry",
+    "turns": [
+      "turn left",
+      "turn right",
+      "turn left"
+    ],
+    "flags": [],
+    "stops": [
+      [
+        0.3185243738268141,
+        -2.8476083502398515
+      ],
+      [
+        0.36474841246840883,
+        -2.18217068657146
+      ],
+      [
+        1.4,
+        -2.567
+      ],
+      [
+        0.8324112958375762,
+        0.5102219118286974
+      ]
+    ],
+    "signed_degrees": [
+      74.4718067609971,
+      -106.4177615153137,
+      120.84203658001674
+    ]
+  },
+  "alternative_center": {
+    "plant_rule": "projection",
+    "rug_rule": "center",
+    "turns": [
+      "turn left",
+      "turn back",
+      "turn back"
+    ],
+    "flags": [],
+    "stops": [
+      [
+        0.3185243738268141,
+        -2.8476083502398515
+      ],
+      [
+        0.4676080042653128,
+        -0.7014120063979692
+      ],
+      [
+        1.4,
+        -2.567
+      ],
+      [
+        0.8324112958375762,
+        0.5102219118286974
+      ]
+    ],
+    "signed_degrees": [
+      74.4718067609971,
+      -149.4712090610985,
+      163.89548412580157
+    ],
+    "changed_turns": [
+      2,
+      3
+    ]
+  },
+  "reference": "D",
+  "trials": [
+    {
+      "offset": 0,
+      "detection_frames": 53,
+      "full_result": "The inferred plant stop was already on the rug.",
+      "fixed_assignments": [
+        "turn left",
+        "turn right",
+        "turn left"
+      ]
+    },
+    {
+      "offset": 1,
+      "detection_frames": 53,
+      "full_result": "No supported dining table.",
+      "fixed_assignments": [
+        "turn left",
+        "turn right",
+        "turn left"
+      ]
+    },
+    {
+      "offset": 2,
+      "detection_frames": 54,
+      "full_result": "The inferred plant stop was already on the rug.",
+      "fixed_assignments": [
+        "turn left",
+        "turn right",
+        "turn left"
+      ]
+    },
+    {
+      "offset": 3,
+      "detection_frames": 54,
+      "full_result": "The inferred plant stop was already on the rug.",
+      "fixed_assignments": [
+        "turn left",
+        "turn right",
+        "turn left"
+      ]
+    },
+    {
+      "offset": 4,
+      "detection_frames": 54,
+      "full_result": "No supported radiator.",
+      "fixed_assignments": [
+        "turn left",
+        "turn right",
+        "turn left"
+      ]
+    }
+  ],
+  "landmarks_file_sha256": "0bd7d4c117db7811c142a38c4284974035da517f370b588923837afc8fd7f091",
+  "original_map_sha256": "995f5f630640829a6267f2cd6459c43e0954d5b1495a8aa1550380fde7f6ef89",
+  "original_prediction_sha256": "04159eb4633cd61e8ab197c9163b39c89b12e7b060c87c48188d39073318cca4"
+}

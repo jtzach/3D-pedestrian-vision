@@ -1,0 +1,249 @@
+{
+  "schema": "Cartesian object centres, +x right, +y up in plan, +z above floor; scale inherited from poses",
+  "roles": {
+    "stool": "small_stool_3",
+    "radiator": "radiator_1",
+    "speakers": [
+      "stereo_speaker_2",
+      "stereo_speaker_4"
+    ],
+    "plant": "potted_plant_1",
+    "rug": "floor_extent",
+    "chair": "wicker_chair_5",
+    "table": "dining_table_plane"
+  },
+  "objects": [
+    {
+      "label": "small stool",
+      "x": -0.691,
+      "y": -3.054,
+      "z": 0.243,
+      "status": "moderate",
+      "frames": [
+        112,
+        160,
+        168,
+        184
+      ],
+      "n_views": 4,
+      "uncropped_views": 2,
+      "parallax_deg": 51.9,
+      "baseline": 3.39,
+      "track_supported_views": 3,
+      "peak_score": 0.847,
+      "vote": 4.864,
+      "alternative_label_ratios": {
+        "dining chair": 0.03,
+        "dining table": 0.024
+      },
+      "max_xy_shift_omit_quarter": null,
+      "id": "small_stool_3"
+    },
+    {
+      "label": "radiator",
+      "x": -1.235,
+      "y": -2.848,
+      "z": 0.944,
+      "status": "moderate",
+      "frames": [
+        104,
+        112,
+        168,
+        184
+      ],
+      "n_views": 4,
+      "uncropped_views": 1,
+      "parallax_deg": 64.2,
+      "baseline": 3.42,
+      "track_supported_views": 3,
+      "peak_score": 0.411,
+      "vote": 2.416,
+      "alternative_label_ratios": {
+        "window": 0.048
+      },
+      "max_xy_shift_omit_quarter": null,
+      "id": "radiator_1"
+    },
+    {
+      "label": "stereo speaker",
+      "x": 1.262,
+      "y": -2.797,
+      "z": 0.922,
+      "status": "strong",
+      "frames": [
+        224,
+        232,
+        248,
+        256,
+        280,
+        304
+      ],
+      "n_views": 6,
+      "uncropped_views": 4,
+      "parallax_deg": 52.1,
+      "baseline": 1.34,
+      "track_supported_views": 5,
+      "peak_score": 0.747,
+      "vote": 7.563,
+      "alternative_label_ratios": {
+        "door": 0.088,
+        "small stool": 0.049,
+        "window": 0.021
+      },
+      "max_xy_shift_omit_quarter": 0.064,
+      "id": "stereo_speaker_2"
+    },
+    {
+      "label": "stereo speaker",
+      "x": 0.731,
+      "y": -2.621,
+      "z": 1.015,
+      "status": "moderate",
+      "frames": [
+        208,
+        216,
+        224,
+        232,
+        248
+      ],
+      "n_views": 5,
+      "uncropped_views": 2,
+      "parallax_deg": 55.8,
+      "baseline": 1.12,
+      "track_supported_views": 2,
+      "peak_score": 0.843,
+      "vote": 6.471,
+      "alternative_label_ratios": {
+        "door": 0.072,
+        "cabinet": 0.009
+      },
+      "max_xy_shift_omit_quarter": 0.041,
+      "id": "stereo_speaker_4"
+    },
+    {
+      "label": "potted plant",
+      "x": 0.346,
+      "y": -2.982,
+      "z": 1.136,
+      "status": "strong",
+      "frames": [
+        112,
+        176,
+        200,
+        208,
+        216,
+        280
+      ],
+      "n_views": 6,
+      "uncropped_views": 2,
+      "parallax_deg": 51.2,
+      "baseline": 2.86,
+      "track_supported_views": 4,
+      "peak_score": 0.779,
+      "vote": 6.422,
+      "alternative_label_ratios": {},
+      "max_xy_shift_omit_quarter": 0.089,
+      "id": "potted_plant_1"
+    },
+    {
+      "label": "wicker chair",
+      "x": 1.4,
+      "y": -2.567,
+      "z": 0.423,
+      "status": "strong",
+      "frames": [
+        208,
+        216,
+        224,
+        232,
+        240,
+        248,
+        256,
+        280,
+        288,
+        296,
+        312
+      ],
+      "n_views": 11,
+      "uncropped_views": 1,
+      "parallax_deg": 78.6,
+      "baseline": 1.79,
+      "track_supported_views": 11,
+      "peak_score": 0.801,
+      "vote": 8.283,
+      "alternative_label_ratios": {
+        "dining chair": 0.104,
+        "dining table": 0.015,
+        "cabinet": 0.008,
+        "small stool": 0.008,
+        "sofa": 0.006
+      },
+      "max_xy_shift_omit_quarter": 0.15,
+      "id": "wicker_chair_5"
+    },
+    {
+      "id": "dining_table_plane",
+      "label": "dining table",
+      "x": 0.8324112958375762,
+      "y": 0.5102219118286974,
+      "z": 0.7273902288571533,
+      "support": 820,
+      "vote": 95.81440520550115,
+      "polygon": [
+        [
+          0.5202446981455049,
+          -0.11230482829867489
+        ],
+        [
+          1.1445778935296476,
+          -0.11230482829867489
+        ],
+        [
+          1.1445778935296476,
+          1.1327486519560697
+        ],
+        [
+          0.5202446981455049,
+          1.1327486519560697
+        ]
+      ]
+    },
+    {
+      "id": "floor_extent",
+      "label": "rug",
+      "x": 0.4676080042653128,
+      "y": -0.7014120063979692,
+      "z": 0.0,
+      "polygon": [
+        [
+          -0.5715208941020491,
+          -2.18217068657146
+        ],
+        [
+          1.5067369026326747,
+          -2.18217068657146
+        ],
+        [
+          1.5067369026326747,
+          0.7793466737755215
+        ],
+        [
+          -0.5715208941020491,
+          0.7793466737755215
+        ]
+      ],
+      "support": 4254,
+      "cells": 1107
+    }
+  ],
+  "room_proxy": [
+    [
+      -1.3675073373517586,
+      -3.5476230578716708
+    ],
+    [
+      2.2901561315140575,
+      1.783956545203479
+    ]
+  ]
+}

@@ -51,11 +51,11 @@
   const visits=[...document.querySelectorAll('[data-visit]')];
   const camera=document.querySelector('#cameras canvas');
   const notes={
-    A:'<strong>No. Gate 2 is blocked.</strong> The passenger must take the 40 m bypass. On the next visit the barrier moves.',
-    B:'<strong>No. Gate 1 is blocked.</strong> Gate 2 has reopened, but the shortest walk is still 40 m. Try pooling the visits.',
-    pooled:'<strong>A false shortcut.</strong> Gate 1 was open in A and gate 2 in B. Combining the two cuts 16 m from the predicted walk.',
-    swap:'<strong>Yes, in this control.</strong> Swap the visit labels of gate 2 alone. Both gates are now open in A. The pooled facts stay the same.',
-    masked:'<strong>Unknown.</strong> Hide gate 1 in the original visit B. The 40 m bypass is open, but the 24 m route could be open too.'
+    A:'<strong>No. Gate 2 is blocked.</strong> The shortest walk is 40 m. Select Visit B to see where the barrier moves.',
+    B:'<strong>No. Gate 1 is blocked.</strong> The walk is still 40 m. Select “Merge visits” to see what happens if the model loses track of time.',
+    pooled:'<strong>A false shortcut.</strong> Combining gate 1 from A with gate 2 from B gives a 24 m route. On both days the passenger had to walk 40 m.',
+    swap:'<strong>Yes, on visit A.</strong> Swapping the dates on the two views of gate 2 puts both openings on visit A. The 24 m route is now possible.',
+    masked:'<strong>Unknown.</strong> With gate 1 hidden on visit B, we can verify the 40 m bypass. We need another view to rule out the 24 m route.'
   };
   function render(mode){
     $('visitsIllustration').innerHTML=plan(mode);

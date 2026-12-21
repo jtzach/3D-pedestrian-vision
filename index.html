@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>4D scene understanding for pedestrian routing | Ioannis Tzachristas</title>
-  <meta name="description" content="Can a video model recover a pedestrian route for each visit to a changing building? Explore the 4D scene understanding proposal, simulated station and route verifier.">
+  <meta name="description" content="Two walkthroughs show the same station during renovation. Can a video model tell which passages were open together and find the shortest route on each visit?">
   <link rel="icon" type="image/svg+xml" href="route.svg">
   <link rel="preload" href="fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="route-player.css?v=path1">
@@ -13,7 +13,7 @@
   <script defer src="figure9/trace.js?v=path1"></script>
   <script defer src="route-cues.js?v=path1"></script>
   <script defer src="route-player.js?v=path2"></script>
-  <script defer src="navigation.js?v=path3"></script>
+  <script defer src="navigation.js?v=path4"></script>
 </head>
 <body id="top">
   <header>
@@ -34,7 +34,7 @@
       <div class="lead">
         <p class="label">Research proposal · Technical University of Munich</p>
         <h1>4D scene <br>understanding <br>from video</h1>
-        <p class="intro">Given two walkthroughs of a changing building, can a model find the shortest usable path on each visit? Or will it piece together a shortcut that never existed?</p>
+        <p class="intro">Two videos show the same station during renovation. Each gate is open in one of them. Can a model tell whether a passenger could walk through both gates on the same visit?</p>
         <div class="links" id="demo">
           <button id="tour" type="button" aria-haspopup="dialog">Watch demo <span>3:00</span></button>
           <a href="Route-Plan-proposal.pdf?v=path2">Proposal PDF</a>
@@ -47,8 +47,8 @@
         <div class="switch" role="group" aria-label="Inspect the station on each visit, or change the evidence">
           <button type="button" data-view="A" aria-pressed="true">Visit A</button>
           <button type="button" data-view="B" aria-pressed="false">Visit B</button>
-          <button type="button" data-view="pooled" aria-pressed="false">Pool visits</button>
-          <button type="button" data-view="swap" aria-pressed="false">Swap labels</button>
+          <button type="button" data-view="pooled" aria-pressed="false">Merge visits</button>
+          <button type="button" data-view="swap" aria-pressed="false">Swap dates</button>
           <button type="button" data-view="masked" aria-pressed="false">Hide a gate</button>
         </div>
         <p id="verdict4d" role="status"></p>
@@ -57,12 +57,12 @@
     </section>
 
     <section class="chapter" id="armeni">
-      <p class="label">Gradient Spaces Lab</p>
+      <p class="label">Related work at Gradient Spaces Lab</p>
       <h2>What changed between visits?</h2>
       <div class="context-grid">
         <div>
-          <p>As a building undergoes renovation, temporary barriers move. A model must recognise the same passage from a different viewpoint and notice when its use has changed.</p>
-          <p>In their <a href="https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring">Stanford CIFE project</a>, Iro Armeni and Emily Steiner propose querying construction sites from scans taken at intervals. I would test a related question in walkthrough videos. Which observations belong to the same visit and support an entire path?</p>
+          <p>In their <a href="https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring">Stanford CIFE project</a>, Iro Armeni and Emily Steiner ask how scans taken at intervals can help people track changes on a construction site.</p>
+          <p>I would study those changes in walkthrough videos. If a model recommends a blocked path, did it mistake one passage for another, or did it recognise both passages and mix up the dates?</p>
         </div>
         <figure id="cameras">
           <canvas width="1440" height="800" aria-label="Two simulated camera views of the station passages"></canvas>
@@ -78,12 +78,12 @@
         <article>
           <h3><a href="https://openaccess.thecvf.com/content_ICCV_2019/papers/Armeni_3D_Scene_Graph_A_Structure_for_Unified_Semantics_3D_Space_ICCV_2019_paper.pdf">3D Scene Graph</a></h3>
           <small>Iro Armeni et al. · ICCV 2019</small>
-          <p>Armeni and colleagues link rooms, objects and camera views. I would attach each change in passage status to the video frames that show it.</p>
+          <p>Armeni and colleagues link rooms, objects and camera views. I would use those links to trace each route decision back to the frames that support it.</p>
         </article>
         <article>
           <h3><a href="https://www.easteine.com/rescene4d/">ReScene4D</a></h3>
           <small>Emily Steiner et al. · CVPR 2026</small>
-          <p>ReScene4D tracks objects across 3D scans. I would like to explore with Steiner how often correcting a mistaken match between video visits also corrects the route.</p>
+          <p>ReScene4D tracks the same objects across 3D scans. I would test whether correcting the model’s matches across videos also fixes the route it recommends.</p>
         </article>
       </div>
     </section>
@@ -91,7 +91,7 @@
     <section class="chapter" id="architecture">
       <p class="label">Proposed method</p>
       <h2>From video evidence to a pedestrian route</h2>
-      <p class="summary">Give every method the same floor plan and distances. Ask it to find the shortest path on each visit and cite the frames that show each passage was open.</p>
+      <p class="summary">Given the same floor plan, distances and videos, each model must find the shortest usable path on each visit and cite the frames that support it. Drawing on my transportation research at TUM, I would measure how often models recommend blocked paths and how accurately they estimate walking distances.</p>
       <figure id="diagram">
         <div class="art">
           <div class="panel">
@@ -149,7 +149,7 @@
       <div class="route-context">
         <div>
           <p><a href="https://arxiv.org/html/2601.00092v2#S3.SS3">Wang et al.</a> at Huawei and partner universities give a model a first-person video, a starting point and heading, a destination and incomplete directions through several rooms. For each gap, the model chooses a turn or goes up or down stairs. <a href="https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189">Every action must match in order.</a></p>
-          <p>I would extend this test to <strong>two visits</strong>. If a barrier moves, can the model find the shortest usable path for each visit and show which frames support it?</p>
+          <p>My proposed extension keeps the building and destination fixed across <strong>two visits</strong>. Moving a barrier can change which route is possible, even when the floor plan stays the same.</p>
         </div>
         <figure>
           <table aria-label="Published Route Plan accuracy">

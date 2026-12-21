@@ -1,10 +1,14 @@
-# Spatial4D-Bench Route Plan · Recovering missing turns from video
+# Doorway geometry for indoor route planning
 
-**Goal.** Improve the share of routes for which **every missing action is correct, in order**. [Wang et al., Table 2](https://arxiv.org/html/2601.00092v2#S4.T2) report **32.83% for GPT-5**, the best of eleven models tested, and **91.67% for the top human evaluator** on a sample. The sample covered 1,000 questions across tasks. The authors do not specify how many were Route Plan questions.
+**Does knowing which rooms connect improve a model's route choice beyond knowing where objects are?** I propose to test GPT-6.3 Astra on [VSI-Bench](https://huggingface.co/datasets/nyu-visionx/VSI-Bench) with a fixed input budget. The main comparison adds evidence about the orientation and identity of doorways to a reconstructed 3D object list. This is a research proposal. The paired evaluation has yet to run.
 
-**One wrong turn costs the whole answer.** In [Figure 9](https://arxiv.org/html/2601.00092v2#S4.F9), GPT-5 turns right at step 7. The traveller needs to turn left to face the bedroom doorway. GPT-5 correctly turns right at step 11, but the full route scores zero.
+[Study design](https://jtzach.github.io/3D-pedestrian-vision/#architecture) · [Benchmark sources](BENCHMARKS.md) · [Proposed split](study/split.json) · [One-page proposal](Route-Plan-proposal.pdf)
 
-**Can a later view correct an earlier turn?** Track which frames show each doorway and which rooms it connects. Keep competing turns until the destination rules one out. The [experiment](#experiment) counts how many complete answers this strategy corrects and how many it makes worse. A separate check hides the decisive frames, then compares the effect with hiding the same number of unrelated frames.
+![Graphical abstract showing two video frames, two oriented doorways and the rule for revising a route](Doorway-study.png)
+
+## Worked example from Spatial4D-Bench
+
+[Wang et al.](https://arxiv.org/html/2601.00092v2#S4.T2) report 32.83% Route Plan accuracy for GPT-5. In their [Figure 9](https://arxiv.org/html/2601.00092v2#S4.F9), GPT-5 turns right at step 7 after a right at step 6. The bedroom requires a left to restore the previous heading.
 
 The [worked example](figure9/) uses the real walkthrough. An independent model session selected two frames and marked four edges. With those measurements and the specified landmarks, a geometric solver recovers **left, then right**. The design used a known example. **Full benchmark performance remains unmeasured.**
 
@@ -48,50 +52,35 @@ The [decoder](solver/README.md) retains the best supporting path per landmark in
 
 ## Experiment
 
-The matched comparison uses **one model and the same 64 frames in the same order** for each question.
+**Hypothesis.** Under the same 32-frame budget, identifying which rooms each observed passage connects and how it is oriented can improve complete route selection over a reconstructed list of objects. A useful system should document the image evidence behind a change and preserve the original answer when the geometry is inconclusive.
 
-| Method | Decision rule |
+[Prior work](https://arxiv.org/html/2611.38360v1#S4.T2) already achieves 91.8% with Gemini 3.8 Flash and an object list. This result leaves little room for gains under that protocol. It also motivates counting new mistakes, documenting cases where the extra representation is harmful and investigating robustness with fewer reconstruction frames.
+
+### Comparison
+
+Use the [proposed split](study/split.json) of the 194 available VSI-Bench Route Planning questions. Develop on 20 including the ten prior pilot cases. Freeze all prompts, scene-processing settings, confidence thresholds and exclusions before running on the remaining 174 routes. This is an exploratory test on previously accessed public data. Use the same model version, question, official options and uniformly selected 32 RGB frames for each paired item. All map construction uses only those frames. Store sampled indices and input hashes. Record the model and inference settings and report extra processing time separately.
+
+| Method | Input and decision |
 | --- | --- |
-| Direct answer | Ask the model for the ordered option letters from the video, instructions and choices. |
-| One hypothesis | At each intermediate landmark, commit to the best matching location and heading. |
-| Multiple hypotheses | Keep plausible doorway matches and headings until the destination can rule out earlier turns. |
+| A · Direct | Ask GPT-6.3 Astra to choose a single route option from the video and instructions. |
+| B · Object list | Add estimated object names, positions and extents in a common coordinate system. Ask for the same answer format. |
+| C · Doorway evidence | Keep B's list and candidate answer. Build room links with orientations, frame IDs and uncertainty. Change B only if all supported completions agree on a single listed option and every plausible initial pose admits a supported route. |
 
-**Primary hypothesis.** On held-out homes, keeping alternatives until the destination improves whole-sequence accuracy over the direct answer. A second comparison gives both search methods the same estimated map and scoring rule to isolate the effect of keeping alternatives. A positive point estimate alone would be preliminary evidence.
+**Primary contrast.** C versus B isolates the effect of adding doorway reasoning to a fixed object list. Also report A versus B and A versus C descriptively. A separate [GeoLift-style](https://arxiv.org/pdf/2610.33558#page=7) baseline would use a grid and A* between successive landmarks where geometry is usable. Report that baseline's coverage and score on the identical eligible examples. If the published implementation is unavailable, identify the baseline as an adaptation.
 
-**Data availability.** The [project release](https://spatial4d-bench.github.io/spatial4d/) lists a mini version. The [evaluation repo](https://github.com/spatial4d-bench/spatial4d/tree/90e9049d48208c6ca1503a5575fb13e6453f4094) provides code and expects separately obtained QA and media. Before running, verify permission, available split, unique IDs, video readability, answer option mapping, blank counts, room tags and home identifiers. Report the actual denominator and release version. If only a subset is available, label the study as a pilot and avoid comparisons to the full leaderboard. Use the three public examples for development only.
+**Evidence.** Build a pose-aligned object list from the 32 images. Associate repeated observations of a doorway using two jambs, the wall orientation and surrounding objects. Store alternative matches when association is uncertain. Link the two sides only when views support adjacency. Distinguish an unseen opening from a confirmed wall. Follow each candidate action sequence in the traveller's reference frame. Retain the list-based answer when no path can be verified, a pose lacks a supported path, the reconstruction fails or alternatives disagree. The [guided geometry solver](figure9/) and [station search](solver/) demonstrate parts of this design. Automatic association across arbitrary videos remains to be built.
 
-**Splitting.** Reserve entire dwellings. If homes cannot be matched reliably, group by source walkthrough, report the limitation and check for near duplicates. Freeze parsing rules, thresholds, prompts, fallback and candidate count before evaluation. Keep labels and published answers out of the system inputs.
+**Scoring.** Use exact option accuracy, one point per full route. Count absent or invalid final answers as failures. The primary change in percentage points is 100 × (corrections − new errors) / 174. Resample scene-level pairs for a 95% bootstrap interval and report the two discordant counts, number of revisions, fallback rate and error categories. An interval spanning zero is inconclusive. The [existing paired utilities](solver/README.md#paired-error-analysis) support auditing prediction IDs and scene-level resampling. Use the VSI-Bench option key rather than Spatial4D's multiple-letter format.
 
-### Proposed four-week study
+**Controls.** Use a text-only baseline. Compare removing views of the decisive doorway with removing the same number of unrelated views, rebuilding the list and links from the remaining frames in each condition. Preselect relevant views independently of predictions. Compare single-match and multiple-match search at equal input budgets. Re-run failures using hand-checked links to isolate visual association errors. Report the 103 comparison routes also in the debiased subset as a nested sensitivity analysis. For the 86 comparison questions that mention doors, distinguish a door used as a landmark from a door the traveller must cross.
 
-**Before the visit**, I aim to prepare a working draft, reproducible code and, if suitable data are available, a pilot on **20 development routes**. I would use those routes to check how often multiple doorways fit the same instruction and whether later clues resolve the ambiguity. Their homes would be excluded from the final evaluation.
+### Proposed four-week visit
 
-| Week | Work and deliverable |
-| --- | --- |
-| 1 · Check the maps | Define when two views show the same doorway. Have two annotators independently mark which rooms it connects, without seeing model predictions or answer keys. Record disagreements and gaps in coverage. |
-| 2 · Compare methods | Run the three methods and a text-only control on development data. Separate questions where a later instruction determines the first turn. |
-| 3 · Diagnose errors | Change only the map or only the initial heading to identify where errors arise. Test WildGS-SLAM separately on suitable continuous, calibrated shots. Freeze the evaluation protocol. |
-| 4 · Evaluate | Run the frozen methods on held-out homes, report paired accuracy differences and first errors, and prepare reproducible code and worked failure cases. If only a subset is available, report pilot findings with their exact scope. |
-
-### From video to answers
-
-1. Start with one available video-language model. Use the same ordered 64 frames following the reference runner for the matched comparison. Record decoding settings, seeds, token budget, calls and runtime. A second pass over a denser video is a separate condition.
-2. Within continuous shots, estimate camera motion and candidate doorway locations. Use [WildGS-SLAM](https://wildgs-slam.github.io/) on suitable calibrated sequences. Record cuts, missing intrinsics and tracking failures. Where tracking requires extra frames, report this outside the matched 64-frame comparison. Test a lightweight graph from room tags and frame-level landmark predictions first.
-3. Link detections to possible instances and retain the evidence frame IDs. Keep uncertain headings and floor transitions. Do not equate missing video coverage with a closed door. In a separate audit, compare human-checked and predicted connections on exactly the same questions.
-4. Parse fixed clauses, start orientation, named destination and allowed actions. Advance the traveller independently of the camera path. Rank complete sequences by the strongest supporting path. The current code uses supplied link scores and preserves source frame IDs. Keep this ranking as an ablation, since a strong visual match can still have a viable rival.
-5. Precompute the direct answer on every item. The conservative rule in `evidence.py` requires a confirmed path for each plausible starting pose and a single common sequence across all paths when unknown links are admitted. Otherwise use the direct answer. Map turns to that question's option letters, preserving order and repetitions. Score all items and report overrides, fallbacks and errors relative to direct answers. The basic `route_solver.py` demo also exposes a deterministic guess for inspecting failures.
-
-**Comparisons.** First compare direct video with full search under the conservative rule. Then isolate search by comparing [ranked full and local search](solver/README.md#matched-search-comparison) on identical estimated maps. Use the same direct fallback for both on a tie, no completion or disagreement across starting poses. Record intermediate local ties separately and report fallback rates by condition. Include text only, a compute-matched direct retry and a whole-route reranker given a fixed list of candidate paths. Track whether the correct route is absent from that list. Human annotations measure diagnostic headroom, never the main result.
-
-**Measurement.** The [offline adapter](solver/README.md#official-route-plan-scoring) uses the [official ordered Route Plan rule](https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189). Request the same letter format from each method and separate parsing failures from reasoning errors. Predeclare both comparisons, count wins and losses on paired questions and report a 95% paired bootstrap interval resampling homes. With too few independent homes, show raw paired counts per home and treat them as exploratory. Also report first incorrect blank, graph coverage, fallback rate and error types. Publish negative results.
-
-**Controls.** Keep video and text fixed when comparing graph decoders. Use a separate diagnostic inspired by [Real-3DQA](https://real-3dqa.github.io/) to test a different camera view with unchanged traveller heading, a changed final doorway that reverses an earlier turn, and two interpretations with identical answers. Because Spatial4D-Bench tags rooms, first measure how often ambiguities actually occur. A deliberately ambiguous station is a mechanism test, not a diagnosis of the benchmark.
-
-**When would full search help?** Before looking at model outputs, have annotators who cannot see the answer key mark possible links on a held-out sample. Check map disagreements and missing coverage. For each turn fixed by these maps, count the instructions between the blank and the first clause that forces the action. Compare the gain from full search on questions settled at the next landmark versus those requiring later clues. Report cases with multiple or no supported answers separately. Preserve all questions in the main score. Only use hand-checked maps for diagnosis.
-
-**Which frames matter?** On a separate diagnostic sample, hide the views of a doorway that rule out a competing route. Compare with hiding the same number of nearby views unrelated to the route. Recompute the visual predictions in both cases. Record whether the predicted sequence changes and whether confidence falls even when the answer stays correct. The station exercise only removes link observations on a fixed map. Rerunning the visual model tests whether its behaviour actually depends on seeing that doorway.
-
-The [paired analysis script](solver/README.md#paired-error-analysis) joins completed predictions by question ID and resamples entire homes. It checks ordered answers and counts missing predictions as failures. It does not call an external model.
+* **Before arrival.** Prepare an initial paper draft and a working pipeline for the development set.
+* **Week 1.** With two reviewers, label room connections and visibility on pilot cases. Check room and camera conventions against the group's scene representations.
+* **Week 2.** Build and compare the three methods and the geometric reference. Test failure and fallback behavior.
+* **Week 3.** Freeze the study and collect paired answers on the remaining questions.
+* **Week 4.** Audit revisions and the first incorrect action. Report evidence for or against the hypothesis. Prepare public code and permitted annotations.
 
 ## What would we learn?
 
@@ -105,7 +94,7 @@ Can a map suggest a route that was never available during either visit? Suppose 
 
 [Emily Steiner](https://www.easteine.com/) and colleagues match objects across scans in [ReScene4D](https://www.easteine.com/rescene4d/). A possible collaboration with her could explore how to track the same doorway while recording separately whether a pedestrian could pass through it on each visit.
 
-If suitable data and permissions are available, I propose **10 pairs of observations**, each showing the same space at two different times. Manually verify doorway identities and passage states at both times, flagging unobserved states as unknown. Compare a pooled map with maps that keep passage states separate by visit. For each method, count routes that were verifiably infeasible on both visits and report uncertain cases separately. The interactive two-gate simulation illustrates the mechanism. This optional study is independent of the Spatial4D-Bench score.
+If suitable data and permissions are available, I propose **10 pairs of observations**, each showing the same space at two different times. Manually verify doorway identities and passage states at both times, flagging unobserved states as unknown. Compare a pooled map with maps that keep passage states separate by visit. For each method, count routes that were verifiably infeasible on both visits and report uncertain cases separately. The interactive two-gate simulation illustrates the mechanism. This optional study is independent of the VSI-Bench comparison.
 
 ## Related evidence
 
@@ -113,4 +102,4 @@ If suitable data and permissions are available, I propose **10 pairs of observat
 * [GraFT](https://arxiv.org/html/2609.03892v1), [CROSS](https://arxiv.org/html/2610.01999v1) and [GeoLift](https://arxiv.org/html/2610.33558v1) study map-based or geometric reasoning on other evaluations including VSI-Bench or ReVSI. Their figures are not Spatial4D-Bench scores.
 * [Kollar et al.](https://dspace.mit.edu/entities/publication/de23f6ca-7f64-4d15-a8c0-497b27423325) study joint path and landmark inference. [Speaker–Follower](https://proceedings.neurips.cc/paper/2018/hash/6a81681a7af700c6385d36577ebec359-Abstract.html) reranks candidate routes. This proposal tests a specific controlled comparison on multi-room video QA.
 
-The site links the [authors’ walkthrough](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4) from its original host. The video, model weights and benchmark files are not distributed here.
+The site links the [authors’ walkthrough](https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/1isvIBZ897c.mp4) from its original host. The separate [Figure 9 excerpt](figure9/#credits) is distributed with attribution. Model weights and the full benchmark files are excluded.

@@ -1,4 +1,4 @@
-Spatial4D-Bench | Route Plan
+Doorway geometry for indoor route planning
 Ioannis Tzachristas  ·  Technical University of Munich
 
 https://jtzach.github.io/3D-pedestrian-vision/
@@ -6,53 +6,54 @@ https://jtzach.github.io/3D-pedestrian-vision/
 Spatial4D-Bench
 
 0:00  On Spatial4D-Bench, GPT-5 got fewer than one in three routes completely right.
-0:07  Can we fix one of those mistakes?
-0:10  I'm focusing on one of eighteen tasks, called Route Plan.
+0:07  Can the angle of a doorway help us catch a wrong turn?
+0:11  Let's start with one mistake on the Route Plan task.
 0:15  Three dimensions of space, plus time. The camera reveals the building room by room.
-0:22  A model watches a walkthrough, then fills in missing turns across several rooms.
-0:28  One wrong turn costs the whole answer.
+0:21  A model watches a walkthrough, then fills in missing turns across several rooms.
+0:26  One wrong turn costs the whole answer.
 
 Step 7 in the real video
 
-0:31  We matched all nine views in the paper to this walkthrough.
-0:36  Pause here. On the left is a glass door. On the right, a bedroom.
-0:41  GPT-5 chose right at step seven.
-0:45  But step six already told us to turn right.
-0:49  The top edges tell us which way the walls face.
-0:53  Our solver estimates that the doors face almost the same way.
-0:58  Turn right twice, and you're facing back into the kitchen.
-1:02  Turn left instead, and you're lined up to enter the bedroom.
+0:30  We matched all nine views in the paper to this walkthrough.
+0:34  Pause here. On the left is a glass door. On the right, a bedroom.
+0:39  GPT-5 chose right at step seven.
+0:42  But step six already told us to turn right.
+0:46  The top edges tell us which way the walls face.
+0:49  Our solver estimates that the doors face almost the same way.
+0:54  Turn right twice, and you're facing back into the kitchen.
+0:58  Turn left instead, and you're lined up to enter the bedroom.
 
 Check the whole answer
 
-1:07  Now walk to the bed. The instructions say to turn right toward the lamp.
-1:12  See the tub through that doorway? The bathroom is on the wall to your right.
-1:18  Left, then right. Both turns match the answer in the paper.
-1:23  A separate model marked the edges without seeing the answers. I chose which landmarks to compare.
-1:31  Hide the first pair of edges, and the solver can't settle step seven.
+1:02  Now walk to the bed. The instructions say to turn right toward the lamp.
+1:07  See the tub through that doorway? The bathroom is on the wall to your right.
+1:13  Left, then right. Both turns match the answer in the paper.
+1:17  A separate model marked the edges without seeing the answers. I chose which landmarks to compare.
+1:24  Hide the first pair of edges, and the solver can't settle step seven.
 
 From one home to many
 
-1:36  How could we find those clues automatically?
-1:40  I'd build on Professor Armeni's scene graphs to link each doorway to the frames that show which rooms it connects.
-1:48  Could Emily Steiner's work on matching objects across scans help us recognize the same doorway?
-1:56  Here, the best matching bench leads to a closed gate.
-2:00  Keep both routes until the last clue, and only one reaches the platform.
+1:29  Could a model find those clues on its own?
+1:33  I'd build on Professor Armeni's scene graphs to link each doorway to the frames that show which rooms it connects.
+1:40  Could Emily Steiner's work on matching objects across scans help us recognize the same doorway?
+1:47  Here, the best matching bench leads to a closed gate.
+1:51  Keep both routes until the last clue, and only one reaches the platform.
 
-Testing the idea
+Testing on VSI-Bench
 
-2:06  I'd give the same model the same sixty-four frames.
-2:11  I'd compare a direct answer, one match per landmark, and keeping alternatives until the end.
-2:18  Then I'd hide the frames that reveal the decisive doorway.
-2:23  Does accuracy fall more than when I hide unrelated frames?
-2:28  I'd retry each mistake with a hand-checked map.
-2:32  That helps separate a missed doorway from a planning error.
+1:57  For the main experiment, I'd use the hundred and ninety-four routes in VSI-Bench.
+2:03  Half the questions mention a door. But how often does seeing it actually matter?
+2:09  I'd give GPT-6.3 Astra the same thirty-two frames each time.
+2:15  First, ask directly. Then add a list of objects and their positions.
+2:20  Finally, add connections between rooms, the direction of each doorway, and the frames that support them.
+2:28  Hide the doorway views. Does accuracy fall more than when we hide unrelated views?
+2:34  I'd compare against a geometric planner and check mistakes on hand-labelled maps.
 
 What counts as progress
 
-2:36  I'd aim to arrive with a draft and a pilot, if data access permits.
-2:42  Over four weeks, we'd verify maps, compare methods, and test on unseen homes.
-2:49  On Spatial4D-Bench, we'd count every correction and every new error.
-2:54  Can we get more routes right, from the first turn to the last?
+2:40  I'd aim to arrive with a draft and twenty development routes.
+2:45  Over four weeks, we'd check maps, compare methods and evaluate the remaining routes.
+2:51  We'd count every correction and every new error.
+2:54  Can we tell when there's enough visual evidence to change a turn?
 
 3:00  End

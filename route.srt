@@ -1,164 +1,170 @@
 1
-00:00:00,000 --> 00:00:07,448
+00:00:00,000 --> 00:00:07,058
 On Spatial4D-Bench, GPT-5 got fewer than
 one in three routes completely right.
 
 2
-00:00:07,580 --> 00:00:10,282
-Can we fix one of those mistakes?
+00:00:07,098 --> 00:00:11,094
+Can the angle of a doorway
+help us catch a wrong turn?
 
 3
-00:00:10,886 --> 00:00:15,245
-I'm focusing on one of eighteen tasks,
-called Route Plan.
+00:00:11,427 --> 00:00:15,172
+Let's start with one mistake
+on the Route Plan task.
 
 4
-00:00:15,546 --> 00:00:21,703
+00:00:15,273 --> 00:00:21,161
 Three dimensions of space, plus time.
 The camera reveals the building room by room.
 
 5
-00:00:22,060 --> 00:00:27,948
+00:00:21,305 --> 00:00:26,875
 A model watches a walkthrough, then fills
 in missing turns across several rooms.
 
 6
-00:00:28,081 --> 00:00:31,184
+00:00:26,915 --> 00:00:29,881
 One wrong turn costs the whole answer.
 
 7
-00:00:31,815 --> 00:00:36,070
+00:00:30,196 --> 00:00:34,276
 We matched all nine views in
 the paper to this walkthrough.
 
 8
-00:00:36,596 --> 00:00:41,540
+00:00:34,550 --> 00:00:39,214
 Pause here. On the left is a glass door.
 On the right, a bedroom.
 
 9
-00:00:41,673 --> 00:00:45,360
+00:00:39,254 --> 00:00:42,785
 GPT-5 chose right at step seven.
 
 10
-00:00:45,717 --> 00:00:49,173
+00:00:42,929 --> 00:00:46,260
 But step six already told us to turn right.
 
 11
-00:00:49,475 --> 00:00:53,082
+00:00:46,360 --> 00:00:49,828
 The top edges tell us
 which way the walls face.
 
 12
-00:00:53,440 --> 00:00:57,920
+00:00:49,971 --> 00:00:54,202
 Our solver estimates that
 the doors face almost the same way.
 
 13
-00:00:58,052 --> 00:01:02,182
+00:00:54,242 --> 00:00:58,136
 Turn right twice,
 and you're facing back into the kitchen.
 
 14
-00:01:02,315 --> 00:01:06,542
+00:00:58,176 --> 00:01:02,230
 Turn left instead,
 and you're lined up to enter the bedroom.
 
 15
-00:01:07,172 --> 00:01:12,546
+00:01:02,544 --> 00:01:07,696
 Now walk to the bed. The instructions
 say to turn right toward the lamp.
 
 16
-00:01:12,903 --> 00:01:18,150
+00:01:07,840 --> 00:01:12,876
 See the tub through that doorway?
 The bathroom is on the wall to your right.
 
 17
-00:01:18,508 --> 00:01:23,257
+00:01:13,019 --> 00:01:17,560
 Left, then right.
 Both turns match the answer in the paper.
 
 18
-00:01:23,783 --> 00:01:30,884
+00:01:17,834 --> 00:01:24,551
 A separate model marked the edges without seeing
 the answers. I chose which landmarks to compare.
 
 19
-00:01:31,017 --> 00:01:36,100
+00:01:24,591 --> 00:01:29,460
 Hide the first pair of edges,
 and the solver can't settle step seven.
 
 20
-00:01:36,730 --> 00:01:40,079
-How could we find those clues automatically?
+00:01:29,775 --> 00:01:32,844
+Could a model find those clues on its own?
 
 21
-00:01:40,457 --> 00:01:48,207
+00:01:33,005 --> 00:01:40,414
 I'd build on Professor Armeni's scene graphs to link each
 doorway to the frames that show which rooms it connects.
 
 22
-00:01:48,564 --> 00:01:55,731
+00:01:40,558 --> 00:01:47,412
 Could Emily Steiner's work on matching objects
 across scans help us recognize the same doorway?
 
 23
-00:01:56,334 --> 00:02:00,370
+00:01:47,745 --> 00:01:51,615
 Here, the best matching
 bench leads to a closed gate.
 
 24
-00:02:00,728 --> 00:02:06,093
+00:01:51,759 --> 00:01:56,887
 Keep both routes until the last clue,
 and only one reaches the platform.
 
 25
-00:02:06,723 --> 00:02:11,059
-I'd give the same model
-the same sixty-four frames.
+00:01:57,201 --> 00:02:03,315
+For the main experiment, I'd use the hundred
+and ninety-four routes in VSI-Bench.
 
 26
-00:02:11,360 --> 00:02:18,244
-I'd compare a direct answer, one match per landmark,
-and keeping alternatives until the end.
+00:02:03,416 --> 00:02:08,928
+Half the questions mention a door.
+But how often does seeing it actually matter?
 
 27
-00:02:18,601 --> 00:02:23,150
-Then I'd hide the frames that
-reveal the decisive doorway.
+00:02:09,261 --> 00:02:15,594
+I'd give GPT-6.3 Astra
+the same thirty-two frames each time.
 
 28
-00:02:23,283 --> 00:02:28,036
-Does accuracy fall more than
-when I hide unrelated frames?
+00:02:15,634 --> 00:02:20,893
+First, ask directly. Then add a list
+of objects and their positions.
 
 29
-00:02:28,640 --> 00:02:32,472
-I'd retry each mistake
-with a hand-checked map.
+00:02:20,933 --> 00:02:28,142
+Finally, add connections between rooms, the direction
+of each doorway, and the frames that support them.
 
 30
-00:02:32,604 --> 00:02:36,245
-That helps separate a missed
-doorway from a planning error.
+00:02:28,286 --> 00:02:34,205
+Hide the doorway views. Does accuracy fall
+more than when we hide unrelated views?
 
 31
-00:02:36,875 --> 00:02:42,403
-I'd aim to arrive with a draft and a pilot,
-if data access permits.
+00:02:34,538 --> 00:02:40,530
+I'd compare against a geometric planner
+and check mistakes on hand-labelled maps.
 
 32
-00:02:42,536 --> 00:02:48,797
-Over four weeks, we'd verify maps,
-compare methods, and test on unseen homes.
+00:02:40,844 --> 00:02:45,103
+I'd aim to arrive with a draft
+and twenty development routes.
 
 33
-00:02:49,155 --> 00:02:54,707
-On Spatial4D-Bench, we'd count every
-correction and every new error.
+00:02:45,143 --> 00:02:50,888
+Over four weeks, we'd check maps, compare
+methods and evaluate the remaining routes.
 
 34
-00:02:54,839 --> 00:02:58,960
-Can we get more routes right,
-from the first turn to the last?
+00:02:51,032 --> 00:02:54,534
+We'd count every correction
+and every new error.
+
+35
+00:02:54,574 --> 00:02:58,960
+Can we tell when there's enough
+visual evidence to change a turn?

@@ -17,7 +17,7 @@
   const pin=(x,y,label,c=blue)=>dot(x,y,24,c)+word(x,y+9,label,25,white);
   const station={clock:[1,-1,false],greedy:[1,-1,false],whole:[1,1,true]};
   const labels={
-    intro:['Spatial4D-Bench','My goal is to improve Route Plan accuracy from walkthrough videos.'],
+    intro:['Spatial4D-Bench','A published failure motivates our test of doorway geometry on VSI-Bench.'],
     scope:['What makes it 4D?', 'A model must connect clues across time to understand a three-dimensional space.'],
     score:['Every turn counts.', 'Spatial4D-Bench · Route Plan. Wang et al., Table 2. Best human score on a sample.'],
     footage:['The home in Figure 9.', 'Wang et al. · Spatial4D-Bench via RoomTour3D. Excerpt and annotations under CC BY-SA 4.0.'],
@@ -33,11 +33,12 @@
     whole:['Check the whole route.', 'Left → right. The platform is reachable on this synthetic map.'],
     graph:['Which rooms connect?', 'Build on 3D Scene Graph by Armeni et al. Link each passage to the frames that support it.'],
     steiner:['Is it the same door?', 'Possible collaboration with Emily Steiner, inspired by ReScene4D.'],
-    methods:['Test on Route Plan.', 'Same model. Same 64 frames. Score the entire sequence.'],
+    pool:['194 indoor routes.', 'VSI-Bench is the main test. Each question asks for the whole turn sequence.'],
+    methods:['GPT-6.3 Astra', 'Proposed comparison. All three conditions use the same 32 frames, including for reconstruction.'],
     ablate:['Did the model use the video?', 'Proposed diagnostic on a separate sample. Hold the instructions fixed.'],
     errors:['Map or planning error?', 'Keep the search fixed. Change just the map.'],
-    weeks:['A four-week study.', 'Before arrival, a working draft and a 20-route pilot if data permit.'],
-    close:['Did more routes become correct?', 'Compare full answers on the same homes. Partial data would yield pilot results only.']
+    weeks:['A four-week study.', 'I aim to arrive with a working draft and 20 development routes.'],
+    close:['Did more routes become correct?', 'Compare the doorway method with the object list on the same routes.']
   };
   function roomMap(){
     let a=panel(8,10,704,380)+word(360,64,'One room links both views',29,ink,650)
@@ -102,10 +103,10 @@
     return svg(g,hide?'Proposed controlled comparison. Mask doorway views or unrelated views.':'Schematic sequence of a kitchen, doorway and sofa seen at different times.');
   }
   function outcome(){
-    return svg(panel(7,10,706,380)+word(360,70,'Spatial4D-Bench  /  Route Plan',29,ink)+
+    return svg(panel(7,10,706,380)+word(360,70,'VSI-Bench  /  Route Planning',29,ink)+
       panel(37,103,283,137,'#dff4ef')+word(180,159,'Wrong → right',28,green)+word(180,203,'Corrections',24,green,500)+
       word(360,183,'−',48,ink,500)+panel(400,103,283,137,'#fce9e3')+word(540,159,'Right → wrong',28,rust)+word(540,203,'New errors',24,rust,500)+
-      word(360,302,'Net gain across the same questions',27,ink)+word(360,348,'Full sequences only  ·  Unseen homes',22,sub,500),
+      word(360,302,'Net change in correct answers',27,ink)+word(360,348,'Full sequences  ·  174 comparison routes',22,sub,500),
       'Count corrected sequences and subtract new errors on the same held-out homes.');
   }
   const evidence=window.doorProof, marks=evidence.measurements;
@@ -199,8 +200,8 @@
     const ch=chapters.findLastIndex(d=>d.at<=c.at);
     picker.selectedIndex=ch;
     $('sceneTag').textContent=String(ch+1).padStart(2,'0')+'  /  '+(s==='intro'?'Route Plan':chapters[ch].chapter);
-    $('sceneTitle').textContent=s==='close'&&next?'Can we fix step seven?':labels[s][0];
-    $('sceneNote').textContent=s==='close'&&next?'Spatial4D-Bench · Route Plan. Ioannis Tzachristas, Technical University of Munich.':labels[s][1];
+    $('sceneTitle').textContent=s==='close'&&next?'When should we change a turn?':labels[s][0];
+    $('sceneNote').textContent=s==='close'&&next?'Doorway geometry for indoor routes. Ioannis Tzachristas, Technical University of Munich.':labels[s][1];
     stage.dataset.scene=s;
     captions.textContent=c.text;
     if(scene!==s){
@@ -234,13 +235,21 @@
       if(next){$('sceneTitle').textContent='Three pairs survive.';$('sceneNote').textContent='Without the kitchen measurement, step 11 is clear. Step 7 remains open.';}
     }
     else if(s==='ablate')screen.innerHTML=sequence(true);
-    else if(s==='close')screen.innerHTML=next?finalAnswer():outcome();
+    else if(s==='close')screen.innerHTML=next?rows([['One supported turn sequence','Use the geometry to revise the answer.'],['Several sequences remain','Keep the object-list answer.'],['Check every revision','Which video frames justified the change?']],3):outcome();
     else if(s==='graph')screen.innerHTML=roomMap(s);
     else if(s==='score')screen.innerHTML=chart(next);
-    else if(s==='methods')screen.innerHTML=rows([['Direct answer','Read the video and fill in the turns.'],['One match','Choose a single doorway at each step.'],['Multiple matches','Check alternatives against the final clue.']],next?3:0);
-    else if(s==='errors')screen.innerHTML=rows([['Find the first wrong turn','Record the model’s original answer.'],['Replace the estimated map','Use independently checked doorways.'],['Retry the same route','Did the first wrong turn change?']],next?3:2);
+    else if(s==='pool'){
+      screen.innerHTML=svg(panel(10,12,700,376)+word(48,68,'VSI-Bench  /  Route Planning',30,ink,650,'start')+
+        [[194,'All route questions'],[97,'Mention a door'],[58,'Also need two or more turns']].map(([n,label],i)=>{
+          const y=122+i*85,col=i===0?ink:next?blue:sub;
+          return word(48,y,label,23,col,600,'start')+word(663,y,String(n),29,col,700,'end')+panel(48,y+13,617,16,'#e1e9f4',8)+panel(48,y+13,617*n/194,16,col,8);
+        }).join('')+word(360,363,'Question wording only  ·  visual relevance to test',21,sub,500),'Counts of VSI-Bench questions and nested door mentions.');
+      if(next){$('sceneTitle').textContent='Does the door matter?';$('sceneNote').textContent='97 questions name a door. We still need to check which answers depend on seeing it.';}
+    }
+    else if(s==='methods')screen.innerHTML=rows([['Video only','Select one complete route.'],['Add object positions','Use a reconstructed list of landmarks.'],['Add doorway evidence','Test room links, orientation and time.']],1+index-cues.findIndex(x=>x.scene==='methods'));
+    else if(s==='errors')screen.innerHTML=rows([['Geometric planner','Compare with a GeoLift-style grid search.'],['Independently checked map','Replace the estimated room connections.'],['Follow the error','Does the first wrong turn change?']],2);
     else if(s==='steiner')screen.innerHTML=rows([['ReScene4D','Match objects across 3D scans.'],['Proposed transfer','Match a doorway across observations.'],['Routing question','Which rooms does it connect?']],2);
-    else if(s==='weeks')screen.innerHTML=rows([['Check maps','Verify doorways independently.'],['Compare three methods','Keep the same 64 video frames.'],['Trace errors','Change only the map or the heading.'],['Evaluate','Test on previously unseen homes.']],next?4:1);
+    else if(s==='weeks')screen.innerHTML=rows([['Check maps','Verify doorways independently.'],['Compare three methods','Keep the same 32 video frames.'],['Trace errors','Change only the map or the heading.'],['Evaluate','Score the other 174 routes separately.']],next?4:1);
 
   }
   function display(seconds){

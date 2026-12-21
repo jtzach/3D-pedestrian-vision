@@ -223,7 +223,17 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;justi
 .papers h3 a{font-weight:680}
 .sources4d p{display:grid;grid-template-columns:1fr .95fr 4.7fr;align-items:baseline;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
 .sources4d small{font-size:15px}
-#step7{margin-top:12px}
+.route-context{display:grid;grid-template-columns:1.75fr 1fr;gap:6%;align-items:start}
+.route-context p+p{margin-top:12px}
+.route-context table{width:100%;border-collapse:collapse;border-block:1.4px solid var(--ink);font-variant-numeric:tabular-nums;color:var(--ink)}
+.route-context th,.route-context td{padding:7px 0;text-align:left;border-bottom:1px solid var(--line);font-size:16px}
+.route-context tbody th{font-weight:450}
+.route-context tr>:last-child{text-align:right;font-weight:650}
+.route-context figcaption{font-size:14px;line-height:1.35;margin-top:9px}
+.data-title{margin:28px 0 15px;font-size:23px}
+@media(max-width:760px){.route-context{display:block}.route-context figure{margin-top:18px}}
+@media(max-width:535px){#route-plan span{font-size:0;display:block}}
+#step7{margin-top:22px;border-bottom:1px solid var(--line)}
 #step7 .proofInside{display:block;padding:0}
 #step7 .experiment{margin:10px 0 25px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:5%;align-items:center}
 #step7 .experiment h3,#step7 .experiment label{grid-column:1}

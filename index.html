@@ -8,11 +8,11 @@
   <link rel="icon" type="image/svg+xml" href="route.svg">
   <link rel="preload" href="fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="route-player.css?v=path1">
-  <link rel="stylesheet" href="study.css?v=path1">
+  <link rel="stylesheet" href="study.css?v=path2">
   <script defer src="scene-views.js?v=path1"></script>
   <script defer src="figure9/trace.js?v=path1"></script>
   <script defer src="route-cues.js?v=path1"></script>
-  <script defer src="route-player.js?v=path1"></script>
+  <script defer src="route-player.js?v=path2"></script>
   <script defer src="navigation.js?v=path1"></script>
 </head>
 <body id="top">
@@ -38,7 +38,7 @@
         <p class="intro">Given two walkthroughs of a changing building, can a model find the shortest usable path on each visit? Or will it piece together a shortcut that never existed?</p>
         <div class="links" id="demo">
           <button id="tour" type="button" aria-haspopup="dialog">Watch demo <span>3:00</span></button>
-          <a href="Route-Plan-proposal.pdf?v=path1">Proposal PDF</a>
+          <a href="Route-Plan-proposal.pdf?v=path2">Proposal PDF</a>
           <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/paths">Code</a>
         </div>
       </div>
@@ -164,23 +164,27 @@
     </section>
 
     <section id="benchmarks" class="chapter">
-      <p class="label">Data and benchmarks</p>
-      <h2>What existing data can tell us</h2>
-      <div class="sources4d">
-        <p><a href="https://waldjohannau.github.io/RIO/">3RScan</a><small>ICCV 2019</small><span>Repeated scans let us match the same physical object across visits.</span></p>
-        <p><a href="https://3dssg.github.io/">3DSSG</a><small>CVPR 2020</small><span>Object attributes let us check how often the same door changes state.</span></p>
-        <p><a href="https://lifelong-robotic-vision.github.io/dataset/scene.html">OpenLORIS</a><small>ICRA 2020</small><span>Repeated robot trajectories offer a way to test viewpoint matching. Pedestrian access requires separate checks.</span></p>
-      </div>
-      <details class="fold" id="more-scans">
-        <summary>Preliminary analysis · 96 scan pairs with changing door labels</summary>
-        <div class="more">
-          <p>I screened 1,556 pairs of training scans across 385 environments. In 394 pairs, at least one matched door had unambiguous open or closed labels on both visits. Of these, 96 pairs from 26 environments showed a change.</p>
-          <p>Only two pairs, both from one environment, showed doors changing in opposite directions. The labels alone cannot tell us whether the doors lie on one path or a person could pass. That is why the pilot needs independent route checks. <a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/paths/scan_counts.py">Reproduce the counts</a></p>
+      <p class="label">Related benchmark</p>
+      <h2 id="route-plan">Spatial4D-Bench <span aria-hidden="true">· </span>Route Plan</h2>
+      <div class="route-context">
+        <div>
+          <p><a href="https://arxiv.org/html/2601.00092v2#S3.SS3">Wang et al.</a> at Huawei and partner universities give a model a first-person video, a starting point and heading, a destination and incomplete directions through several rooms. For each gap, the model chooses a turn or goes up or down stairs. <a href="https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189">Every action must match in order.</a></p>
+          <p>I would extend this test to <strong>two visits</strong>. If a barrier moves, can the model find the shortest usable path for each visit and show which frames support it?</p>
         </div>
-      </details>
+        <figure>
+          <table aria-label="Published Route Plan accuracy">
+            <thead><tr><th scope="col">Route Plan</th><th scope="col">Accuracy</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">GPT-5</th><td>32.83%</td></tr>
+              <tr><th scope="row">Best human evaluator</th><td>91.67%</td></tr>
+            </tbody>
+          </table>
+          <figcaption><a href="https://arxiv.org/html/2601.00092v2#S4.T2">Wang et al., Table 2</a>. The authors evaluated humans on a sample. Both scores refer to the original task.</figcaption>
+        </figure>
+      </div>
       <details id="step7" class="fold">
-      <summary>Spatial4D-Bench · A single-visit example</summary>
-      <p class="support-note">This example tests geometry within one walkthrough. Both views come from the same visit.</p>
+      <summary>Worked example · Why GPT-5 missed the turn at step 7</summary>
+      <p class="support-note">In Figure 9, the route runs from a hallway to a bathroom. GPT-5 chose right twice. The reference is left at step 7 and right at step 11, so the complete answer scores zero.</p>
       <div class="spatial">      <figure class="case-study">
         <div id="turnChart"></div>
         <figcaption>
@@ -206,6 +210,19 @@
           <div id="remaining" role="status"></div>
         </div>
     </details>
+      <h3 class="data-title">Data for the proposed study</h3>
+      <div class="sources4d">
+        <p><a href="https://waldjohannau.github.io/RIO/">3RScan</a><small>ICCV 2019</small><span>Repeated scans let us match the same physical object across visits.</span></p>
+        <p><a href="https://3dssg.github.io/">3DSSG</a><small>CVPR 2020</small><span>Object attributes let us check how often the same door changes state.</span></p>
+        <p><a href="https://lifelong-robotic-vision.github.io/dataset/scene.html">OpenLORIS</a><small>ICRA 2020</small><span>Repeated robot trajectories offer a way to test viewpoint matching. Pedestrian access requires separate checks.</span></p>
+      </div>
+      <details class="fold" id="more-scans">
+        <summary>Preliminary analysis · 96 scan pairs with changing door labels</summary>
+        <div class="more">
+          <p>I screened 1,556 pairs of training scans across 385 environments. In 394 pairs, at least one matched door had unambiguous open or closed labels on both visits. Of these, 96 pairs from 26 environments showed a change.</p>
+          <p>Only two pairs, both from one environment, showed doors changing in opposite directions. The labels alone cannot tell us whether the doors lie on one path or a person could pass. That is why the pilot needs independent route checks. <a href="https://github.com/jtzach/3D-pedestrian-vision/blob/main/paths/scan_counts.py">Reproduce the counts</a></p>
+        </div>
+      </details>
       <details class="fold" id="routes">
         <summary>Six route planning benchmarks and related lab work</summary>
         <p class="support-note">These tasks evaluate route planning and navigation. The proposed study asks whether every passage on a route was open during the same visit.</p>
@@ -281,13 +298,13 @@
       <p class="label">Materials</p>
       <h2>Proposal and demonstrations</h2>
       <div class="resources">
-        <div><h3>One-page proposal</h3><a href="Route-Plan-proposal.pdf?v=path1">PDF</a> <a href="Route-Plan-proposal.docx?v=path1" download>Word</a></div>
-        <div><h3>Three-minute presentation</h3><a href="Route-Plan.mp4?v=path1" download>Video</a> <button type="button" id="narrate" aria-haspopup="dialog">Play silently</button> <a href="route-script.txt?v=path1">Script</a></div>
+        <div><h3>One-page proposal</h3><a href="Route-Plan-proposal.pdf?v=path2">PDF</a> <a href="Route-Plan-proposal.docx?v=path2" download>Word</a></div>
+        <div><h3>Three-minute presentation</h3><a href="Route-Plan.mp4?v=path2" download>Video</a> <button type="button" id="narrate" aria-haspopup="dialog">Play silently</button> <a href="route-script.txt?v=path1">Script</a></div>
         <div><h3>Supplement</h3><a href="examples.html">Spatial examples</a> <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/paths">Route verifier</a></div>
       </div>
       <details class="fold credits"><summary>Media credits and downloads</summary>
         <div class="more"><p>The station, distances and camera views are simulated. The separate scan analysis uses 3RScan and 3DSSG annotations (Wald et al.). The single-visit excerpt and marked frames are adapted from <a href="https://spatial4d-bench.github.io/spatial4d/">Spatial4D-Bench</a> (Wang et al.) via <a href="https://roomtour3d.github.io/">RoomTour3D</a> (Han et al.). Frames annotated and excerpted from the <a href="https://spatial4d-bench.github.io/spatial4d/qa_examples/navigation/0qw2HOHjiyU.mp4">source video</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Synthetic narration generated with Kokoro.</p>
-        <p><a href="Route-Plan-silent.mp4?v=path1" download>Silent video</a> · <a href="route.srt?v=path1" download>Captions</a> · <a href="fonts/OFL.txt">Source Sans 3 license</a></p></div>
+        <p><a href="Route-Plan-silent.mp4?v=path2" download>Silent video</a> · <a href="route.srt?v=path1" download>Captions</a> · <a href="fonts/OFL.txt">Source Sans 3 license</a></p></div>
       </details>
     </section>
   </main>

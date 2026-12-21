@@ -29,7 +29,7 @@
     graph:['3D Scene Graph','Iro Armeni et al. · ICCV 2019. Link objects and places to camera views.'],
     identity:['ReScene4D','Emily Steiner et al. · CVPR 2026. Associate objects across repeated 3D scans.'],
     project:['Changing buildings','Iro Armeni and Emily Steiner · Stanford CIFE project on construction progress.'],
-    footage:['One walkthrough','Spatial4D-Bench · Wang et al., Fig. 9 · Video from RoomTour3D'],
+    footage:['Spatial4D-Bench · Route Plan','Watch one walkthrough. Fill in the missing moves on a route through several rooms.'],
     edges:['Measuring a turn','I selected the landmarks after seeing the solution. A separate model marked their edges.'],
     solve:['Facing the bedroom','The two estimated headings differ by about 1.4 degrees.'],
     pilot:['Four weeks','A pilot study on repeated videos of pedestrian paths.'],
@@ -187,7 +187,7 @@
       case 'edges':content=stagePhoto(7,true);break;
       case 'solve':
         if(k===1)label('Right, then left','The left turn at step 7 restores the heading before step 6.');
-        if(k===2)label('A single visit','The guided solver matches both reference turns. This example tests spatial reasoning.');
+        if(k===2)label('One wrong turn','Every missing action must match. Wang et al. report 32.83% for GPT-5 on Route Plan. This is one guided example.');
         content=k===2?finalAnswer():compareDirections(k===1?2:0);break;
       case 'pilot':content=outline([['Before arrival','Working draft, prototype and protocol'],['Weeks 1–2','Record paired walks and check the labels'],['Weeks 3–4','Compare methods and analyse errors']]);break;
       case 'field':content=outline([['20 short videos','Two visits per origin and destination pair'],['Reference network','Measure the length of each link separately'],['Passage status','Check each link against a site record']]);break;

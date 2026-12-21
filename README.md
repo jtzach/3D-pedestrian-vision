@@ -2,7 +2,7 @@
 
 **Can a model use two walkthrough videos of a changing building to find the shortest usable path on each visit?** A four-week research proposal by Ioannis Tzachristas, Technical University of Munich.
 
-[Interactive station](https://jtzach.github.io/3D-pedestrian-vision/) · [One-page proposal](Route-Plan-proposal.pdf) · [Three-minute presentation](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4?v=path1) · [Path verifier and scan analysis](paths/)
+[Interactive station](https://jtzach.github.io/3D-pedestrian-vision/) · [One-page proposal](Route-Plan-proposal.pdf) · [Three-minute presentation](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4?v=path2) · [Path verifier and scan analysis](paths/)
 
 ![Simulated gate views, their states on each visit and the shortest verified path](Scene-study.png)
 
@@ -11,6 +11,12 @@
 The 24 m path to the platform crosses two gates. Gate 1 is open only on visit A and gate 2 only on visit B. The shortest route is the 40 m bypass both times. Keeping every opening in a single map gives a false shortcut and understates the walk by 16 m.
 
 The [station verifier](paths/) takes supplied observations on a fixed network. It returns a route supported by open passages and a bound on how much shorter the walk could be if unseen links were open. Its results agree with enumeration for all 27 configurations of the two gates and the bypass. The animation uses simulated camera views. The paired video collection and model evaluation are proposed work.
+
+## Spatial4D-Bench Route Plan
+
+In [Wang et al.](https://arxiv.org/html/2601.00092v2#S3.SS3), researchers at Huawei and partner universities give the model one walkthrough and incomplete directions through multiple rooms. The model must recover [every missing action in order](https://github.com/spatial4d-bench/spatial4d/blob/90e9049d48208c6ca1503a5575fb13e6453f4094/README.md#L189). GPT-5 achieved [32.83% in the original study](https://arxiv.org/html/2601.00092v2#S4.T2). In the [worked example](figure9/), a single incorrect turn at step 7 invalidates the answer.
+
+The proposed extension asks whether all passages on a path were open during the same visit. It requires a separate route and supporting evidence for each visit. The original score measures sequence completion and cannot be compared directly with route feasibility.
 
 ## Connection to Gradient Spaces
 
@@ -44,6 +50,6 @@ The [scan analysis](paths/#how-often-do-door-annotations-change-across-scans) co
 
 The [Spatial4D-Bench example](figure9/) recovers a turn in one real walkthrough from selected landmarks. The [other spatial examples](https://jtzach.github.io/3D-pedestrian-vision/examples.html) and [six benchmark references](BENCHMARKS.md) provide additional context.
 
-[Silent film](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan-silent.mp4?v=path1) · [Script](route-script.txt) · [Subtitles](route.srt)
+[Silent film](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan-silent.mp4?v=path2) · [Script](route-script.txt) · [Subtitles](route.srt)
 
 The adapted Spatial4D-Bench video and annotated frames from RoomTour3D are attributed in [the credits](figure9/#credits). The presentations are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The voice was synthesized locally with Kokoro. Select **Play silently** to narrate the presentation yourself.

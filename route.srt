@@ -1,89 +1,89 @@
 1
-00:00:00,000 --> 00:00:04,541
+00:00:00,000 --> 00:00:04,586
 Can a model watch a video tour
 and give directions for a different walk?
 
 2
-00:00:04,581 --> 00:00:09,188
+00:00:04,626 --> 00:00:09,265
 In VSI-Bench, the model fills in
 missing turns between landmarks.
 
 3
-00:00:09,228 --> 00:00:13,042
+00:00:09,305 --> 00:00:13,146
 Spatial4D-Bench extends
 the task across rooms.
 
 4
-00:00:13,082 --> 00:00:18,665
+00:00:13,186 --> 00:00:18,813
 On these longer routes,
 GPT-5 achieved about 33 percent accuracy.
 
 5
-00:00:18,705 --> 00:00:24,744
+00:00:18,853 --> 00:00:24,934
 The proposed method tackles VSI-Bench by
 reconstructing a floor plan from video.
 
 6
-00:00:24,784 --> 00:00:28,623
+00:00:24,974 --> 00:00:28,840
 In this example, the walker
 starts facing a pair of speakers.
 
 7
-00:00:28,663 --> 00:00:32,933
+00:00:28,880 --> 00:00:33,185
 Placing them incorrectly gave
 the model the wrong starting direction.
 
 8
-00:00:32,973 --> 00:00:38,564
+00:00:33,225 --> 00:00:38,864
 Matching the pair across views helped
 recover all three turns. Left, right, left.
 
 9
-00:00:38,604 --> 00:00:43,731
+00:00:38,904 --> 00:00:44,087
 With fewer frames, the system failed
 to find a valid route in all five trials.
 
 10
-00:00:43,771 --> 00:00:48,135
+00:00:44,127 --> 00:00:48,532
 Keeping the original matches restored
 the correct route every time.
 
 11
-00:00:48,175 --> 00:00:51,814
+00:00:48,572 --> 00:00:52,238
 Would a floor plan improve
 on answers from video alone?
 
 12
-00:00:51,854 --> 00:00:57,600
+00:00:52,278 --> 00:00:58,071
 The proposed test uses ten unseen videos
 and scores only complete, correct routes.
 
 13
-00:00:57,640 --> 00:01:03,668
+00:00:58,111 --> 00:01:04,183
 At Stanford, ReScene4D identifies
 the same objects across repeated scans.
 
 14
-00:01:03,708 --> 00:01:09,011
+00:01:04,223 --> 00:01:09,573
 The Nothing Stands Still dataset captures
 buildings at different stages of construction.
 
 15
-00:01:09,051 --> 00:01:15,290
-Iro Armeni and Emily Steiner study
-construction progress in their CIFE project,
+00:01:09,613 --> 00:01:15,169
+Repeated scans also provide the data
+for a Stanford CIFE project titled
 
 16
-00:01:15,330 --> 00:01:20,891
+00:01:15,209 --> 00:01:20,820
 Queryable Spatio-Temporal 4D Representation
 for Construction Progress Monitoring.
 
 17
-00:01:20,931 --> 00:01:25,950
+00:01:20,860 --> 00:01:25,927
 The proposed study asks whether a new
 camera angle can be mistaken for a new wall.
 
 18
-00:01:25,990 --> 00:01:29,310
+00:01:25,967 --> 00:01:29,310
 Which directions must change
 when a passage closes?

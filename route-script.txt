@@ -15,20 +15,20 @@ From video to floor plan
 0:18  The proposed method tackles VSI-Bench by reconstructing a floor plan from video.
 0:24  In this example, the walker starts facing a pair of speakers.
 0:28  Placing them incorrectly gave the model the wrong starting direction.
-0:32  Matching the pair across views helped recover all three turns. Left, right, left.
+0:33  Matching the pair across views helped recover all three turns. Left, right, left.
 
 Testing the method
 
 0:38  With fewer frames, the system failed to find a valid route in all five trials.
-0:43  Keeping the original matches restored the correct route every time.
+0:44  Keeping the original matches restored the correct route every time.
 0:48  Would a floor plan improve on answers from video alone?
-0:51  The proposed test uses ten unseen videos and scores only complete, correct routes.
+0:52  The proposed test uses ten unseen videos and scores only complete, correct routes.
 
 Gradient Spaces
 
-0:57  At Stanford, ReScene4D identifies the same objects across repeated scans.
-1:03  The Nothing Stands Still dataset captures buildings at different stages of construction.
-1:09  Iro Armeni and Emily Steiner study construction progress in their CIFE project,
+0:58  At Stanford, ReScene4D identifies the same objects across repeated scans.
+1:04  The Nothing Stands Still dataset captures buildings at different stages of construction.
+1:09  Repeated scans also provide the data for a Stanford CIFE project titled
 1:15  Queryable Spatio-Temporal 4D Representation for Construction Progress Monitoring.
 1:20  The proposed study asks whether a new camera angle can be mistaken for a new wall.
 1:25  Which directions must change when a passage closes?

@@ -3,30 +3,47 @@ Ioannis Tzachristas  ·  Technical University of Munich
 
 https://jtzach.github.io/3D-pedestrian-vision/
 
-The challenge
+Route planning
 
-0:00  Can you find your way across this room after just one video tour?
-0:04  My goal is to solve the Route Plan task in VSI-Bench.
-0:09  The model has to fill in every missing turn along a different walk.
+0:00  Can a model watch a video tour and give directions for a different walk?
+0:04  In VSI-Bench, the model fills in missing turns between landmarks.
+0:09  Spatial4D-Bench extends the task across rooms.
+0:13  On these longer routes, GPT-5 achieved about 33 percent accuracy.
 
-A working example
+From video to floor plan
 
-0:14  My prototype builds a floor plan from video.
-0:18  At first, it confused the speakers and faced the wrong way.
-0:22  Matching the same objects across views helped fix that.
-0:26  On this familiar example, it recovered all three turns. Left, right, left.
-0:32  With fewer frames, all five runs failed.
-0:35  Keeping the original object matches restored the correct route every time.
+0:18  The proposed method tackles VSI-Bench by reconstructing a floor plan from video.
+0:24  In this example, the walker starts facing a pair of speakers.
+0:28  Placing them incorrectly gave the model the wrong starting direction.
+0:32  Matching the pair across views helped recover all three turns. Left, right, left.
 
-The proposed test
+Testing the method
 
-0:41  On ten unseen videos, I’d compare direct answers with predictions from the map.
+0:38  With fewer frames, the system failed to find a valid route in all five trials.
+0:43  Keeping the original matches restored the correct route every time.
+0:48  Would a floor plan improve on answers from video alone?
+0:51  The proposed test uses ten unseen videos and scores only complete, correct routes.
 
-Stanford CIFE
+Gradient Spaces
 
-0:47  I’d also love to contribute to the CIFE project on construction progress monitoring.
-0:54  Can we tell what really changed on site, even when the camera moves?
+0:57  At Stanford, ReScene4D identifies the same objects across repeated scans.
+1:03  The Nothing Stands Still dataset captures buildings at different stages of construction.
+1:09  Iro Armeni and Emily Steiner study construction progress in their CIFE project,
+1:15  Queryable Spatio-Temporal 4D Representation for Construction Progress Monitoring.
+1:20  The proposed study asks whether a new camera angle can be mistaken for a new wall.
+1:25  Which directions must change when a passage closes?
 
-1:00  End
+1:30  End
 
 ARKitScenes © 2021 Apple Inc. · via VSI-Bench (Yang et al., CVPR 2025). Selected frames, scene 47331644. Question 5128 adapted for the demo.
+
+Sources
+VSI-Bench · https://arxiv.org/pdf/2412.14171#page=14
+Spatial4D-Bench · https://arxiv.org/pdf/2601.00092#page=9
+Related route tasks · https://github.com/jtzach/3D-pedestrian-vision/blob/main/BENCHMARKS.md
+3D Scene Graph · https://arxiv.org/abs/1910.02527
+ReScene4D · https://www.easteine.com/rescene4d/
+Nothing Stands Still · https://arxiv.org/abs/2311.09346
+Stanford CIFE · https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring
+
+The closing plans illustrate a proposed experiment. No results on unseen videos are claimed.

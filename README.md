@@ -2,7 +2,7 @@
 
 Research visit proposal by Ioannis Tzachristas, Technical University of Munich. My goal is to develop a method that recovers every missing turn from a walkthrough of an unfamiliar building.
 
-[Website](https://jtzach.github.io/3D-pedestrian-vision/) · [Two-page proposal](Route-Plan-proposal.pdf) · [One-minute pitch](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4?v=minute1) · [Narration](route-script.txt)
+[Website](https://jtzach.github.io/3D-pedestrian-vision/) · [Two-page proposal](Route-Plan-proposal.pdf) · [90-second pitch](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan.mp4?v=research2) · [Narration](route-script.txt)
 
 ## A worked example
 
@@ -18,4 +18,4 @@ The planned pilot would compare direct video answers and explicit floor plans on
 
 A second visit to the same building would test whether a model can distinguish a change of viewpoint from a moved landmark. The study would compare instructions that should change against those that should stay the same. I would also welcome the opportunity to contribute to the Stanford CIFE project [Queryable Spatio-Temporal 4D Representation for Construction Progress Monitoring](https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring). Drawing on [ReScene4D](https://www.easteine.com/rescene4d/), I could evaluate how reliably a model distinguishes new construction from a change of viewpoint across scans.
 
-The narration uses Kokoro. [Silent presentation](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan-silent.mp4?v=minute1) · [Captions](route.srt)
+The narration uses Kokoro. [Silent presentation](https://jtzach.github.io/3D-pedestrian-vision/Route-Plan-silent.mp4?v=research2) · [Captions](route.srt)

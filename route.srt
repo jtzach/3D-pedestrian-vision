@@ -1,57 +1,89 @@
 1
-00:00:00,000 --> 00:00:04,852
-Can you find your way across
-this room after just one video tour?
+00:00:00,000 --> 00:00:04,541
+Can a model watch a video tour
+and give directions for a different walk?
 
 2
-00:00:04,980 --> 00:00:09,387
-My goal is to solve the Route
-Plan task in VSI-Bench.
+00:00:04,581 --> 00:00:09,188
+In VSI-Bench, the model fills in
+missing turns between landmarks.
 
 3
-00:00:09,427 --> 00:00:14,207
-The model has to fill in every
-missing turn along a different walk.
+00:00:09,228 --> 00:00:13,042
+Spatial4D-Bench extends
+the task across rooms.
 
 4
-00:00:14,283 --> 00:00:18,092
-My prototype builds a floor plan from video.
+00:00:13,082 --> 00:00:18,665
+On these longer routes,
+GPT-5 achieved about 33 percent accuracy.
 
 5
-00:00:18,132 --> 00:00:22,470
-At first, it confused the speakers
-and faced the wrong way.
+00:00:18,705 --> 00:00:24,744
+The proposed method tackles VSI-Bench by
+reconstructing a floor plan from video.
 
 6
-00:00:22,510 --> 00:00:26,545
-Matching the same objects
-across views helped fix that.
+00:00:24,784 --> 00:00:28,623
+In this example, the walker
+starts facing a pair of speakers.
 
 7
-00:00:26,585 --> 00:00:32,403
-On this familiar example, it recovered
-all three turns. Left, right, left.
+00:00:28,663 --> 00:00:32,933
+Placing them incorrectly gave
+the model the wrong starting direction.
 
 8
-00:00:32,443 --> 00:00:35,659
-With fewer frames, all five runs failed.
+00:00:32,973 --> 00:00:38,564
+Matching the pair across views helped
+recover all three turns. Left, right, left.
 
 9
-00:00:35,699 --> 00:00:41,268
-Keeping the original object matches
-restored the correct route every time.
+00:00:38,604 --> 00:00:43,731
+With fewer frames, the system failed
+to find a valid route in all five trials.
 
 10
-00:00:41,344 --> 00:00:47,656
-On ten unseen videos, I’d compare direct
-answers with predictions from the map.
+00:00:43,771 --> 00:00:48,135
+Keeping the original matches restored
+the correct route every time.
 
 11
-00:00:47,732 --> 00:00:54,593
-I’d also love to contribute to the CIFE
-project on construction progress monitoring.
+00:00:48,175 --> 00:00:51,814
+Would a floor plan improve
+on answers from video alone?
 
 12
-00:00:54,633 --> 00:00:59,310
-Can we tell what really changed on site,
-even when the camera moves?
+00:00:51,854 --> 00:00:57,600
+The proposed test uses ten unseen videos
+and scores only complete, correct routes.
+
+13
+00:00:57,640 --> 00:01:03,668
+At Stanford, ReScene4D identifies
+the same objects across repeated scans.
+
+14
+00:01:03,708 --> 00:01:09,011
+The Nothing Stands Still dataset captures
+buildings at different stages of construction.
+
+15
+00:01:09,051 --> 00:01:15,290
+Iro Armeni and Emily Steiner study
+construction progress in their CIFE project,
+
+16
+00:01:15,330 --> 00:01:20,891
+Queryable Spatio-Temporal 4D Representation
+for Construction Progress Monitoring.
+
+17
+00:01:20,931 --> 00:01:25,950
+The proposed study asks whether a new
+camera angle can be mistaken for a new wall.
+
+18
+00:01:25,990 --> 00:01:29,310
+Which directions must change
+when a passage closes?

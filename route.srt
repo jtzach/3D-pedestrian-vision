@@ -1,205 +1,57 @@
 1
-00:00:00,000 --> 00:00:04,689
-Imagine standing by this radiator,
-facing the large speakers.
+00:00:00,000 --> 00:00:04,852
+Can you find your way across
+this room after just one video tour?
 
 2
-00:00:04,729 --> 00:00:07,262
-How would you get to the dining table?
+00:00:04,980 --> 00:00:09,387
+My goal is to solve the Route
+Plan task in VSI-Bench.
 
 3
-00:00:07,464 --> 00:00:11,280
-This is a real route
-question from VSI-Bench.
+00:00:09,427 --> 00:00:14,207
+The model has to fill in every
+missing turn along a different walk.
 
 4
-00:00:11,320 --> 00:00:15,682
-The camera shows you the room.
-You have to imagine a different walk.
+00:00:14,283 --> 00:00:18,092
+My prototype builds a floor plan from video.
 
 5
-00:00:15,723 --> 00:00:18,728
-Start at the stool and walk
-straight to the plant.
+00:00:18,132 --> 00:00:22,470
+At first, it confused the speakers
+and faced the wrong way.
 
 6
-00:00:18,768 --> 00:00:23,733
-The next landmarks are the rug,
-the wicker chair, and finally the table.
+00:00:22,510 --> 00:00:26,545
+Matching the same objects
+across views helped fix that.
 
 7
-00:00:23,774 --> 00:00:28,053
-Which way do you turn at the plant,
-on the rug, and at the chair?
+00:00:26,585 --> 00:00:32,403
+On this familiar example, it recovered
+all three turns. Left, right, left.
 
 8
-00:00:28,108 --> 00:00:31,051
-Only the complete sequence earns credit.
+00:00:32,443 --> 00:00:35,659
+With fewer frames, all five runs failed.
 
 9
-00:00:31,214 --> 00:00:35,224
-My first automatic attempt
-got the first turn wrong.
+00:00:35,699 --> 00:00:41,268
+Keeping the original object matches
+restored the correct route every time.
 
 10
-00:00:35,264 --> 00:00:37,829
-It told me to turn around at the plant.
+00:00:41,344 --> 00:00:47,656
+On ten unseen videos, I’d compare direct
+answers with predictions from the map.
 
 11
-00:00:37,870 --> 00:00:41,529
-To see why, let’s look at how
-the map comes together.
+00:00:47,732 --> 00:00:54,593
+I’d also love to contribute to the CIFE
+project on construction progress monitoring.
 
 12
-00:00:41,569 --> 00:00:46,507
-Track the same details across frames
-to estimate where the camera was.
-
-13
-00:00:46,547 --> 00:00:50,307
-That gives us a cloud of points
-we can look at from above.
-
-14
-00:00:50,348 --> 00:00:55,461
-Now comes a tricky part.
-The detector found eleven possible speakers.
-
-15
-00:00:55,501 --> 00:00:59,954
-Which two are the large speakers
-that set our starting direction?
-
-16
-00:01:00,157 --> 00:01:04,436
-The revised method looks for a pair
-that lines up with the plant ahead.
-
-17
-00:01:04,476 --> 00:01:08,320
-It also matches the stool
-to the nearby radiator.
-
-18
-00:01:08,361 --> 00:01:11,034
-The rug shows up in separate patches.
-
-19
-00:01:11,074 --> 00:01:15,387
-Combining them gives a better
-clue to where the rug begins.
-
-20
-00:01:15,549 --> 00:01:20,375
-Now follow the route.
-At the plant, turn left towards the rug.
-
-21
-00:01:20,416 --> 00:01:24,825
-As soon as you step onto the rug,
-turn right towards the wicker chair.
-
-22
-00:01:24,866 --> 00:01:28,433
-At the chair, turn left
-to reach the dining table.
-
-23
-00:01:28,474 --> 00:01:31,434
-Left, right, left. That's option D.
-
-24
-00:01:31,474 --> 00:01:35,957
-The automatic method recovered
-the published answer on this run.
-
-25
-00:01:35,998 --> 00:01:39,484
-I already knew the answer
-while developing the method.
-
-26
-00:01:39,524 --> 00:01:43,991
-One familiar room tells us little
-about how it will work elsewhere.
-
-27
-00:01:44,032 --> 00:01:49,275
-Even here, walking to the middle
-of the rug changes both remaining turns.
-
-28
-00:01:49,437 --> 00:01:52,522
-So what happens if we lose a few views?
-
-29
-00:01:52,577 --> 00:01:58,889
-I dropped every fifth frame used for object
-detection, starting at five different offsets.
-
-30
-00:01:58,930 --> 00:02:02,421
-None of the five runs
-returned a valid sequence.
-
-31
-00:02:02,461 --> 00:02:07,211
-Three put the walker on the rug too early.
-Two lost a key landmark.
-
-32
-00:02:07,252 --> 00:02:11,071
-Then I kept the furniture
-matches from the full video.
-
-33
-00:02:11,111 --> 00:02:16,226
-I estimated the table and rug again
-using only the remaining views.
-
-34
-00:02:16,266 --> 00:02:19,423
-All five runs kept the same three turns.
-
-35
-00:02:19,464 --> 00:02:24,564
-That makes matching objects across
-views a good place to look for errors.
-
-36
-00:02:24,726 --> 00:02:28,391
-Before looking at new rooms,
-I would freeze the rules.
-
-37
-00:02:28,431 --> 00:02:34,322
-Using the same frames, I would compare
-direct answers with answers based on maps.
-
-38
-00:02:34,363 --> 00:02:38,135
-How many routes improve?
-How many new errors appear?
-
-39
-00:02:38,190 --> 00:02:41,222
-I would count a missing answer as a failure.
-
-40
-00:02:41,384 --> 00:02:46,428
-With Gradient Spaces, I’d like
-to study a fourth dimension. Time.
-
-41
-00:02:46,468 --> 00:02:49,473
-Imagine coming back to this room tomorrow.
-
-42
-00:02:49,514 --> 00:02:54,858
-The chair looks different. Did it move,
-or did we just see it from another angle?
-
-43
-00:02:55,061 --> 00:02:58,960
-If it really moved,
-which turns would we have to change?
+00:00:54,633 --> 00:00:59,310
+Can we tell what really changed on site,
+even when the camera moves?

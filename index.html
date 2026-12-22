@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>From video to floor plan to route | Ioannis Tzachristas</title>
-  <meta name="description" content="Can a floor plan prevent a wrong turn? Try a VSI-Bench question and see how object matching affects route predictions from video. A study by Ioannis Tzachristas at TUM.">
+  <title>Solving VSI-Bench Route Plan | Ioannis Tzachristas</title>
+  <meta name="description" content="A research proposal to solve the VSI-Bench Route Plan task by reconstructing floor plans from video. Watch the one-minute pitch and try a real example.">
   <link rel="icon" type="image/svg+xml" href="route.svg">
   <link rel="preload" href="fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="route-player.css?v=room2">
-  <link rel="stylesheet" href="study.css?v=room2">
-  <script defer src="vsi-draw.js?v=room2"></script>
-  <script defer src="route-cues.js?v=room2"></script>
-  <script defer src="route-player.js?v=room2"></script>
-  <script defer src="vsi-study.js?v=room2"></script>
-  <script defer src="navigation.js?v=room2"></script>
+  <link rel="stylesheet" href="route-player.css?v=minute1">
+  <link rel="stylesheet" href="study.css?v=minute1">
+  <script defer src="vsi-draw.js?v=minute1"></script>
+  <script defer src="route-cues.js?v=minute1"></script>
+  <script defer src="route-player.js?v=minute1"></script>
+  <script defer src="vsi-study.js?v=minute1"></script>
+  <script defer src="navigation.js?v=minute1"></script>
 </head>
 <body id="top">
   <header>
@@ -24,7 +24,7 @@
         <a href="#overview" aria-current="location">Overview</a>
         <a href="#architecture">Method</a>
         <a href="#results">Results</a>
-        <a href="#armeni">4D study</a>
+        <a href="#armeni">4D &amp; CIFE</a>
         <a href="#materials">Materials</a>
       </div>
     </nav>
@@ -33,12 +33,12 @@
     <section class="hero" id="overview">
       <div class="lead">
         <p class="label">Research visit proposal · TUM</p>
-        <h1>Can a floor plan prevent a wrong turn?</h1>
-        <p class="intro">I reconstruct a room from video and use its landmarks to infer missing turns. When the same building is filmed again, can a model tell which directions need to change?</p>
+        <h1>How can we solve VSI-Bench Route Plan?</h1>
+        <p class="intro">My goal is to predict every missing turn on a route through an unfamiliar building. Can a model do this more accurately if it first reconstructs a floor plan from video?</p>
         <div class="links" id="demo">
-          <button id="tour" type="button" aria-haspopup="dialog">Watch demo <span>3:00</span></button>
+          <button id="tour" type="button" aria-haspopup="dialog">Watch pitch <span>1:00</span></button>
           <a href="#results">Results</a>
-          <a href="Route-Plan-proposal.pdf?v=room2">Proposal PDF</a>
+          <a href="Route-Plan-proposal.pdf?v=minute1">Proposal PDF</a>
         </div>
       </div>
       <figure class="quiz" id="route-plan" aria-labelledby="sampleQuestion">
@@ -112,14 +112,14 @@
     </section>
     <section class="chapter" id="armeni">
       <p class="label">Proposed visit · 4D scene understanding</p>
-      <h2>Did the chair move, or did the camera?</h2>
-      <p class="summary">A single tour tests whether the model recognises the same object from different viewpoints. A second visit adds a harder question. Has the object actually moved, and does that change the route?</p>
+      <h2>What changed between visits?</h2>
+      <p class="summary">Matching landmarks across views is also central to tracking construction. A new partition could change a pedestrian route. A different camera angle could make a passage look closed even when nothing has changed.</p>
       <div class="study-pair">
-        <div id="experiment"><h3 id="benchmarks">Planned pilot</h3>
-          <p>I would freeze the method, then randomly select ten previously unseen <a href="https://huggingface.co/datasets/nyu-visionx/VSI-Bench">VSI-Bench Route Plan</a> videos. I would compare direct video answers with map-based predictions on the same frames, revealing the answers only after both runs. Every turn must match. Missing answers count as failures.</p>
+        <div id="experiment"><h3 id="benchmarks">Testing on unseen rooms</h3>
+          <p>I would first freeze the method and randomly select ten unseen <a href="https://huggingface.co/datasets/nyu-visionx/VSI-Bench">VSI-Bench Route Plan</a> videos. Using identical frames, I would compare direct answers with predictions from the map. I would reveal the reference answers only after recording both predictions. A route counts as correct only if every turn matches.</p>
         </div>
-        <div><h3>At Gradient Spaces</h3>
-          <p>Inspired by <a href="https://www.easteine.com/rescene4d/">ReScene4D</a> and <a href="https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring">Iro Armeni and Emily Steiner’s CIFE project</a>, I would film the same junction twice, with a check-in desk on different sides. Can a model update the directions to the desk while keeping the route to a fixed landmark unchanged?</p>
+        <div><h3>Contributing to Stanford CIFE</h3>
+          <p>I would welcome the opportunity to contribute to Iro Armeni and Emily Steiner’s project, <a href="https://cife.stanford.edu/queryable-spatio-temporal-4d-representation-construction-progress-monitoring">Queryable Spatio-Temporal 4D Representation for Construction Progress Monitoring</a>. Building on <a href="https://www.easteine.com/rescene4d/">ReScene4D</a>, I could test whether a model distinguishes newly installed elements from changes in viewpoint across site scans. This connects my research interests in visual reasoning and pedestrian routing.</p>
         </div>
       </div>
     </section>
@@ -127,13 +127,13 @@
       <p class="label">Materials</p>
       <h2>Research visit proposal</h2>
       <div class="resources">
-        <div><h3>Two-page proposal</h3><a href="Route-Plan-proposal.pdf?v=room2">PDF</a> <a href="Route-Plan-proposal.docx?v=room2" download>Word</a></div>
-        <div><h3>Three-minute presentation</h3><a href="Route-Plan.mp4?v=room2" download>Video</a> <button type="button" id="narrate" aria-haspopup="dialog">Play silently</button> <a href="route-script.txt?v=room2">Script</a></div>
+        <div><h3>Two-page proposal</h3><a href="Route-Plan-proposal.pdf?v=minute1">PDF</a> <a href="Route-Plan-proposal.docx?v=minute1" download>Word</a></div>
+        <div><h3>One-minute pitch</h3><a href="Route-Plan.mp4?v=minute1" download>Video</a> <button type="button" id="narrate" aria-haspopup="dialog">Play silently</button> <a href="route-script.txt?v=minute1">Script</a></div>
         <div><h3>Worked example</h3><a href="vsi/plan.svg" download>Floor plan</a> <a href="https://github.com/jtzach/3D-pedestrian-vision/tree/main/vsi">Method and data</a></div>
       </div>
       <details class="fold credits"><summary>Sources and credits</summary>
         <div class="more"><p>Question 5128 adapted from <a href="https://openaccess.thecvf.com/content/CVPR2025/html/Yang_Thinking_in_Space_How_Multimodal_Large_Language_Models_See_Remember_CVPR_2025_paper.html">VSI-Bench</a>, Yang et al., CVPR 2025. Frames, video excerpts and the reconstruction derive from ARKitScenes video 47331644, Baruch et al., 2021. © 2021 Apple Inc. <a href="vsi/LICENSE-ARKitScenes.txt">Apple license</a> · <a href="vsi/LICENSE-Apache-2.0.txt">Apache 2.0</a></p>
-        <p>Synthetic narration by Kokoro. <a href="Route-Plan-silent.mp4?v=room2" download>Silent video</a> · <a href="route.srt?v=room2" download>Captions</a> · <a href="fonts/OFL.txt">Source Sans 3 license</a></p></div>
+        <p>Synthetic narration by Kokoro. <a href="Route-Plan-silent.mp4?v=minute1" download>Silent video</a> · <a href="route.srt?v=minute1" download>Captions</a> · <a href="fonts/OFL.txt">Source Sans 3 license</a></p></div>
       </details>
     </section>
   </main>
@@ -144,7 +144,7 @@
         <select id="chapters" aria-label="Jump to a chapter"></select>
         <button id="closeTour" type="button" aria-label="Close demo" title="Close demo (Esc)">×</button>
       </div>
-      <section id="stage" aria-label="From video to floor plan to route">
+      <section id="stage" aria-label="VSI-Bench Route Plan — one-minute pitch">
         <div class="cuecopy">
           <div class="eyebrow" id="sceneTag"></div>
           <h2 id="sceneTitle"></h2>
@@ -154,18 +154,18 @@
       </section>
       <div class="captions"><p id="spoken"></p></div>
       <div class="transport">
-        <input type="range" min="0" max="180" value="0" step="0.01" aria-label="Demo position" id="seekTour">
+        <input type="range" min="0" max="60" value="0" step="0.01" aria-label="Demo position" id="seekTour">
         <div class="transportRow">
           <button type="button" id="playTour">Play</button>
-          <span id="tourTime">0:00 / 3:00</span>
+          <span id="tourTime">0:00 / 1:00</span>
           <button type="button" id="muteTour" aria-label="Mute narration" aria-pressed="false">Narration</button>
           <button type="button" id="ccTour" aria-label="Captions" aria-pressed="true" title="Toggle captions">CC</button>
-          <a href="route-script.txt?v=room2" download>Script ↓</a>
+          <a href="route-script.txt?v=minute1" download>Script ↓</a>
         </div>
         <span class="tourStatus" role="status" id="tourMessage"></span>
       </div>
     </div>
-    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=room2"></audio>
+    <audio id="voiceTrack" preload="none" src="route-tour.mp3?v=minute1"></audio>
   </dialog>
   <footer class="wrap"><span>Ioannis Tzachristas · Technical University of Munich</span><a href="#top">Back to top ↑</a></footer>
 </body>

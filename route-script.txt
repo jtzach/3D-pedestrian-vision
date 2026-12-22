@@ -1,69 +1,32 @@
-From video to floor plan to route
+Solving VSI-Bench Route Plan with a floor plan
 Ioannis Tzachristas  ·  Technical University of Munich
 
 https://jtzach.github.io/3D-pedestrian-vision/
 
-The route question
+The challenge
 
-0:00  Imagine standing by this radiator, facing the large speakers.
-0:04  How would you get to the dining table?
-0:07  This is a real route question from VSI-Bench.
-0:11  The camera shows you the room. You have to imagine a different walk.
-0:15  Start at the stool and walk straight to the plant.
-0:18  The next landmarks are the rug, the wicker chair, and finally the table.
-0:23  Which way do you turn at the plant, on the rug, and at the chair?
-0:28  Only the complete sequence earns credit.
+0:00  Can you find your way across this room after just one video tour?
+0:04  My goal is to solve the Route Plan task in VSI-Bench.
+0:09  The model has to fill in every missing turn along a different walk.
 
-Building the map
+A working example
 
-0:31  My first automatic attempt got the first turn wrong.
-0:35  It told me to turn around at the plant.
-0:37  To see why, let’s look at how the map comes together.
-0:41  Track the same details across frames to estimate where the camera was.
-0:46  That gives us a cloud of points we can look at from above.
-0:50  Now comes a tricky part. The detector found eleven possible speakers.
-0:55  Which two are the large speakers that set our starting direction?
-1:00  The revised method looks for a pair that lines up with the plant ahead.
-1:04  It also matches the stool to the nearby radiator.
-1:08  The rug shows up in separate patches.
-1:11  Combining them gives a better clue to where the rug begins.
+0:14  My prototype builds a floor plan from video.
+0:18  At first, it confused the speakers and faced the wrong way.
+0:22  Matching the same objects across views helped fix that.
+0:26  On this familiar example, it recovered all three turns. Left, right, left.
+0:32  With fewer frames, all five runs failed.
+0:35  Keeping the original object matches restored the correct route every time.
 
-Three turns
+The proposed test
 
-1:15  Now follow the route. At the plant, turn left towards the rug.
-1:20  As soon as you step onto the rug, turn right towards the wicker chair.
-1:24  At the chair, turn left to reach the dining table.
-1:28  Left, right, left. That's option D.
-1:31  The automatic method recovered the published answer on this run.
-1:35  I already knew the answer while developing the method.
-1:39  One familiar room tells us little about how it will work elsewhere.
-1:44  Even here, walking to the middle of the rug changes both remaining turns.
+0:41  On ten unseen videos, I’d compare direct answers with predictions from the map.
 
-Missing views
+Stanford CIFE
 
-1:49  So what happens if we lose a few views?
-1:52  I dropped every fifth frame used for object detection, starting at five different offsets.
-1:58  None of the five runs returned a valid sequence.
-2:02  Three put the walker on the rug too early. Two lost a key landmark.
-2:07  Then I kept the furniture matches from the full video.
-2:11  I estimated the table and rug again using only the remaining views.
-2:16  All five runs kept the same three turns.
-2:19  That makes matching objects across views a good place to look for errors.
+0:47  I’d also love to contribute to the CIFE project on construction progress monitoring.
+0:54  Can we tell what really changed on site, even when the camera moves?
 
-The next test
-
-2:24  Before looking at new rooms, I would freeze the rules.
-2:28  Using the same frames, I would compare direct answers with answers based on maps.
-2:34  How many routes improve? How many new errors appear?
-2:38  I would count a missing answer as a failure.
-
-Return visits
-
-2:41  With Gradient Spaces, I’d like to study a fourth dimension. Time.
-2:46  Imagine coming back to this room tomorrow.
-2:49  The chair looks different. Did it move, or did we just see it from another angle?
-2:55  If it really moved, which turns would we have to change?
-
-3:00  End
+1:00  End
 
 ARKitScenes © 2021 Apple Inc. · via VSI-Bench (Yang et al., CVPR 2025). Selected frames, scene 47331644. Question 5128 adapted for the demo.
